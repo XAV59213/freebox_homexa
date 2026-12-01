@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 28.8.110 — 2026-12-01
 
 - Appairage : le port proposé est 443, parce que l'API est toujours contactée en HTTPS. Un port 80 déjà enregistré passe à 443, sans changer les entités, les identifiants ni les options. Si la connexion échoue encore avec WRONG_VERSION_NUMBER, le formulaire indique d'utiliser 443 en local, ou le https_port publié par /api_version pour un domaine distant. (#163)
 - Premier écran d'ajout : le titre est « Ajouter une Freebox ». S'il existe déjà une entrée, le titre est « Ajouter une autre Freebox ». La découverte, la réauthentification et la reconfiguration ne changent pas.

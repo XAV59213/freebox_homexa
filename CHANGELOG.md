@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## 28.8.109 — 2026-12-01
 
-- Ports LAN du Freebox Server : vitesse du lien en Mbit/s, lien (connectivité, diagnostic) et débits reçu et émis en kB/s (désactivés par défaut). Aucune entité si l'API switch est absente, refusée ou vide.
+- Ports LAN du Freebox Server : vitesse du lien en Mbit/s, lien (connectivité, diagnostic) et débits reçu et émis en kB/s (désactivés par défaut). Aucune entité si l'API switch est absente, refusée ou vide. (#162)
 
 ## 28.8.108 — 2026-11-24
 

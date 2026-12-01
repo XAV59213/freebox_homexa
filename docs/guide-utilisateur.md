@@ -31,8 +31,10 @@ indépendantes : une chaîne du guide n'est pas une preuve que le Player la lit.
    configuration HA, sans changer son nom, puis redémarrer.
 2. Dans **Paramètres → Appareils et services → Ajouter une intégration**, choisir
    **Freebox Homexa**. La découverte peut également proposer la Freebox.
-3. Saisir le nom d'hôte/adresse locale du **Server**, pas du Player, et le port.
-   Le port proposé est **80**. Ne pas coller d'URL contenant un token.
+3. Saisir le nom d'hôte ou l'adresse du **Server**, pas du Player, et le port HTTPS.
+   Le port proposé est **443**. L'API est toujours contactée en HTTPS : le port 80
+   échoue avec WRONG_VERSION_NUMBER. Pour un domaine distant, utiliser le
+   `https_port` publié par `/api_version`. Ne pas coller d'URL contenant un token.
 4. Confirmer l'autorisation demandée sur le Server. Homexa teste l'ouverture et
    la lecture de la configuration avant de créer l'entrée. Une erreur laisse
    le formulaire ouvert ; l'entrée n'est pas créée « quand même ».
@@ -42,7 +44,7 @@ indépendantes : une chaîne du guide n'est pas une preuve que le Player la lit.
 | Champ initial | Obligatoire | Usage |
 |---|---|---|
 | `host` | oui | Hôte local du Server joignable depuis HA ; identité historique de l'entrée |
-| `port` | oui, défaut 80 | Port de l'API locale du Server |
+| `port` | oui, défaut 443 | Port HTTPS de l'API. 443 en local. Domaine distant : https_port de /api_version. Un 80 déjà enregistré est corrigé en 443 au chargement, sans changer les entités ni les options. |
 
 Le jeton d'appairage est conservé dans l'espace de stockage propre à Homexa.
 Ne pas modifier/supprimer le stockage d'une autre intégration Freebox.

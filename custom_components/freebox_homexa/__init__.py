@@ -29,8 +29,10 @@ from .voicemail_ws import async_register_voicemail_websocket_api
 from .const import (
     CONF_CREATE_LAN_DEVICES,
     DEFAULT_CREATE_LAN_DEVICES,
+    DEFAULT_PORT,
     DOMAIN,
     PLATFORMS,
+    normalize_api_port,
     option_enabled,
     option_home_poll_interval,
 )
@@ -88,6 +90,8 @@ async def async_migrate_entry(hass: HomeAssistant, entry: FreeboxConfigEntry) ->
     1.1 -> 1.2 : « Créer des appareils pour les clients réseau » passe à désactivé par
     défaut pour les nouvelles installations. Une entrée qui n'a jamais réglé l'option
     reçoit explicitement True : elle garde ses appareils clients, rien ne change.
+    1.2 -> 1.3 : le port 80 (ancien défaut HTTP) devient 443. L'API est toujours
+    contactée en HTTPS. Entités, identifiants et options inchangés.
     """
     if entry.version > 1:
         # Version plus récente (retour arrière d'Homexa) : non prise en charge.
@@ -101,6 +105,19 @@ async def async_migrate_entry(hass: HomeAssistant, entry: FreeboxConfigEntry) ->
                 "conservée (activée) pour cette installation"
             )
         hass.config_entries.async_update_entry(entry, options=options, minor_version=2)
+    if entry.version == 1 and entry.minor_version < 3:
+        data = dict(entry.data)
+        if CONF_PORT in data:
+            port = normalize_api_port(data[CONF_PORT])
+            if data[CONF_PORT] != port:
+                data[CONF_PORT] = port
+                _LOGGER.info(
+                    "Migration 1.3 : port API HTTP 80 remplacé par le port HTTPS %s",
+                    port,
+                )
+                hass.config_entries.async_update_entry(entry, data=data, minor_version=3)
+                return True
+        hass.config_entries.async_update_entry(entry, minor_version=3)
     return True
 
 
@@ -124,13 +141,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: FreeboxConfigEntry) -> b
         await _save_config(hass)
 
     host = entry.data[CONF_HOST]
-    port = entry.data.get(CONF_PORT, 80)
+    port = entry.data.get(CONF_PORT, DEFAULT_PORT)
     api = await get_api(hass, host)
 
     try:
         connected = False
         try:
-            await api.open(host, port)
+            await api.open(host, str(port))
             system: SystemConfiguration = api.system
             response = await system.get_config()
             if not isinstance(response, dict):

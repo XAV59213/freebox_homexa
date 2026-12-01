@@ -42,10 +42,12 @@ from .const import (
     DEFAULT_CREATE_LAN_DEVICES,
     DEFAULT_CREATE_WIFI_SENSORS,
     DEFAULT_HOME_POLL_INTERVAL,
+    DEFAULT_PORT,
     DEFAULT_TRACK_LAN_CLIENTS,
     DOMAIN,
     HOME_POLL_INTERVAL_OPTIONS,
     STORAGE_VERSION,
+    normalize_api_port,
     remote_code_field,
 )
 from .device_groups import (
@@ -94,6 +96,26 @@ _PLACEHOLDERS = {
     "accounts_url": FREEBOX_ACCOUNTS_URL,
     "api_url": FREEBOX_API_URL,
 }
+
+
+def is_wrong_tls_version(err: BaseException) -> bool:
+    """Vrai si HTTPS a été tenté sur un port qui ne parle pas TLS."""
+    seen: set[int] = set()
+    pending: list[BaseException] = [err]
+    while pending:
+        current = pending.pop()
+        marker = id(current)
+        if marker in seen:
+            continue
+        seen.add(marker)
+        text = str(current).lower()
+        if "wrong_version_number" in text or "wrong version number" in text:
+            return True
+        if current.__cause__ is not None:
+            pending.append(current.__cause__)
+        if current.__context__ is not None:
+            pending.append(current.__context__)
+    return False
 
 
 def _coerce_home_poll_interval(value: Any) -> int:
@@ -275,7 +297,8 @@ class FreeboxFlowHandler(ConfigFlow, domain=DOMAIN):
 
     VERSION = 1
     # 1.2 : « create_lan_devices » écrit explicitement (True) pour les entrées existantes.
-    MINOR_VERSION = 2
+    # 1.3 : port API 80 (HTTP) remplacé par 443. Entités, identifiants et options inchangés.
+    MINOR_VERSION = 3
 
     def __init__(self) -> None:
         self._data: dict[str, Any] = {}
@@ -283,6 +306,7 @@ class FreeboxFlowHandler(ConfigFlow, domain=DOMAIN):
         self._players: list[dict[str, Any]] = []
         self._suggested_host: str | None = None
         self._suggested_port: int | None = None
+        self._probe_error: str | None = None
 
     @staticmethod
     @callback
@@ -296,9 +320,14 @@ class FreeboxFlowHandler(ConfigFlow, domain=DOMAIN):
             store: Store[dict[str, object]] = Store(self.hass, STORAGE_VERSION, STORAGE_KEY_CONFIG)
             stored_data = await store.async_load() or {}
             suggested_host = self._suggested_host or stored_data.get(CONF_HOST, "")
-            suggested_port = self._suggested_port if self._suggested_port is not None else stored_data.get(CONF_PORT, 80)
+            # La découverte zeroconf a déjà choisi https_port : on le garde tel quel.
+            if self._suggested_port is not None:
+                suggested_port = self._suggested_port
+            else:
+                suggested_port = normalize_api_port(stored_data.get(CONF_PORT, DEFAULT_PORT))
+            # Même formulaire. Le titre dépend seulement de la présence d'une entrée.
             return self.async_show_form(
-                step_id="user",
+                step_id="user_another" if self._async_current_entries() else "user",
                 data_schema=type(cv.PLATFORM_SCHEMA)(
                     {
                         vol.Required(CONF_HOST, default=suggested_host): str,
@@ -310,12 +339,18 @@ class FreeboxFlowHandler(ConfigFlow, domain=DOMAIN):
 
         self._data = {
             CONF_HOST: user_input.get(CONF_HOST),
-            CONF_PORT: user_input.get(CONF_PORT, 80),
+            CONF_PORT: normalize_api_port(user_input.get(CONF_PORT, DEFAULT_PORT)),
         }
         # Même adresse saisie deux fois : refus avant l'appairage. L'identité
         # matérielle (MAC) est posée après la lecture de configuration.
         self._async_abort_entries_match({CONF_HOST: self._data[CONF_HOST]})
         return await self.async_step_link()
+
+    async def async_step_user_another(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Même saisie que le premier ajout, avec le titre « une autre Freebox »."""
+        return await self.async_step_user(user_input)
 
     async def async_step_reauth(self, entry_data: dict[str, Any]) -> ConfigFlowResult:
         """Restart pairing when the Freebox token is missing or revoked."""
@@ -350,12 +385,14 @@ class FreeboxFlowHandler(ConfigFlow, domain=DOMAIN):
             )
 
         errors = {}
+        port = normalize_api_port(self._data.get(CONF_PORT, DEFAULT_PORT))
+        self._data[CONF_PORT] = port
         fbx = await get_api(self.hass, self._data[CONF_HOST])
         try:
             try:
                 await fbx.open(
                     self._data[CONF_HOST],
-                    self._data.get(CONF_PORT, 80),
+                    str(port),
                 )
 
                 system: SystemConfiguration = fbx.system
@@ -412,12 +449,20 @@ class FreeboxFlowHandler(ConfigFlow, domain=DOMAIN):
             errors["base"] = "cannot_connect"
 
         except (HttpRequestError, TimeoutError, aiohttp.ClientError, OSError) as err:
-            _LOGGER.warning(
-                "Connexion Freebox impossible pendant l'appairage (%s): %s",
-                type(err).__name__,
-                err,
-            )
-            errors["base"] = "cannot_connect"
+            if is_wrong_tls_version(err):
+                # Le message d'aiohttp contient l'hôte : on ne le journalise pas.
+                _LOGGER.warning(
+                    "Appairage Freebox : HTTPS refusé, le port ne parle pas TLS (%s)",
+                    type(err).__name__,
+                )
+                errors["base"] = "wrong_https_port"
+            else:
+                _LOGGER.warning(
+                    "Connexion Freebox impossible pendant l'appairage (%s): %s",
+                    type(err).__name__,
+                    err,
+                )
+                errors["base"] = "cannot_connect"
 
         except Exception as err:
             _LOGGER.exception("Erreur inconnue pendant l'appairage (%s)", type(err).__name__)
@@ -456,12 +501,15 @@ class FreeboxFlowHandler(ConfigFlow, domain=DOMAIN):
 
     async def _probe_hardware_id(self, host: str, port: int) -> str | None:
         """Lit la MAC sans journaliser le jeton. None si la Freebox ne répond pas."""
+        self._probe_error = "cannot_connect"
         fbx = await get_api(self.hass, host)
         try:
             await fbx.open(host, str(port))
             system: SystemConfiguration = fbx.system
             return hardware_unique_id(await system.get_config())
-        except Exception:
+        except Exception as err:
+            if is_wrong_tls_version(err):
+                self._probe_error = "wrong_https_port"
             _LOGGER.debug("Identification Freebox impossible pendant la découverte")
             return None
         finally:
@@ -492,7 +540,7 @@ class FreeboxFlowHandler(ConfigFlow, domain=DOMAIN):
 
         if user_input is not None:
             new_host = user_input[CONF_HOST].strip()
-            new_port = int(user_input.get(CONF_PORT, 80))
+            new_port = normalize_api_port(user_input.get(CONF_PORT, DEFAULT_PORT))
             for existing in self._async_current_entries():
                 if (
                     existing.entry_id != entry.entry_id
@@ -502,7 +550,7 @@ class FreeboxFlowHandler(ConfigFlow, domain=DOMAIN):
                     return self.async_abort(reason="already_configured")
             unique_id = await self._probe_hardware_id(new_host, new_port)
             if unique_id is None:
-                errors["base"] = "cannot_connect"
+                errors["base"] = self._probe_error or "cannot_connect"
             elif not same_freebox(entry, unique_id):
                 return self.async_abort(reason="wrong_account")
             else:
@@ -523,7 +571,10 @@ class FreeboxFlowHandler(ConfigFlow, domain=DOMAIN):
             data_schema=type(cv.PLATFORM_SCHEMA)(
                 {
                     vol.Required(CONF_HOST, default=entry.data.get(CONF_HOST, "")): str,
-                    vol.Required(CONF_PORT, default=entry.data.get(CONF_PORT, 80)): int,
+                    vol.Required(
+                        CONF_PORT,
+                        default=normalize_api_port(entry.data.get(CONF_PORT, DEFAULT_PORT)),
+                    ): int,
                 }
             ),
             errors=errors,

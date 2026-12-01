@@ -126,6 +126,7 @@ async def test_reauth_success_reloads_existing_entry(hass, api):
         reload.assert_awaited_once_with(entry.entry_id)
     assert entry.unique_id == MAC
     assert entry.data['host'] == HOST
+    assert entry.data['port'] == 443
     assert len(hass.config_entries.async_entries(DOMAIN)) == 1
     api.close.assert_awaited_once()
 
@@ -184,6 +185,7 @@ async def test_discovery_updates_address_of_known_freebox(hass, api):
     assert result['reason'] == 'already_configured'
     assert entry.unique_id == MAC
     assert entry.data['host'] == 'new.freebox.test'
+    assert entry.data['port'] == 80
     assert entry.data['remote_code'] == 'synthetic'
     assert entry.options['home_poll_interval'] == 15
 
@@ -313,3 +315,265 @@ async def test_reconfigure_rejects_existing_duplicate_identity_without_mutation(
         assert [(entry.entry_id, entry.unique_id, dict(entry.data), dict(entry.options)) for entry in (first, duplicate)] == before
         get_api.assert_not_called()
         reload.assert_not_called()
+
+
+def test_normalize_api_port_maps_legacy_http_default():
+    from custom_components.freebox_homexa.const import DEFAULT_PORT, normalize_api_port
+
+    assert DEFAULT_PORT == 443
+    assert normalize_api_port(None) == 443
+    assert normalize_api_port(80) == 443
+    assert normalize_api_port('80') == 443
+    assert normalize_api_port(443) == 443
+    assert normalize_api_port(47160) == 47160
+    assert normalize_api_port(True) == 443
+
+
+async def test_user_form_defaults_to_https_port(hass):
+    with patch('custom_components.freebox_homexa.config_flow.Store.async_load', return_value=None):
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={'source': SOURCE_USER})
+    assert result['type'] == FlowResultType.FORM
+    assert result['data_schema']({})['port'] == 443
+    hass.config_entries.flow.async_abort(result['flow_id'])
+
+
+@pytest.mark.parametrize('stored,expected', [(80, 443), (443, 443), (47160, 47160)])
+async def test_user_form_normalizes_stored_port(hass, stored, expected):
+    from custom_components.freebox_homexa.config_flow import STORAGE_KEY_CONFIG, Store
+
+    original = Store.async_load
+
+    async def load(store, *args, **kwargs):
+        if getattr(store, 'key', None) == STORAGE_KEY_CONFIG:
+            return {'host': HOST, 'port': stored}
+        return await original(store, *args, **kwargs)
+
+    with patch('custom_components.freebox_homexa.config_flow.Store.async_load', load):
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={'source': SOURCE_USER})
+    assert result['data_schema']({})['host'] == HOST
+    assert result['data_schema']({})['port'] == expected
+    hass.config_entries.flow.async_abort(result['flow_id'])
+
+
+async def test_submitted_port_80_opens_and_stores_443(hass, api):
+    with patch('custom_components.freebox_homexa.config_flow.get_api', return_value=api), \
+         patch('custom_components.freebox_homexa.config_flow.get_hosts_list_if_supported', new=AsyncMock()), \
+         patch('custom_components.freebox_homexa.config_flow.Store.async_save', new=AsyncMock()), \
+         patch('custom_components.freebox_homexa.async_setup_entry', return_value=True):
+        result = await start(hass)
+        result = await hass.config_entries.flow.async_configure(result['flow_id'], {})
+        assert result['step_id'] == 'lan_options'
+        api.open.assert_awaited_with(HOST, '443')
+        result = await hass.config_entries.flow.async_configure(result['flow_id'], {})
+        await hass.async_block_till_done()
+    assert result['type'] == FlowResultType.CREATE_ENTRY
+    assert result['data']['port'] == 443
+    assert result['data']['host'] == HOST
+
+
+async def test_ssl_wrong_version_is_a_translated_https_port_error(hass, api, caplog):
+    api.open.side_effect = OSError(
+        'Cannot connect to host freebox.test:80 ssl:default [SSL: WRONG_VERSION_NUMBER]'
+    )
+    with caplog.at_level('DEBUG'), \
+         patch('custom_components.freebox_homexa.config_flow.get_api', return_value=api):
+        result = await start(hass)
+        result = await hass.config_entries.flow.async_configure(result['flow_id'], {})
+    assert result['errors'] == {'base': 'wrong_https_port'}
+    assert not hass.config_entries.async_entries(DOMAIN)
+    api.close.assert_awaited_once()
+    logged = [record.getMessage() for record in caplog.records if record.name.endswith('config_flow')]
+    assert logged
+    assert all('freebox.test' not in message for message in logged)
+    await finish_recovered_flow(hass, api, result)
+
+
+async def test_ssl_wrong_version_in_the_cause_uses_the_same_error(hass, api):
+    failure = aiohttp.ClientError('connect failed')
+    failure.__cause__ = OSError('[SSL: WRONG_VERSION_NUMBER]')
+    api.open.side_effect = failure
+    with patch('custom_components.freebox_homexa.config_flow.get_api', return_value=api):
+        result = await start(hass)
+        result = await hass.config_entries.flow.async_configure(result['flow_id'], {})
+    assert result['errors'] == {'base': 'wrong_https_port'}
+    assert not hass.config_entries.async_entries(DOMAIN)
+
+
+@pytest.mark.parametrize('stored,expected', [(80, 443), (443, 443), (47160, 47160)])
+async def test_reconfigure_form_normalizes_port_default(hass, stored, expected):
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=MAC, data={'host': HOST, 'port': stored})
+    entry.add_to_hass(hass)
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={'source': SOURCE_RECONFIGURE, 'entry_id': entry.entry_id},
+    )
+    assert result['step_id'] == 'reconfigure'
+    assert result['data_schema']({})['port'] == expected
+    hass.config_entries.flow.async_abort(result['flow_id'])
+
+
+async def test_reconfigure_port_80_is_saved_as_443(hass, api):
+    entry = MockConfigEntry(
+        domain=DOMAIN, unique_id=HOST,
+        data={'host': HOST, 'port': 80, 'remote_code': 'synthetic'},
+        options={'home_poll_interval': 20},
+    )
+    entry.add_to_hass(hass)
+    with patch('custom_components.freebox_homexa.config_flow.get_api', return_value=api), \
+         patch.object(hass.config_entries, 'async_reload', new=AsyncMock(return_value=True)):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={'source': SOURCE_RECONFIGURE, 'entry_id': entry.entry_id},
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result['flow_id'], {'host': HOST, 'port': 80},
+        )
+        await hass.async_block_till_done()
+    assert result['type'] == FlowResultType.ABORT
+    assert result['reason'] == 'reconfigure_successful'
+    assert entry.data['port'] == 443
+    assert entry.data['host'] == HOST
+    assert entry.data['remote_code'] == 'synthetic'
+    assert entry.options['home_poll_interval'] == 20
+    assert entry.unique_id == MAC
+    assert api.open.await_args.args == (HOST, '443')
+
+
+async def test_reconfigure_ssl_wrong_version_is_translated(hass, api):
+    entry = MockConfigEntry(
+        domain=DOMAIN, unique_id=MAC,
+        data={'host': HOST, 'port': 443, 'remote_code': 'synthetic'},
+        options={'home_poll_interval': 20},
+    )
+    entry.add_to_hass(hass)
+    api.open.side_effect = OSError('[SSL: WRONG_VERSION_NUMBER]')
+    with patch('custom_components.freebox_homexa.config_flow.get_api', return_value=api):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={'source': SOURCE_RECONFIGURE, 'entry_id': entry.entry_id},
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result['flow_id'], {'host': HOST, 'port': 8080},
+        )
+    assert result['type'] == FlowResultType.FORM
+    assert result['errors'] == {'base': 'wrong_https_port'}
+    assert entry.data['port'] == 443
+    assert entry.data['remote_code'] == 'synthetic'
+    assert entry.options['home_poll_interval'] == 20
+    assert entry.unique_id == MAC
+
+
+async def test_reconfigure_timeout_stays_cannot_connect(hass, api):
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=MAC, data={'host': HOST, 'port': 443})
+    entry.add_to_hass(hass)
+    api.open.side_effect = TimeoutError()
+    with patch('custom_components.freebox_homexa.config_flow.get_api', return_value=api):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={'source': SOURCE_RECONFIGURE, 'entry_id': entry.entry_id},
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result['flow_id'], {'host': HOST, 'port': 443},
+        )
+    assert result['errors'] == {'base': 'cannot_connect'}
+    assert entry.data['port'] == 443
+
+
+async def test_zeroconf_keeps_advertised_https_port(hass, api):
+    info = SimpleNamespace(
+        properties={'api_domain': 'freebox.test', 'https_port': '80'},
+        host='local.test',
+        port=80,
+    )
+    api.open.side_effect = TimeoutError()
+    with patch('custom_components.freebox_homexa.config_flow.get_api', return_value=api), \
+         patch('custom_components.freebox_homexa.config_flow.Store.async_load', return_value=None):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={'source': SOURCE_ZEROCONF}, data=info,
+        )
+    assert result['step_id'] == 'user'
+    defaults = result['data_schema']({})
+    assert defaults['host'] == 'freebox.test'
+    assert defaults['port'] == 80
+    api.open.assert_awaited()
+    assert api.open.await_args.args[1] == '80'
+    hass.config_entries.flow.async_abort(result['flow_id'])
+
+
+async def test_user_step_title_depends_on_existing_entries(hass, api):
+    from homeassistant.helpers.translation import async_get_translations
+
+    with patch('custom_components.freebox_homexa.config_flow.Store.async_load', return_value=None):
+        first = await hass.config_entries.flow.async_init(DOMAIN, context={'source': SOURCE_USER})
+    assert first['step_id'] == 'user'
+    french = await async_get_translations(hass, 'fr', 'config', {DOMAIN})
+    english = await async_get_translations(hass, 'en', 'config', {DOMAIN})
+    assert french[f'component.{DOMAIN}.config.step.user.title'] == 'Ajouter une Freebox'
+    assert english[f'component.{DOMAIN}.config.step.user.title'] == 'Add a Freebox'
+    assert '<' not in french[f'component.{DOMAIN}.config.step.user.title']
+    assert '<' not in english[f'component.{DOMAIN}.config.step.user.title']
+    hass.config_entries.flow.async_abort(first['flow_id'])
+
+    MockConfigEntry(domain=DOMAIN, data={'host': 'already.test', 'port': 443}).add_to_hass(hass)
+    with patch('custom_components.freebox_homexa.config_flow.Store.async_load', return_value=None), \
+         patch('custom_components.freebox_homexa.config_flow.get_api', return_value=api):
+        second = await hass.config_entries.flow.async_init(DOMAIN, context={'source': SOURCE_USER})
+        assert second['step_id'] == 'user_another'
+        assert second['data_schema']({})['port'] == 443
+        second = await hass.config_entries.flow.async_configure(
+            second['flow_id'], {'host': HOST, 'port': 443},
+        )
+    assert second['step_id'] == 'link'
+    assert french[f'component.{DOMAIN}.config.step.user_another.title'] == 'Ajouter une autre Freebox'
+    assert english[f'component.{DOMAIN}.config.step.user_another.title'] == 'Add another Freebox'
+    for title in (
+        french[f'component.{DOMAIN}.config.step.user_another.title'],
+        english[f'component.{DOMAIN}.config.step.user_another.title'],
+    ):
+        assert '<' not in title and '>' not in title
+    hass.config_entries.flow.async_abort(second['flow_id'])
+
+
+async def test_zeroconf_reauth_and_reconfigure_steps_stay_distinct(hass, api):
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=MAC, data={'host': HOST, 'port': 443})
+    entry.add_to_hass(hass)
+    info = SimpleNamespace(
+        properties={'api_domain': 'new.freebox.test', 'https_port': '47160'},
+        host='local.test',
+        port=80,
+    )
+    api.open.side_effect = TimeoutError()
+    with patch('custom_components.freebox_homexa.config_flow.get_api', return_value=api), \
+         patch('custom_components.freebox_homexa.config_flow.Store.async_load', return_value=None):
+        discovered = await hass.config_entries.flow.async_init(
+            DOMAIN, context={'source': SOURCE_ZEROCONF}, data=info,
+        )
+    assert discovered['step_id'] == 'user_another'
+    assert discovered['data_schema']({})['host'] == 'new.freebox.test'
+    assert discovered['data_schema']({})['port'] == 47160
+    hass.config_entries.flow.async_abort(discovered['flow_id'])
+
+    reauth = await hass.config_entries.flow.async_init(DOMAIN, context={
+        'source': SOURCE_REAUTH, 'entry_id': entry.entry_id,
+    }, data=dict(entry.data))
+    assert reauth['step_id'] == 'reauth_confirm'
+    hass.config_entries.flow.async_abort(reauth['flow_id'])
+
+    reconfigure = await hass.config_entries.flow.async_init(
+        DOMAIN, context={'source': SOURCE_RECONFIGURE, 'entry_id': entry.entry_id},
+    )
+    assert reconfigure['step_id'] == 'reconfigure'
+    assert reconfigure['data_schema']({})['port'] == 443
+    hass.config_entries.flow.async_abort(reconfigure['flow_id'])
+
+
+async def test_https_port_error_translations_avoid_markup(hass):
+    from homeassistant.helpers.translation import async_get_translations
+
+    for language, snippet in (
+        ('fr', 'port 443'),
+        ('en', 'port 443'),
+    ):
+        translated = await async_get_translations(hass, language, 'config', {DOMAIN})
+        message = translated[f'component.{DOMAIN}.config.error.wrong_https_port']
+        assert 'WRONG_VERSION_NUMBER' in message
+        assert snippet in message
+        assert 'https_port' in message
+        assert '/api_version' in message
+        assert '<' not in message and '>' not in message

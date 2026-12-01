@@ -73,11 +73,81 @@ async def test_unload_retains_resources_on_platform_failure(hass, home_context, 
 
 async def test_migration_preserves_existing_lan_devices(hass):
     entry = entry_for(hass)
+    assert entry.data['port'] == 80
     assert await async_migrate_entry(hass, entry)
     assert entry.options['create_lan_devices'] is True
-    assert entry.minor_version == 2
+    assert entry.data['port'] == 443
+    assert entry.minor_version == 3
     assert await async_migrate_entry(hass, entry)
     assert entry.options['create_lan_devices'] is True
+    assert entry.data['port'] == 443
+    assert entry.minor_version == 3
+
+
+async def test_migration_rewrites_http_port_without_touching_identity(hass):
+    from homeassistant.helpers import entity_registry as er
+
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id='00:00:00:00:00:01',
+        data={'host': 'freebox.test', 'port': 80, 'remote_code': 'synthetic'},
+        options={'home_poll_interval': 20, 'create_lan_devices': False},
+        version=1,
+        minor_version=2,
+    )
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    created = registry.async_get_or_create(
+        'sensor', DOMAIN, 'synthetic-port', config_entry=entry, original_name='Synthetic',
+    )
+    assert await async_migrate_entry(hass, entry)
+    assert entry.minor_version == 3
+    assert entry.data['port'] == 443
+    assert entry.data['host'] == 'freebox.test'
+    assert entry.data['remote_code'] == 'synthetic'
+    assert entry.unique_id == '00:00:00:00:00:01'
+    assert entry.options == {'home_poll_interval': 20, 'create_lan_devices': False}
+    assert registry.async_get(created.entity_id).unique_id == 'synthetic-port'
+    assert registry.async_get_entity_id('sensor', DOMAIN, 'synthetic-port') == created.entity_id
+
+    custom = MockConfigEntry(
+        domain=DOMAIN,
+        unique_id='00:00:00:00:00:02',
+        data={'host': 'remote.test', 'port': 47160},
+        options={'home_poll_interval': 15},
+        version=1,
+        minor_version=2,
+    )
+    custom.add_to_hass(hass)
+    assert await async_migrate_entry(hass, custom)
+    assert custom.data == {'host': 'remote.test', 'port': 47160}
+    assert custom.options == {'home_poll_interval': 15}
+    assert custom.unique_id == '00:00:00:00:00:02'
+    assert custom.minor_version == 3
+
+    missing = MockConfigEntry(
+        domain=DOMAIN, data={'host': 'freebox.test'}, version=1, minor_version=2,
+    )
+    missing.add_to_hass(hass)
+    assert await async_migrate_entry(hass, missing)
+    assert 'port' not in missing.data
+    assert missing.minor_version == 3
+
+
+async def test_setup_falls_back_to_https_port_when_missing(hass):
+    entry = MockConfigEntry(
+        domain=DOMAIN, data={'host': 'freebox.test'}, version=1, minor_version=3,
+    )
+    entry.add_to_hass(hass)
+    api = AsyncMock()
+    api.open.side_effect = TimeoutError('offline')
+    with patch('custom_components.freebox_homexa.JSModuleRegistration.async_register', new=AsyncMock()), \
+         patch('custom_components.freebox_homexa.Store.async_load', return_value={}), \
+         patch('custom_components.freebox_homexa.get_api', return_value=api):
+        with pytest.raises(ConfigEntryNotReady):
+            await async_setup_entry(hass, entry)
+    api.open.assert_awaited_with('freebox.test', '443')
+    assert 'port' not in entry.data
 
 
 async def test_success_probes_before_forwarding_and_unloads(hass):

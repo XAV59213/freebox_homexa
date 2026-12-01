@@ -68,9 +68,10 @@ Installation manuelle : copie le dossier `custom_components/freebox_homexa` dans
 
 1. **Paramètres → Appareils et services → Ajouter une intégration**
 2. Cherche **Freebox Homexa**
-3. Host Freebox (souvent `mafreebox.freebox.fr` ou `xxx.fbxos.fr`)
-4. Valide l’appairage **sur l’écran de la Freebox**
-5. Dans [Freebox OS → Paramètres → Applications](http://mafreebox.freebox.fr/#Fbx.os.app.settings.Accounts), accorde les droits à l’application Home Assistant (Home, Player, LAN, etc.)
+3. Hôte de la Freebox (souvent `mafreebox.freebox.fr` ou l’adresse locale du Server) et le port HTTPS. Le port proposé est **443**. L’API est toujours contactée en HTTPS : le port 80 ne convient pas.
+4. Pour un domaine distant (`xxx.fbxos.fr`), indique le port `https_port` lu sur [mafreebox.freebox.fr/api_version](http://mafreebox.freebox.fr/api_version).
+5. Valide l’appairage **sur l’écran de la Freebox**
+6. Dans [Freebox OS → Paramètres → Applications](http://mafreebox.freebox.fr/#Fbx.os.app.settings.Accounts), accorde les droits à l’application Home Assistant (Home, Player, LAN, etc.)
 
 Pas besoin de coller un token dans `configuration.yaml` : tout passe par l’interface.
 

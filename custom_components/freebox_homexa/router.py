@@ -44,8 +44,15 @@ from .registry_compat import (
     get_device_by_identifier,
     shared_with_other_entries,
 )
+from .lan_ports import (
+    LAN_PORT_STATS_FAILED,
+    LanPortState,
+    LanPortStatsFailure,
+    normalize_lan_port,
+)
 from .sdk_contracts import (LanObservations, WifiObservations, SystemConfiguration,
-    SystemActions, ConnectionObservations, CallObservations, StorageObservations, HomeObservations)
+    SystemActions, ConnectionObservations, CallObservations, StorageObservations,
+    SwitchObservations, HomeObservations)
 from .errors import api_error_code, is_permission_denied, is_shutdown_error
 from .wifi_ap import build_wifi_aps
 
@@ -383,6 +390,10 @@ class FreeboxRouter:
         self.disks: dict[int, dict[str, Any]] = {}
         self.supports_raid = True
         self.raids: dict[int, dict[str, Any]] = {}
+        self.lan_ports: dict[int, LanPortState] = {}
+        # Compteur de capteurs de débit activés. Les stats ne sont lues que pour eux.
+        self.lan_ports_stats_listeners: dict[int, int] = {}
+        self.lan_ports_available = True
         self.sensors_temperature: dict[str, int] = {}
         self.sensors_fans: dict[str, int | None] = {}
         self.sensors_connection: dict[str, float | None] = {}
@@ -885,6 +896,7 @@ class FreeboxRouter:
             await self._update_voicemails()
             await self._update_disks_sensors()
             await self._update_raids_sensors()
+            await self._update_lan_ports_sensors()
 
             if not self.sensors_available:
                 _LOGGER.info("Capteurs Freebox de nouveau disponibles")
@@ -983,6 +995,75 @@ class FreeboxRouter:
             if self.raids_available:
                 _LOGGER.info("Source RAID Freebox indisponible")
             self.raids_available = False
+
+    def watch_lan_port_stats(self, port_id: int) -> Callable[[], None]:
+        """Compte un capteur de débit activé. Le relevé ignore les ports à zéro."""
+        self.lan_ports_stats_listeners[port_id] = self.lan_ports_stats_listeners.get(port_id, 0) + 1
+
+        def stop() -> None:
+            remaining = self.lan_ports_stats_listeners.get(port_id, 0) - 1
+            if remaining > 0:
+                self.lan_ports_stats_listeners[port_id] = remaining
+            else:
+                self.lan_ports_stats_listeners.pop(port_id, None)
+
+        return stop
+
+    async def _update_lan_ports_sensors(self) -> None:
+        """Lit le switch. Une erreur de port ne coupe pas les autres capteurs."""
+        try:
+            switch: SwitchObservations = self._api.switch
+            raw_ports = _sdk_list(await switch.get_status(), "LAN ports")
+        except Exception as err:  # noqa: BLE001 — API absente, droit refusé ou modèle ancien
+            self._lan_ports_failed(err)
+            return
+        parsed: list[LanPortState] = []
+        for item in raw_ports:
+            if not isinstance(item, dict):
+                _LOGGER.debug("Port LAN ignoré (entrée illisible)")
+                continue
+            port = normalize_lan_port(item)
+            if port is None:
+                _LOGGER.debug("Port LAN ignoré (identifiant illisible)")
+                continue
+            parsed.append(port)
+        watched = [
+            port["id"] for port in parsed if self.lan_ports_stats_listeners.get(port["id"], 0) > 0
+        ]
+        fetched = await asyncio.gather(*(self._get_lan_port_stats(port_id) for port_id in watched))
+        by_id = dict(zip(watched, fetched, strict=True))
+        updated: dict[int, LanPortState] = {}
+        for port in parsed:
+            port["stats"] = by_id.get(port["id"])
+            updated[port["id"]] = port
+        self.lan_ports = updated
+        self.note_permission("switch")
+        if not self.lan_ports_available:
+            _LOGGER.debug("Ports LAN de nouveau disponibles")
+        self.lan_ports_available = True
+
+    def _lan_ports_failed(self, err: Exception) -> None:
+        """Garde le dernier état, le marque indisponible, et n'écrit pas le message."""
+        self.note_permission("switch", err)
+        self.lan_ports_available = False
+        _LOGGER.debug("Ports LAN indisponibles (%s)", type(err).__name__)
+
+    async def _get_lan_port_stats(self, port_id: int) -> dict[str, object] | LanPortStatsFailure:
+        """Statistiques d'un port, ou le marqueur d'échec. Les autres ports continuent."""
+        try:
+            switch: SwitchObservations = self._api.switch
+            payload = await switch.get_port_stats(port_id)
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("Statistiques du port LAN %s indisponibles (%s)", port_id, type(err).__name__)
+            return LAN_PORT_STATS_FAILED
+        if not isinstance(payload, dict):
+            _LOGGER.debug("Statistiques du port LAN %s illisibles", port_id)
+            return LAN_PORT_STATS_FAILED
+        stats: dict[str, object] = {}
+        for key, value in payload.items():
+            if isinstance(key, str):
+                stats[key] = value
+        return stats
 
     async def update_home_devices(self, now: datetime | None = None) -> None:
         from .repairs import async_clear_home_permission_issue, async_home_permission_denied, is_structured_permission_denial

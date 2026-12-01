@@ -85,6 +85,16 @@ class StorageObservations(Protocol):
         ...
 
 
+class SwitchObservations(Protocol):
+    async def get_status(self) -> object:
+        """Read switch/status/; consumers validate each port."""
+        ...
+
+    async def get_port_stats(self, port_id: int) -> object:
+        """Read switch/port/{id}/stats for one already known port id."""
+        ...
+
+
 class HomeObservations(Protocol):
     async def get_home_nodes(self) -> object:
         ...

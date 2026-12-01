@@ -46,6 +46,12 @@ from .tnt_const import selected_channels
 from .tnt_setup import TNT_COORDINATORS_KEY
 from .tnt_sensor import HomexaTntSensor
 from .lan_group_sensors import async_setup_lan_group_sensors
+from .lan_ports import (
+    LanPortStatsFailure,
+    lan_port_link_speed,
+    lan_port_rate_kbps,
+    lan_port_translation,
+)
 from .voicemail import async_setup_voicemail_sensor
 from .wifi_ap_sensors import async_setup_wifi_ap_sensors
 from .registry_compat import as_version
@@ -100,6 +106,33 @@ DISK_PARTITION_SENSORS: tuple[SensorEntityDescription, ...] = (
         native_unit_of_measurement=PERCENTAGE,
         icon="mdi:harddisk",
     ),
+)
+
+LAN_PORT_SENSORS: tuple[SensorEntityDescription, ...] = (
+    SensorEntityDescription(
+        key="rx_bytes_rate",
+        translation_key="port_rx_rate",
+        device_class=SensorDeviceClass.DATA_RATE,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfDataRate.KILOBYTES_PER_SECOND,
+        entity_registry_enabled_default=False,
+    ),
+    SensorEntityDescription(
+        key="tx_bytes_rate",
+        translation_key="port_tx_rate",
+        device_class=SensorDeviceClass.DATA_RATE,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfDataRate.KILOBYTES_PER_SECOND,
+        entity_registry_enabled_default=False,
+    ),
+)
+
+LAN_PORT_SPEED_SENSOR = SensorEntityDescription(
+    key="speed",
+    translation_key="port_link_speed",
+    device_class=SensorDeviceClass.DATA_RATE,
+    native_unit_of_measurement=UnitOfDataRate.MEGABITS_PER_SECOND,
+    entity_category=EntityCategory.DIAGNOSTIC,
 )
 
 
@@ -183,6 +216,16 @@ async def async_setup_entry(
                 for description in DISK_PARTITION_SENSORS:
                     yield f"disk:{disk['id']}:{partition['id']}:{description.key}", partial(
                         FreeboxDiskSensor, router, disk, partition, description)
+        for port_id in router.lan_ports:
+            for description in LAN_PORT_SENSORS:
+                yield (
+                    f"lan_port:{port_id}:{description.key}",
+                    partial(FreeboxLanPortRateSensor, router, port_id, description),
+                )
+            yield (
+                f"lan_port:{port_id}:speed",
+                partial(FreeboxLanPortSpeedSensor, router, port_id, LAN_PORT_SPEED_SENSOR),
+            )
         for node in router.home_devices.values():
             if any(endpoint["name"] == "battery" and endpoint["ep_type"] == "signal"
                    and endpoint.get("value") is not None for endpoint in node["show_endpoints"]):
@@ -441,6 +484,52 @@ class FreeboxDiskSensor(FreeboxSensor):
             self._attr_native_value = None
         else:
             self._attr_native_value = round((free_bytes / total_bytes) * 100, 2)
+
+
+class FreeboxLanPortSensor(FreeboxSensor):
+    """Capteur d'un port LAN, rattaché au Freebox Server."""
+
+    def __init__(self, router: FreeboxRouter, port_id: int, description: SensorEntityDescription) -> None:
+        super().__init__(router, description)
+        self._port_id = port_id
+        port = router.lan_ports.get(port_id) or {"id": port_id}
+        translation_key = description.translation_key or description.key
+        self._attr_translation_key, self._attr_translation_placeholders = lan_port_translation(port, translation_key)
+        self._attr_unique_id = f"{router.mac}_lan_port_{port_id}_{description.key}"
+
+    @property
+    def available(self) -> bool:
+        return super().available and self._router.lan_ports_available and self._port_id in self._router.lan_ports
+
+
+class FreeboxLanPortRateSensor(FreeboxLanPortSensor):
+    """Débit reçu ou émis. Créé désactivé : aucun appel stats tant qu'il reste éteint."""
+
+    _attr_entity_registry_enabled_default = False
+
+    async def async_added_to_hass(self) -> None:
+        self.async_on_remove(self._router.watch_lan_port_stats(self._port_id))
+        await super().async_added_to_hass()
+
+    @property
+    def available(self) -> bool:
+        if not super().available:
+            return False
+        return not isinstance(self._router.lan_ports[self._port_id]["stats"], LanPortStatsFailure)
+
+    @callback
+    def async_update_state(self) -> None:
+        port = self._router.lan_ports.get(self._port_id)
+        stats = None if port is None else port["stats"]
+        self._attr_native_value = lan_port_rate_kbps(stats, self.entity_description.key)
+
+
+class FreeboxLanPortSpeedSensor(FreeboxLanPortSensor):
+    """Vitesse de lien négociée, en Mbit/s, seulement quand le lien est monté."""
+
+    @callback
+    def async_update_state(self) -> None:
+        self._attr_native_value = lan_port_link_speed(self._router.lan_ports.get(self._port_id))
 
 
 class FreeboxBatterySensor(FreeboxHomeEntity, SensorEntity):

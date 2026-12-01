@@ -67,13 +67,27 @@ async def test_every_fixed_label_consumed_by_real_entity_platform(hass, home_con
                 assert registry.async_get(entity.entity_id).icon == 'mdi:heart'
             finally:
                 await platform.async_reset()
-        assert len(consumed) == 70
+        assert len(consumed) == 78
         assert consumed['battery'] == ('Batterie' if language == 'fr' else 'Battery')
         assert consumed['rate_down'] == ('Vitesse de téléchargement' if language == 'fr' else 'Download speed')
         assert consumed['fan_rpm'] == ('Ventilateur 1' if language == 'fr' else 'Fan 1')
         assert consumed['partition_free_space'] == ('Synthetic espace libre' if language == 'fr' else 'Synthetic free space')
         assert consumed['wifi_signal_named'] == ('Synthetic Signal Wi-Fi' if language == 'fr' else 'Synthetic Wi-Fi signal')
         assert consumed['tnt_channel'] == 'TF1'
+        if language == 'fr':
+            assert consumed['port_link'] == 'Lien Ethernet 1'
+            assert consumed['port_link_unnamed'] == 'Lien port 2'
+            assert consumed['port_link_speed'] == 'Vitesse du lien Ethernet 1'
+            assert consumed['port_rx_rate'] == 'Débit reçu Ethernet 1'
+            assert consumed['port_tx_rate'] == 'Débit émis Ethernet 1'
+            assert consumed['port_tx_rate_unnamed'] == 'Débit émis port 2'
+        else:
+            assert consumed['port_link'] == 'Ethernet 1 link'
+            assert consumed['port_link_unnamed'] == 'Port 2 link'
+            assert consumed['port_link_speed'] == 'Ethernet 1 link speed'
+            assert consumed['port_rx_rate'] == 'Ethernet 1 receive rate'
+            assert consumed['port_tx_rate'] == 'Ethernet 1 transmit rate'
+            assert consumed['port_tx_rate_unnamed'] == 'Port 2 transmit rate'
         router._api.home.set_home_endpoint_value.assert_not_called()
         router._api.player._access.put.assert_not_called()
         router._api.remote.send_key.assert_not_called()

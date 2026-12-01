@@ -29,6 +29,7 @@ def async_clear_home_permission_issue(hass: HomeAssistant, entry_id: str) -> Non
 PERMISSION_SOURCES = (
     "wifi_config", "wifi_bss", "wifi_ap", "wifi_stations", "repeaters",
     "disks", "raids", "system", "connection", "calls", "lan", "players",
+    "switch",
 )
 
 

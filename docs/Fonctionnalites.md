@@ -4,6 +4,14 @@
 
 Capteurs réseau / connexion, suivi des appareils Wi-Fi, températures et vitesse des ventilateurs.
 
+Chaque port LAN du switch a, sur le Freebox Server :
+
+- un capteur **vitesse du lien** en Mbit/s (activé par défaut) ;
+- un capteur binaire **lien** (diagnostic, connectivité), allumé quand un équipement est branché et le lien est monté ;
+- les débits **reçu** et **émis** en kB/s, créés désactivés. Les activer déclenche la lecture des statistiques de ce port.
+
+S'il n'y a aucun port, si le modèle n'expose pas l'API switch, ou si le droit est refusé, aucune de ces entités n'est créée. Le journal ne contient alors que le type d'erreur, en debug.
+
 Carte Lovelace **Freebox Server** (connexion, santé, réseau, appels manqués, redémarrage). Elle est chargée avec l'intégration : rien à ajouter dans les ressources Lovelace.
 
 ## Freebox Home

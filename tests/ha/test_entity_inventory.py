@@ -40,6 +40,15 @@ def build_inventory(hass, router, node, entry):
     router.raids[1] = {"id": 1, "name": "Synthetic", "degraded": False}
     for description in s.DISK_PARTITION_SENSORS:
         add("disk/" + description.key, s.FreeboxDiskSensor(router, disk, partition, description))
+    router.lan_ports[1] = {"id": 1, "name": "Ethernet 1", "link": "up", "speed": "1000", "stats": None}
+    router.lan_ports[2] = {"id": 2, "name": None, "link": "down", "speed": "10", "stats": None}
+    for description in s.LAN_PORT_SENSORS:
+        add("lan-port/" + description.key, s.FreeboxLanPortRateSensor(router, 1, description))
+        add("lan-port-unnamed/" + description.key, s.FreeboxLanPortRateSensor(router, 2, description))
+    add("lan-port/speed", s.FreeboxLanPortSpeedSensor(router, 1, s.LAN_PORT_SPEED_SENSOR))
+    add("lan-port-unnamed/speed", s.FreeboxLanPortSpeedSensor(router, 2, s.LAN_PORT_SPEED_SENSOR))
+    add("lan-port/link", b.FreeboxLanPortLinkSensor(router, 1))
+    add("lan-port-unnamed/link", b.FreeboxLanPortLinkSensor(router, 2))
     battery = {"id": 10, "name": "battery", "label": "Battery", "value": 90, "ep_type": "signal"}
     add("battery", s.FreeboxBatterySensor(hass, router, node, battery))
     client = {"l2ident": {"id": "00:00:00:00:10:01"}, "primary_name": "Synthetic", "host_type": "computer",
@@ -96,6 +105,8 @@ async def test_all_active_entity_families_have_reviewable_metadata_inventory(has
             if inspect.isclass(cls) and cls.__module__ == module.__name__ and issubclass(cls, Entity)}
         # Shared parent is not directly created by discovery; its concrete PIR/DWS/tamper descendants are.
         declared.remove(b.FreeboxHomeBinarySensor)
+        # Shared LAN port parent; speed and rate subclasses are the created entities.
+        declared.remove(s.FreeboxLanPortSensor)
         assert {type(entity) for _, entity in objects} == declared
         records = []
         for variant, entity in objects:

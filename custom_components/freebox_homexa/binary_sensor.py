@@ -28,6 +28,7 @@ from .const import DOMAIN, REPEATER_MODEL, FreeboxHomeCategory
 from .entity import FreeboxHomeEntity
 from .errors import is_shutdown_error
 from .availability import FreeboxReachableMixin
+from .lan_ports import lan_port_link_up, lan_port_translation
 from .router import FreeboxConfigEntry, FreeboxRouter
 
 _LOGGER = logging.getLogger(__name__)
@@ -78,6 +79,8 @@ async def async_setup_entry(
     router: FreeboxRouter = entry.runtime_data
 
     def candidates() -> Iterable[DiscoveryCandidate]:
+        for port_id in router.lan_ports:
+            yield f"lan_port:{port_id}:link", partial(FreeboxLanPortLinkSensor, router, port_id)
         for raid in router.raids.values():
             for description in RAID_SENSORS:
                 # Keep the already-created historical name-based UID on a live rename.
@@ -278,6 +281,41 @@ def migrate_raid_unique_ids(hass: HomeAssistant, entry_id: str, mac: str) -> Non
         current = registry.async_get(entity_id)
         if current is not None and current.unique_id != new_unique_id:
             registry.async_update_entity(entity_id, new_unique_id=new_unique_id)
+
+
+class FreeboxLanPortLinkSensor(FreeboxReachableMixin, BinarySensorEntity):
+    """Lien d'un port LAN. Allumé quand un équipement est branché et le lien est monté."""
+
+    _attr_should_poll = False
+    _attr_has_entity_name = True
+    _attr_device_class = BinarySensorDeviceClass.CONNECTIVITY
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_translation_key = "port_link"
+
+    def __init__(self, router: FreeboxRouter, port_id: int) -> None:
+        self._router = router
+        self._port_id = port_id
+        self._attr_device_info = router.device_info
+        port = router.lan_ports.get(port_id) or {"id": port_id}
+        self._attr_translation_key, self._attr_translation_placeholders = lan_port_translation(port, "port_link")
+        self._attr_unique_id = f"{router.mac}_lan_port_{port_id}_link"
+
+    @property
+    def available(self) -> bool:
+        return super().available and self._router.lan_ports_available and self._port_id in self._router.lan_ports
+
+    @property
+    def is_on(self) -> bool:
+        return lan_port_link_up(self._router.lan_ports.get(self._port_id))
+
+    async def async_added_to_hass(self) -> None:
+        self.async_on_remove(
+            async_dispatcher_connect(
+                self.hass,
+                self._router.signal_sensor_update,
+                self.async_write_ha_state,
+            )
+        )
 
 
 class FreeboxRaidDegradedSensor(FreeboxReachableMixin, BinarySensorEntity):

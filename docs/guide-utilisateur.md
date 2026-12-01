@@ -114,6 +114,13 @@ si la chaîne reconnue correspond ; cela ne constitue pas une identification vid
 Android TV Remote, ADB ou Cast ne garantissent pas le titre OQEE/chaîne/app/lecture
 sur tous les modèles : ne pas remplacer une absence de donnée par une promesse.
 
+Les ports LAN du switch sont des entités du Freebox Server. La vitesse du lien
+(Mbit/s) et le lien (allumé si un équipement est branché et le lien est monté)
+sont créés quand `switch/status/` répond. Les débits reçu et émis (kB/s) sont
+créés désactivés : les statistiques du port ne sont lues qu'une fois le capteur
+activé. Une Freebox sans cette API, un refus de droit ou une liste vide ne crée
+aucune de ces entités et n'empêche pas les autres capteurs.
+
 ## Les actions propres à Homexa
 
 Elles existent avant le chargement d'une entrée ; une action sans entrée valable
@@ -515,8 +522,8 @@ conservée dans l'audit, pas une conformité Repairs globale revendiquée.
 
 ### Autres refus de droits explicites
 
-Les lectures WiFi, répéteurs, stockage/RAID, système/connexion/appels, LAN et
-inventaire Player disposent également d'alertes de droits. Un nom technique fixe
+Les lectures WiFi, répéteurs, stockage/RAID, système/connexion/appels, LAN,
+inventaire Player et switch (ports LAN) disposent également d'alertes de droits. Un nom technique fixe
 indique la source concernée, sans nom/SSID/numéro/jeton. Seul un refus SDK explicite
 crée l'alerte ; une panne passagère ou réponse invalide ne l'efface pas. Une lecture
 valide de cette même source la supprime. Une liste AP vide ou un autre AP sain ne

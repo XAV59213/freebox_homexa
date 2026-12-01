@@ -21,8 +21,9 @@ ou commande appareil n'est ajouté. Réseau réel bloqué dans les tests HA.
 | calls | SDK Call `call/log/` | Liste, y compris vraie liste vide ; None n'est plus un faux zéro |
 | lan | SDK Lan `lan/browser/pub` | Vraie collection ; bridge/nodev n'est pas preuve de droits rétablis |
 | players | SDK Player `player` | Snapshot metadata validé |
+| switch | SDK Switch `switch/status/` | Liste de ports, y compris liste vide ; un modèle sans cette API ne crée pas d'entité |
 
-Les12 nouveaux scopes ont chacun un cas **vrai SDK + transport mocké + registre
+Les 13 scopes de lecture ont chacun un cas **vrai SDK + transport mocké + registre
 HA natif** dans `test_source_permission_repairs.py` : refus, ignorer, refus répété,
 timeout, collection invalide, lecture réussie. Home possède les preuves du lot14.
 Les messages FR/EN sont chargés par l'API native de traductions, pas seulement

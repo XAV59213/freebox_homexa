@@ -9,6 +9,7 @@ from freebox_api.api.connection import Connection
 from freebox_api.api.call import Call
 from freebox_api.api.lan import Lan
 from freebox_api.api.player import Player
+from freebox_api.api.switch import Switch
 from freebox_api.exceptions import HttpRequestError, InsufficientPermissionsError
 from homeassistant.helpers import issue_registry as ir
 from custom_components.freebox_homexa.const import DOMAIN
@@ -28,6 +29,7 @@ CASES = [
     ('calls', 'call/log/', 'update_sensors'),
     ('lan', 'lan/browser/pub', 'update_device_trackers'),
     ('players', 'player', 'async_update_players'),
+    ('switch', 'switch/status/', 'update_sensors'),
 ]
 
 
@@ -36,7 +38,8 @@ def sdk_context(router, blocked_path):
     payloads = {'wifi/config/': {'enabled': True}, 'wifi/bss/': [], 'wifi/ap/': [{'id': 7}],
         'wifi/ap/7/stations/': [], 'repeater/': [], 'storage/disk/': [], 'storage/raid/': [],
         'system/': {'sensors': [], 'serial': 'Synthetic', 'uptime_val': 0},
-        'connection/': {}, 'call/log/': [], 'lan/browser/pub': [], 'player': []}
+        'connection/': {}, 'call/log/': [], 'lan/browser/pub': [], 'player': [],
+        'switch/status/': []}
     async def read(path):
         assert path in payloads
         if path == blocked_path and mode['error'] is not None:
@@ -44,7 +47,7 @@ def sdk_context(router, blocked_path):
         return deepcopy(payloads[path])
     transport = Mock(get=AsyncMock(side_effect=read), post=AsyncMock(), put=AsyncMock(), delete=AsyncMock())
     for name, cls in [('wifi', Wifi), ('storage', Storage), ('system', System), ('connection', Connection),
-                      ('call', Call), ('lan', Lan), ('player', Player)]:
+                      ('call', Call), ('lan', Lan), ('player', Player), ('switch', Switch)]:
         setattr(router._api, name, cls(transport))
     return mode, payloads, transport
 

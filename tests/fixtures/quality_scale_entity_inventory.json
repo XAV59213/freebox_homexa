@@ -160,6 +160,86 @@
     "unit": null
   },
   {
+    "class": "FreeboxLanPortLinkSensor",
+    "variant": "lan-port-unnamed/link",
+    "category": "diagnostic",
+    "device_class": "connectivity",
+    "enabled_default": true,
+    "has_entity_name": true,
+    "translation_key": "port_link_unnamed",
+    "unit": null
+  },
+  {
+    "class": "FreeboxLanPortLinkSensor",
+    "variant": "lan-port/link",
+    "category": "diagnostic",
+    "device_class": "connectivity",
+    "enabled_default": true,
+    "has_entity_name": true,
+    "translation_key": "port_link",
+    "unit": null
+  },
+  {
+    "class": "FreeboxLanPortRateSensor",
+    "variant": "lan-port-unnamed/rx_bytes_rate",
+    "category": null,
+    "device_class": "data_rate",
+    "enabled_default": false,
+    "has_entity_name": true,
+    "translation_key": "port_rx_rate_unnamed",
+    "unit": "kB/s"
+  },
+  {
+    "class": "FreeboxLanPortRateSensor",
+    "variant": "lan-port-unnamed/tx_bytes_rate",
+    "category": null,
+    "device_class": "data_rate",
+    "enabled_default": false,
+    "has_entity_name": true,
+    "translation_key": "port_tx_rate_unnamed",
+    "unit": "kB/s"
+  },
+  {
+    "class": "FreeboxLanPortRateSensor",
+    "variant": "lan-port/rx_bytes_rate",
+    "category": null,
+    "device_class": "data_rate",
+    "enabled_default": false,
+    "has_entity_name": true,
+    "translation_key": "port_rx_rate",
+    "unit": "kB/s"
+  },
+  {
+    "class": "FreeboxLanPortRateSensor",
+    "variant": "lan-port/tx_bytes_rate",
+    "category": null,
+    "device_class": "data_rate",
+    "enabled_default": false,
+    "has_entity_name": true,
+    "translation_key": "port_tx_rate",
+    "unit": "kB/s"
+  },
+  {
+    "class": "FreeboxLanPortSpeedSensor",
+    "variant": "lan-port-unnamed/speed",
+    "category": "diagnostic",
+    "device_class": "data_rate",
+    "enabled_default": true,
+    "has_entity_name": true,
+    "translation_key": "port_link_speed_unnamed",
+    "unit": "Mbit/s"
+  },
+  {
+    "class": "FreeboxLanPortSpeedSensor",
+    "variant": "lan-port/speed",
+    "category": "diagnostic",
+    "device_class": "data_rate",
+    "enabled_default": true,
+    "has_entity_name": true,
+    "translation_key": "port_link_speed",
+    "unit": "Mbit/s"
+  },
+  {
     "class": "FreeboxPirSensor",
     "variant": "pir",
     "category": null,

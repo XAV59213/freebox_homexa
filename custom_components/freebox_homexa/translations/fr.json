@@ -449,6 +449,12 @@
       "raid_degraded": {
         "name": "Array RAID {raid_id} degradé"
       },
+      "port_link": {
+        "name": "Lien {port_name}"
+      },
+      "port_link_unnamed": {
+        "name": "Lien port {port_id}"
+      },
       "dect_ringing": {
         "name": "Sonne {handset}"
       },
@@ -520,6 +526,24 @@
       },
       "fan_rpm": {
         "name": "Ventilateur {fan_id}"
+      },
+      "port_link_speed": {
+        "name": "Vitesse du lien {port_name}"
+      },
+      "port_link_speed_unnamed": {
+        "name": "Vitesse du lien port {port_id}"
+      },
+      "port_rx_rate": {
+        "name": "Débit reçu {port_name}"
+      },
+      "port_rx_rate_unnamed": {
+        "name": "Débit reçu port {port_id}"
+      },
+      "port_tx_rate": {
+        "name": "Débit émis {port_name}"
+      },
+      "port_tx_rate_unnamed": {
+        "name": "Débit émis port {port_id}"
       },
       "partition_free_space": {
         "name": "{partition} espace libre"

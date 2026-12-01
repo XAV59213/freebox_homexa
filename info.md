@@ -32,6 +32,7 @@ Doc complète : [Wiki](https://github.com/XAV59213/freebox_homexa/wiki)
 - Sources TV / HDMI (CEC) / YouTube / Netflix
 - Code télécommande Player réglable dans Configurer
 - Sonnerie du téléphone sur le port FXS (boutons et actions, durée avec arrêt garanti, droit Téléphonie requis)
+- Ports LAN du Server : vitesse du lien (Mbit/s), lien branché, débits reçu et émis (kB/s, désactivés par défaut)
 - Action `freebox_homexa.remote` vers le Player (touches, `player_id` / `device_id` facultatifs)
 - Entités indisponibles si la Freebox est injoignable (journal unique « Freebox injoignable » / « de nouveau joignable »)
 - Appareils par client réseau sur option (décochée par défaut sur une nouvelle installation)

@@ -10,6 +10,7 @@
 | HDMI ne change pas l’entrée TV | Limite CEC | Attendu : réveil TV seulement |
 | Setup entry échoue au chargement d’une plateforme | Fichier plateforme manquant ou syntaxe | Mettre à jour + redémarrer |
 | Sonnerie FXS refusée | Droit Téléphonie absent, ou pas de port FXS | Autoriser Téléphonie puis recharger ; le message traduit distingue le refus et l’absence de port |
+| Ports LAN absents | Modèle sans API switch, droit refusé, ou liste vide | Aucune entité n'est créée. Un refus explicite ouvre une réparation « switch » ; le journal debug ne donne que le type d'erreur |
 
 Filtre de logs : `custom_components.freebox_homexa`.
 

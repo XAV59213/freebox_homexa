@@ -197,6 +197,24 @@
       "fan_rpm": {
         "default": "mdi:fan"
       },
+      "port_link_speed": {
+        "default": "mdi:speedometer"
+      },
+      "port_link_speed_unnamed": {
+        "default": "mdi:speedometer"
+      },
+      "port_rx_rate": {
+        "default": "mdi:download"
+      },
+      "port_rx_rate_unnamed": {
+        "default": "mdi:download"
+      },
+      "port_tx_rate": {
+        "default": "mdi:upload"
+      },
+      "port_tx_rate_unnamed": {
+        "default": "mdi:upload"
+      },
       "partition_free_space": {
         "default": "mdi:harddisk"
       },
@@ -245,6 +263,12 @@
       },
       "dect_off_hook": {
         "default": "mdi:phone-in-talk"
+      },
+      "port_link": {
+        "default": "mdi:ethernet"
+      },
+      "port_link_unnamed": {
+        "default": "mdi:ethernet"
       }
     },
     "switch": {

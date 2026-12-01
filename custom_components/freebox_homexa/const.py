@@ -48,6 +48,10 @@ CONF_REMOTE_CODES = "remote_codes"
 CONF_EVENT_INCLUDE_NUMBER = "event_include_number"
 CONF_VOICEMAIL_PLAYER_ENABLED = "voicemail_player_enabled"
 
+# freebox-api ouvre toujours https://hôte:port. 443 en local ; un domaine
+# distant utilise le https_port publié par /api_version.
+DEFAULT_PORT = 443
+
 DEFAULT_TRACK_LAN_CLIENTS = True
 DEFAULT_CREATE_WIFI_SENSORS = True
 # Désactivé par défaut (nouvelles installations) : Home Assistant demande qu'un
@@ -151,6 +155,25 @@ HOME_COMPATIBLE_CATEGORIES = [
     FreeboxHomeCategory.SHUTTER,
     FreeboxHomeCategory.BASIC_SHUTTER,
 ]
+
+
+def normalize_api_port(port: object) -> int:
+    """Port HTTPS de l'API. L'ancien défaut HTTP 80 devient 443."""
+    if isinstance(port, bool) or not isinstance(port, (int, str)):
+        return DEFAULT_PORT
+    if isinstance(port, str):
+        stripped = port.strip()
+        if not stripped:
+            return DEFAULT_PORT
+        try:
+            value = int(stripped)
+        except ValueError:
+            return DEFAULT_PORT
+    else:
+        value = port
+    if value == 80:
+        return DEFAULT_PORT
+    return value
 
 
 def option_enabled(entry: ConfigEntry, key: str, default: bool = True) -> bool:

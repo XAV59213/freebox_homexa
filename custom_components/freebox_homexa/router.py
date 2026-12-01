@@ -33,6 +33,7 @@ from .const import (
     API_VERSION,
     APP_DESC,
     CONNECTION_SENSORS_KEYS,
+    DEFAULT_PORT,
     HOME_COMPATIBLE_CATEGORIES,
     REPEATER_MODEL,
 )
@@ -290,7 +291,7 @@ class FreeboxRouter:
     ) -> None:
         self.hass = hass
         self._host = entry.data[CONF_HOST]
-        self._port = entry.data.get(CONF_PORT, 80)
+        self._port = entry.data.get(CONF_PORT, DEFAULT_PORT)
         self._api = api
         self.name: str = freebox_config["model_info"]["pretty_name"]
         self.mac: str = freebox_config["mac"]

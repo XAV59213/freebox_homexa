@@ -1,7 +1,7 @@
 """Simulation hors HA : option « Créer des appareils pour les clients réseau ».
 
 - nouvelle installation : option désactivée par défaut ;
-- entrée existante (1.1, option jamais réglée) : migration 1.2 -> True, rien ne change ;
+- entrée existante (1.1, option jamais réglée) : migration 1.2 -> True, et port 80 -> 443 ;
 - entrée existante avec un choix explicite : choix conservé ;
 - option désactivée : aucun appareil client créé / déplacé, tracker non relié par
   Homexa, appareils partagés avec une autre intégration jamais supprimés.
@@ -76,26 +76,30 @@ from freebox_homexa import config_flow, device_groups, device_tracker, router as
 
 # --- Défaut et version du flux ------------------------------------------------
 assert const.DEFAULT_CREATE_LAN_DEVICES is False
-assert (config_flow.FreeboxFlowHandler.VERSION, config_flow.FreeboxFlowHandler.MINOR_VERSION) == (1, 2)
-print("OK : nouvelle installation -> option décochée par défaut, flux en 1.2")
+assert (config_flow.FreeboxFlowHandler.VERSION, config_flow.FreeboxFlowHandler.MINOR_VERSION) == (1, 3)
+print("OK : nouvelle installation -> option décochée par défaut, flux en 1.3")
 
 
 # --- Migration --------------------------------------------------------------------
 class Entry:
-    def __init__(self, options, version=1, minor=1):
+    def __init__(self, options, version=1, minor=1, data=None):
         self.options = options
         self.version = version
         self.minor_version = minor
         self.entry_id = "E"
+        self.unique_id = "synthetic-host"
+        self.data = {"host": "synthetic-host", "port": 80} if data is None else data
 
 
 class Hass:
     def __init__(self):
         self.config_entries = self
 
-    def async_update_entry(self, entry, options=None, minor_version=None):
+    def async_update_entry(self, entry, options=None, minor_version=None, data=None):
         if options is not None:
             entry.options = options
+        if data is not None:
+            entry.data = data
         if minor_version is not None:
             entry.minor_version = minor_version
 
@@ -106,24 +110,30 @@ async def migrate(entry):
 old = Entry({"track_lan_clients": True})
 assert asyncio.run(migrate(old)) is True
 assert old.options == {"track_lan_clients": True, "create_lan_devices": True}, old.options
-assert old.minor_version == 2
+assert old.data["port"] == 443
+assert old.unique_id == "synthetic-host"
+assert old.minor_version == 3
 assert const.option_enabled(old, const.CONF_CREATE_LAN_DEVICES, const.DEFAULT_CREATE_LAN_DEVICES)
-print("OK : entrée existante sans réglage -> create_lan_devices: True (aucun changement)")
+print("OK : entrée existante sans réglage -> create_lan_devices: True, port 80 -> 443")
 
-chose_off = Entry({"create_lan_devices": False})
+chose_off = Entry({"create_lan_devices": False}, data={"host": "synthetic-host", "port": 443})
 asyncio.run(migrate(chose_off))
-assert chose_off.options["create_lan_devices"] is False and chose_off.minor_version == 2
-chose_on = Entry({"create_lan_devices": True})
+assert chose_off.options["create_lan_devices"] is False and chose_off.minor_version == 3
+assert chose_off.data["port"] == 443
+chose_on = Entry({"create_lan_devices": True}, data={"host": "synthetic-host", "port": 47160})
 asyncio.run(migrate(chose_on))
 assert chose_on.options["create_lan_devices"] is True
-print("OK : choix explicite (coché ou décoché) conservé")
+assert chose_on.data["port"] == 47160
+print("OK : choix explicite (coché ou décoché) conservé, port distant inchangé")
 
-fresh = Entry({}, minor=2)  # nouvelle entrée sans option (cas limite)
+fresh = Entry({}, minor=2, data={"host": "synthetic-host"})  # 1.2 sans port
 asyncio.run(migrate(fresh))
 assert fresh.options == {}
+assert "port" not in fresh.data
+assert fresh.minor_version == 3
 assert not const.option_enabled(fresh, const.CONF_CREATE_LAN_DEVICES, const.DEFAULT_CREATE_LAN_DEVICES)
-assert asyncio.run(migrate(Entry({}, version=2))) is False
-print("OK : entrée 1.2 non retouchée ; version future refusée")
+assert asyncio.run(migrate(Entry({}, version=2, data={}))) is False
+print("OK : entrée 1.2 sans port : options intactes ; version future refusée")
 
 # --- Option désactivée : rien de créé / déplacé ---------------------------------
 calls = []

@@ -15,13 +15,26 @@
       },
       "user": {
         "description": "Please enter your Freebox details.\nYou can check this link to obtain the values: {api_url}",
-        "title": "Freebox",
+        "title": "Add a Freebox",
         "data": {
           "host": "Host",
           "port": "Port"
         },
         "data_description": {
-          "host": "The hostname or IP address of your Freebox router."
+          "host": "The hostname or IP address of your Freebox router.",
+          "port": "HTTPS port. Use 443 on the local network. For a remote domain, use the https_port value published by /api_version."
+        }
+      },
+      "user_another": {
+        "description": "Please enter your Freebox details.\nYou can check this link to obtain the values: {api_url}",
+        "title": "Add another Freebox",
+        "data": {
+          "host": "Host",
+          "port": "Port"
+        },
+        "data_description": {
+          "host": "The hostname or IP address of your Freebox router.",
+          "port": "HTTPS port. Use 443 on the local network. For a remote domain, use the https_port value published by /api_version."
         }
       },
       "lan_options": {
@@ -51,6 +64,7 @@
     },
     "error": {
       "cannot_connect": "Failed to connect",
+      "wrong_https_port": "HTTPS connection failed: this port does not speak TLS (WRONG_VERSION_NUMBER). On the local network, use port 443. For a remote domain, use the https_port value published by /api_version.",
       "register_failed": "Failed to register, please try again",
       "unknown": "Unexpected error",
       "invalid_token": "Invalid or expired token. It has been automatically deleted. Press the right arrow button on your Freebox to re-authorize Home Assistant."

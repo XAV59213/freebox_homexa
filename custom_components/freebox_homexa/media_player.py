@@ -26,6 +26,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .discovery import DiscoveryCandidate, async_setup_discovery
 from .const import DOMAIN, URL_BASE, option_remote_code
+from .registry_compat import _UNSET, build_device_info
 from .availability import FreeboxReachableMixin
 from .player_airmedia import (
     VOICEMAIL_MARKER,
@@ -128,17 +129,16 @@ def _player_model(player: dict[str, Any]) -> str:
 def player_device_info(router: FreeboxRouter, player: dict[str, Any]) -> DeviceInfo:
     player_id = player["id"]
     name = player.get("device_name") or player.get("name") or f"Freebox Player {player_id}"
-    info: DeviceInfo = {
-        "identifiers": {(DOMAIN, f"player_{player_id}")},
-        "manufacturer": "Freebox SAS",
-        "model": _player_model(player),
-        "name": name,
-    }
-    if player.get("mac"):
-        info["connections"] = {("mac", player["mac"])}
+    mac = player.get("mac")
     # Service de premier niveau : pas de via_device (retiré par le nettoyage différé).
     router.player_identifiers.add(f"player_{player_id}")
-    return info
+    return build_device_info(
+        identifiers={(DOMAIN, f"player_{player_id}")},
+        manufacturer="Freebox SAS",
+        model=_player_model(player),
+        name=name,
+        connections={("mac", mac)} if isinstance(mac, str) and mac else _UNSET,
+    )
 
 
 # Une seule action / mise à jour à la fois vers la Freebox pour cette plateforme.

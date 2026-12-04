@@ -8,10 +8,14 @@ sur les anciennes uniquement si elles sont absentes.
 from __future__ import annotations
 
 import logging
-from typing import Any
+from collections.abc import Mapping
+from typing import Any, TypedDict
+
+from yarl import URL
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -175,3 +179,110 @@ def registry_device_id(device: object) -> str | None:
     """Read a real HA registry id without coercing legacy/malformed identities."""
     identifier: object = getattr(device, "id", None)
     return identifier if isinstance(identifier, str) else None
+
+
+class _DeviceInfoFields(TypedDict, total=False):
+    """Champs acceptés par DeviceInfo, qu'il soit un TypedDict ou une dataclass."""
+
+    configuration_url: str | URL | None
+    connections: set[tuple[str, str]]
+    entry_type: DeviceEntryType | None
+    identifiers: set[tuple[str, str]]
+    manufacturer: str | None
+    model: str | None
+    model_id: str | None
+    name: str | None
+    serial_number: str | None
+    suggested_area: str | None
+    sw_version: str | None
+    hw_version: str | None
+    translation_key: str | None
+    translation_placeholders: Mapping[str, str] | None
+    via_device_id: str
+
+
+class _Unset:
+    """Marqueur : le champ n'est pas fourni et reste absent du DeviceInfo."""
+
+
+_UNSET = _Unset()
+
+
+def build_device_info(
+    *,
+    configuration_url: str | None | _Unset = _UNSET,
+    connections: set[tuple[str, str]] | _Unset = _UNSET,
+    entry_type: DeviceEntryType | None | _Unset = _UNSET,
+    identifiers: set[tuple[str, str]] | _Unset = _UNSET,
+    manufacturer: str | None | _Unset = _UNSET,
+    model: str | None | _Unset = _UNSET,
+    model_id: str | None | _Unset = _UNSET,
+    name: str | None | _Unset = _UNSET,
+    serial_number: str | None | _Unset = _UNSET,
+    suggested_area: str | None | _Unset = _UNSET,
+    sw_version: str | None | _Unset = _UNSET,
+    hw_version: str | None | _Unset = _UNSET,
+    translation_key: str | None | _Unset = _UNSET,
+    translation_placeholders: Mapping[str, str] | None | _Unset = _UNSET,
+    via_device_id: str | _Unset = _UNSET,
+) -> DeviceInfo:
+    """Construit un DeviceInfo complet, sans lecture ni écriture par clé.
+
+    Un champ laissé absent n'est pas passé au constructeur : sur un TypedDict
+    la clé n'existe pas, sur une dataclass elle reste non définie. None explicite
+    est une valeur (par exemple sw_version inconnue) et reste présent.
+    """
+    fields: _DeviceInfoFields = {}
+    if not isinstance(configuration_url, _Unset):
+        fields["configuration_url"] = configuration_url
+    if not isinstance(connections, _Unset):
+        fields["connections"] = connections
+    if not isinstance(entry_type, _Unset):
+        fields["entry_type"] = entry_type
+    if not isinstance(identifiers, _Unset):
+        fields["identifiers"] = identifiers
+    if not isinstance(manufacturer, _Unset):
+        fields["manufacturer"] = manufacturer
+    if not isinstance(model, _Unset):
+        fields["model"] = model
+    if not isinstance(model_id, _Unset):
+        fields["model_id"] = model_id
+    if not isinstance(name, _Unset):
+        fields["name"] = name
+    if not isinstance(serial_number, _Unset):
+        fields["serial_number"] = serial_number
+    if not isinstance(suggested_area, _Unset):
+        fields["suggested_area"] = suggested_area
+    if not isinstance(sw_version, _Unset):
+        fields["sw_version"] = sw_version
+    if not isinstance(hw_version, _Unset):
+        fields["hw_version"] = hw_version
+    if not isinstance(translation_key, _Unset):
+        fields["translation_key"] = translation_key
+    if not isinstance(translation_placeholders, _Unset):
+        fields["translation_placeholders"] = translation_placeholders
+    if not isinstance(via_device_id, _Unset):
+        fields["via_device_id"] = via_device_id
+    # Un mapping ordinaire, pas une instance DeviceInfo : le constructeur
+    # l'accepte sur le TypedDict historique et sur la dataclass.
+    return DeviceInfo(**fields)
+
+
+def device_info_dict(info: DeviceInfo) -> dict[str, object]:
+    """Champs réellement posés. as_dict() sur la dataclass, le dict lui-même avant."""
+    reader: object = getattr(info, "as_dict", None)
+    if callable(reader):
+        raw: object = reader()
+        if isinstance(raw, dict):
+            copied: dict[str, object] = {}
+            for key, value in raw.items():
+                if isinstance(key, str):
+                    copied[key] = value
+            return copied
+    if isinstance(info, dict):
+        copied = {}
+        for key, value in info.items():
+            if isinstance(key, str):
+                copied[key] = value
+        return copied
+    return {}

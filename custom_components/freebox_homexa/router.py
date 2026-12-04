@@ -38,7 +38,9 @@ from .const import (
     REPEATER_MODEL,
 )
 from .registry_compat import (
+    _UNSET,
     as_version,
+    build_device_info,
     registry_device_id,
     foreign_device_with_connection,
     get_device_by_connection,
@@ -477,22 +479,20 @@ class FreeboxRouter:
         payload = self.repeaters.get(canon) or {}
         macs = payload.get("macs") or [canon]
         name = payload.get("name") or name
-        info: DeviceInfo = {
-            "identifiers": {(DOMAIN, f"repeater_{canon}")},
-            "connections": {(CONNECTION_NETWORK_MAC, m.lower()) for m in macs},
-            "manufacturer": manufacturer or payload.get("vendor_name") or "Freebox SAS",
-            "model": payload.get("model") or model,
-            "name": name,
-        }
-        if payload.get("serial"):
-            info["serial_number"] = payload["serial"]
+        serial = payload.get("serial")
         from .device_groups import LINK_WIFI
 
         # Les répéteurs se rangent sous « Clients Wi-Fi » (avec leurs propres clients).
         parent_id = self.parent_for(f"repeater_{canon}", name, "server", LINK_WIFI)
-        if parent_id:
-            info["via_device_id"] = parent_id
-        return info
+        return build_device_info(
+            identifiers={(DOMAIN, f"repeater_{canon}")},
+            connections={(CONNECTION_NETWORK_MAC, m.lower()) for m in macs},
+            manufacturer=manufacturer or payload.get("vendor_name") or "Freebox SAS",
+            model=payload.get("model") or model,
+            name=name,
+            serial_number=serial if serial else _UNSET,
+            via_device_id=parent_id if parent_id else _UNSET,
+        )
 
     def _refresh_repeaters(self) -> None:
         """Build gateway + repeater maps and attach Wi-Fi clients."""
@@ -1186,7 +1186,8 @@ class FreeboxRouter:
 
     @property
     def device_info(self) -> DeviceInfo:
-        info = DeviceInfo(
+        serial = self._attrs.get("serial") if isinstance(self._attrs, dict) else None
+        return build_device_info(
             configuration_url=f"https://{self._host}:{self._port}/",
             connections={(CONNECTION_NETWORK_MAC, self.mac)},
             identifiers={(DOMAIN, self.mac)},
@@ -1194,11 +1195,8 @@ class FreeboxRouter:
             name=self.name,
             model=self.model,
             sw_version=as_version(self._sw_v),
+            serial_number=serial.strip() if isinstance(serial, str) and serial.strip() else _UNSET,
         )
-        serial = self._attrs.get("serial") if isinstance(self._attrs, dict) else None
-        if isinstance(serial, str) and serial.strip():
-            info["serial_number"] = serial.strip()
-        return info
 
     def via_device_id_for(self, identifier: str | None = None) -> str | None:
         """device_id du parent (via_device_id), à la place de via_device=(DOMAIN, …) déprécié.

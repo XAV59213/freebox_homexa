@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Correction de l'avertissement de dépréciation async_get_device (#166).
+
 ## 28.8.110 — 2026-12-01
 
 - Appairage : le port proposé est 443, parce que l'API est toujours contactée en HTTPS. Un port 80 déjà enregistré passe à 443, sans changer les entités, les identifiants ni les options. Si la connexion échoue encore avec WRONG_VERSION_NUMBER, le formulaire indique d'utiliser 443 en local, ou le https_port publié par /api_version pour un domaine distant. (#163)

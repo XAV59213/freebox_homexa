@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 28.8.111 — 2026-12-04
 
 - Correction de l'avertissement de dépréciation async_get_device (#166).
 

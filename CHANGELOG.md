@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 28.8.112 — 2026-12-04
 
 - Correction des avertissements de dépréciation DeviceInfo (HA 2027.12).
 

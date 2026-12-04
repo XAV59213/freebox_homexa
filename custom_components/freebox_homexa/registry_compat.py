@@ -1,8 +1,8 @@
 """Accès au registre des appareils compatible HA 2026.8+ (un appareil = une entrée).
 
-Utilise les API récentes (async_get_device_by_identifier / _by_connection,
-DeviceEntry.config_entry_id, async_remove_device) et retombe sur les anciennes
-uniquement si elles sont absentes.
+Utilise les API récentes (async_get_devices, async_get_device_by_identifier /
+_by_connection, DeviceEntry.config_entry_id, async_remove_device) et retombe
+sur les anciennes uniquement si elles sont absentes.
 """
 
 from __future__ import annotations
@@ -73,7 +73,17 @@ def foreign_device_with_connection(
 
     Couvre aussi l'appareil auquel Home Assistant a relié notre tracker
     (ScannerEntity) : il appartient à l'autre intégration.
+
+    async_get_devices peut renvoyer plusieurs appareils (une connexion n'est
+    plus unique d'une entrée à l'autre). Le premier qui appartient à une autre
+    entrée est retenu. async_get_device ne sert que si cette API est absente.
     """
+    getter = getattr(registry, "async_get_devices", None)
+    if getter is not None:
+        for device in getter(connections={connection}):
+            if shared_with_other_entries(device, entry_id):
+                return device
+        return None
     device = registry.async_get_device(connections={connection})
     return device if shared_with_other_entries(device, entry_id) else None
 

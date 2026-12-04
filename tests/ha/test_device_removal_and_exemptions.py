@@ -11,6 +11,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.freebox_homexa import async_remove_config_entry_device
 from custom_components.freebox_homexa.const import DOMAIN, PLATFORMS
+from custom_components.freebox_homexa.registry_compat import device_info_dict
 from custom_components.freebox_homexa.device_groups import config_entry_device_removable
 from test_home_platforms import home_context
 
@@ -36,14 +37,15 @@ async def test_user_may_delete_only_a_device_proven_absent(hass, home_context):
     entry.runtime_data = router
     devices = dr.async_get(hass)
 
-    info = router.device_info
+    info = device_info_dict(router.device_info)
     assert info["identifiers"] == {(DOMAIN, router.mac)}
     assert "serial_number" not in info
     router._attrs["serial"] = "  FBX-SYNTH  "
-    assert router.device_info["serial_number"] == "FBX-SYNTH"
-    assert router.device_info["identifiers"] == {(DOMAIN, router.mac)}
+    with_serial = device_info_dict(router.device_info)
+    assert with_serial["serial_number"] == "FBX-SYNTH"
+    assert with_serial["identifiers"] == {(DOMAIN, router.mac)}
     router._attrs["serial"] = 7
-    assert "serial_number" not in router.device_info
+    assert "serial_number" not in device_info_dict(router.device_info)
 
     disk = devices.async_get_or_create(
         config_entry_id=entry.entry_id,

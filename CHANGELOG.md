@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Correction des avertissements de dépréciation DeviceInfo (HA 2027.12).
+
 ## 28.8.111 — 2026-12-04
 
 - Correction de l'avertissement de dépréciation async_get_device (#166).

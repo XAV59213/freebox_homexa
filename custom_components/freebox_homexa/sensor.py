@@ -24,7 +24,7 @@ from homeassistant.const import (
     UnitOfTemperature,
 )
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
+from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
@@ -54,7 +54,7 @@ from .lan_ports import (
 )
 from .voicemail import async_setup_voicemail_sensor
 from .wifi_ap_sensors import async_setup_wifi_ap_sensors
-from .registry_compat import as_version
+from .registry_compat import _UNSET, as_version, build_device_info
 from .availability import FreeboxReachableMixin, FreeboxLanReachableMixin
 
 _LOGGER = logging.getLogger(__name__)
@@ -449,16 +449,14 @@ class FreeboxDiskSensor(FreeboxSensor):
         self._attr_translation_placeholders = {"partition": str(partition["label"])}
         self._attr_unique_id = f"{router.mac} {description.key} {disk['id']} {partition['id']}"
         _adopt_disk_device(router, disk_id)
-        device_info: DeviceInfo = {
-            "identifiers": {(DOMAIN, str(disk_id))},
-            "model": model,
-            "name": f"Disque {disk['id']}",
-            "sw_version": as_version(disk.get("firmware")),
-        }
         parent_id = router.parent_for(f"disk:{disk['id']}", f"Disque {disk['id']}", GROUP_SERVER)
-        if parent_id:
-            device_info["via_device_id"] = parent_id
-        self._attr_device_info = device_info
+        self._attr_device_info = build_device_info(
+            identifiers={(DOMAIN, str(disk_id))},
+            model=model,
+            name=f"Disque {disk['id']}",
+            sw_version=as_version(disk.get("firmware")),
+            via_device_id=parent_id if parent_id else _UNSET,
+        )
 
     @property
     def available(self) -> bool:
@@ -580,18 +578,15 @@ class FreeboxWifiSignalSensor(FreeboxLanReachableMixin, SensorEntity):
 
         if self._create_lan_devices:
             self._attr_translation_key = "wifi_signal"
-            device_info = DeviceInfo(
+            model = device.get("model")
+            parent_id = self._router.lan_client_parent(self._mac, name)
+            self._attr_device_info = build_device_info(
                 connections={(CONNECTION_NETWORK_MAC, self._mac)},
                 manufacturer=device.get("vendor_name") or "Inconnu",
                 name=name,
+                model=model.strip() if isinstance(model, str) and model.strip() else _UNSET,
+                via_device_id=parent_id if parent_id else _UNSET,
             )
-            model = device.get("model")
-            if isinstance(model, str) and model.strip():
-                device_info["model"] = model.strip()
-            parent_id = self._router.lan_client_parent(self._mac, name)
-            if parent_id:
-                device_info["via_device_id"] = parent_id
-            self._attr_device_info = device_info
             return
 
         self._attr_translation_key = "wifi_signal_named"

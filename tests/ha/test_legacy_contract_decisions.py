@@ -10,6 +10,7 @@ from homeassistant.helpers.entity_registry import RegistryEntryHider
 
 from test_home_platforms import home_context, make_platform
 from custom_components.freebox_homexa.base_class import FreeboxBaseClass
+from custom_components.freebox_homexa.registry_compat import device_info_dict
 from custom_components.freebox_homexa.camera import FreeboxCamera
 from custom_components.freebox_homexa.const import DUMMY, DOMAIN, VALUE_NOT_SET
 from custom_components.freebox_homexa.sensor import FreeboxDiskSensor
@@ -28,14 +29,14 @@ async def test_legacy_module_import_and_identity_contract(hass, home_context, ca
     entity = FreeboxBaseClass(hass, router, node)
     assert DUMMY is False  # historical source default, not invented by a test stub
     assert entity._unique_id == router.mac + '-node_42'
-    info = entity.device_info
+    info = device_info_dict(entity.device_info)
     assert info['identifiers'] == {(DOMAIN, '42')}
     assert info['model'] == model and info['manufacturer'] == manufacturer
     assert info['name'] == 'Legacy'
     registry = dr.async_get(hass)
     device = registry.async_get_or_create(config_entry_id=router.entry_id, **info)
     registry.async_update_device(device.id, name_by_user='My legacy device')
-    again = registry.async_get_or_create(config_entry_id=router.entry_id, **entity.device_info)
+    again = registry.async_get_or_create(config_entry_id=router.entry_id, **device_info_dict(entity.device_info))
     assert again.id == device.id and again.name_by_user == 'My legacy device'
     assert registry.async_get_device_by_identifier((DOMAIN, '42'), router.entry_id) is again
     entity._is_device = False
@@ -140,7 +141,7 @@ async def test_disk_native_registry_keeps_integer_and_user_name(hass, home_conte
     )
     registry.async_update_device(legacy.id, name_by_user='My disk')
     entity = FreeboxDiskSensor(router, disk, partition, SensorEntityDescription(key='free'))
-    again = registry.async_get_or_create(config_entry_id=router.entry_id, **entity.device_info)
+    again = registry.async_get_or_create(config_entry_id=router.entry_id, **device_info_dict(entity.device_info))
     assert entity.unique_id == f'{router.mac} free 7 2'
     assert legacy.id == again.id and again.name_by_user == 'My disk'
     assert again.identifiers == {(DOMAIN, '7')}
@@ -167,4 +168,4 @@ async def test_restored_legacy_constructor_does_not_log_node_credentials(hass, h
     assert 'Synthetic private label' not in caplog.text
     created = FreeboxBaseClass(hass, router, {'id': 42, 'label': 'Synthetic', 'category': 'camera', 'props': {}})
     assert created.device_info is not None
-    assert created.device_info['identifiers'] == {(DOMAIN, '42')}
+    assert device_info_dict(created.device_info)['identifiers'] == {(DOMAIN, '42')}

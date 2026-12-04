@@ -17,7 +17,7 @@ from .availability import home_node_reachable, router_reachable
 from .sdk_contracts import HomeEndpoints
 from .errors import is_shutdown_error, poll_log_level
 from .router import FreeboxRouter
-from .registry_compat import as_version, get_device_by_identifier
+from .registry_compat import _UNSET, as_version, build_device_info, get_device_by_identifier
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -93,25 +93,22 @@ class FreeboxHomeEntity(Entity):
                 " " + sub_node["label"].strip() if sub_node is not None else ""
             )
 
-        device_info: DeviceInfo = {
-            "identifiers": {(DOMAIN, self._id)},
-            "manufacturer": self._manufacturer,
-            "model": self._model,
-            "name": self._device_name,
-            "sw_version": as_version(self._firmware),
-        }
         if node.get("category") == FreeboxHomeCategory.ALARM:
             # Le module d'alarme porte ses entités sur l'appareil de groupe
             # « Maison connectée et alarme » (plus d'appareil séparé ni de groupe vide).
             self._attr_device_info = self._alarm_group_device_info(hass, router)
             return
         area = suggested_area(self._device_name)
-        if area:
-            device_info["suggested_area"] = area
         parent_id = router.parent_for(f"node:{self._id}", self._device_name, home_node_group(node))
-        if parent_id:
-            device_info["via_device_id"] = parent_id
-        self._attr_device_info = device_info
+        self._attr_device_info = build_device_info(
+            identifiers={(DOMAIN, self._id)},
+            manufacturer=self._manufacturer,
+            model=self._model,
+            name=self._device_name,
+            sw_version=as_version(self._firmware),
+            suggested_area=area if area else _UNSET,
+            via_device_id=parent_id if parent_id else _UNSET,
+        )
 
     def _alarm_group_device_info(self, hass: HomeAssistant, router: FreeboxRouter) -> DeviceInfo:
         """DeviceInfo du groupe « Maison connectée et alarme » ; retire l'ancien appareil alarme."""

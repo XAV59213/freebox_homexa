@@ -16,6 +16,7 @@ from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.freebox_homexa.const import DOMAIN
+from custom_components.freebox_homexa.registry_compat import device_info_dict
 from custom_components.freebox_homexa.device_groups import (
     GROUP_AUTO,
     GROUP_CAMERAS,
@@ -763,7 +764,7 @@ async def test_router_lan_clients_keep_foreign_macs_and_user_names(hass, home_co
     router.wifi_radio_status = []
     router.wifi_bss_status = []
     router.wifi_global_enabled = True
-    info = router.repeater_device_info(canon, "Cave")
+    info = device_info_dict(router.repeater_device_info(canon, "Cave"))
     assert info["serial_number"] == "SN-SYNTH"
     assert info["name"] == "Cave"
     router._refresh_repeaters()

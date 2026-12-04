@@ -29,6 +29,7 @@ from custom_components.freebox_homexa.binary_sensor import (
 )
 from custom_components.freebox_homexa.camera import FreeboxCamera
 from custom_components.freebox_homexa.const import DOMAIN
+from custom_components.freebox_homexa.registry_compat import device_info_dict
 from custom_components.freebox_homexa.cover import FreeboxBasicShutter, FreeboxShutter
 from custom_components.freebox_homexa.device_groups import (
     GROUP_HOME,
@@ -393,7 +394,7 @@ async def test_sensor_disk_absence_wifi_parent_and_user_precision(hass, home_con
         key="partition_free_space", name="espace libre", entity_category=EntityCategory.DIAGNOSTIC,
     )
     disk_sensor = FreeboxDiskSensor(router, disk, disk["partitions"][3], description)
-    assert disk_sensor.device_info["identifiers"] == {(DOMAIN, "7")}
+    assert device_info_dict(disk_sensor.device_info)["identifiers"] == {(DOMAIN, "7")}
     platform = make_platform(hass, "sensor")
     platform.config_entry = entry
     registry = er.async_get(hass)
@@ -437,9 +438,9 @@ async def test_sensor_disk_absence_wifi_parent_and_user_precision(hass, home_con
         }
         router.lan_links[normalize_mac(phone)] = "wifi"
         phone_sensor = FreeboxWifiSignalSensor(router, router.devices[phone], True)
-        assert phone_sensor.device_info["via_device_id"]
+        assert device_info_dict(phone_sensor.device_info)["via_device_id"]
         repeater_sensor = FreeboxWifiSignalSensor(router, router.devices[repeater], True)
-        assert (DOMAIN, f"repeater_{canon}") in repeater_sensor.device_info["identifiers"]
+        assert (DOMAIN, f"repeater_{canon}") in device_info_dict(repeater_sensor.device_info)["identifiers"]
         added = []
 
         def collect(entities, update_before_add=False):
@@ -562,9 +563,10 @@ async def test_player_group_is_established_before_parent_and_settings_stay(hass,
             "id": 42, "label": "Prise", "category": "switch",
             "type": {"endpoints": []}, "show_endpoints": [],
         })
-        assert home.device_info["via_device_id"] == player_device.id
-        assert home.device_info["identifiers"] == {(DOMAIN, 42)}
-        assert home.device_info["via_device_id"] != server.id
+        home_info = device_info_dict(home.device_info)
+        assert home_info["via_device_id"] == player_device.id
+        assert home_info["identifiers"] == {(DOMAIN, 42)}
+        assert home_info["via_device_id"] != server.id
         media.async_write_ha_state()
         _preserved(preexisting, registry.async_get(media.entity_id).options)
         kept = devices.async_get(player_device.id)

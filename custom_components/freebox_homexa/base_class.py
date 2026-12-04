@@ -7,7 +7,7 @@ from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity import Entity
 from .const import DOMAIN, VALUE_NOT_SET, DUMMY
 from .router import FreeboxRouter
-from .registry_compat import as_version
+from .registry_compat import _UNSET, as_version, build_device_info
 from .sdk_contracts import HomeEndpoints
 
 _LOGGER = logging.getLogger(__name__)
@@ -78,17 +78,15 @@ class FreeboxBaseClass(Entity):
         """DeviceInfo HA. Cette classe n'est pas une plateforme active."""
         if not self._is_device:
             return None
-        info: DeviceInfo = {
-            "identifiers": {(DOMAIN, str(self._id))},
-            "name": self._device_name,
-            "manufacturer": self._manufacturer,
-            "model": self._model,
-            "sw_version": as_version(self._firmware),
-        }
         parent = self._router.device_id
-        if isinstance(parent, str):
-            info["via_device_id"] = parent
-        return info
+        return build_device_info(
+            identifiers={(DOMAIN, str(self._id))},
+            name=self._device_name,
+            manufacturer=self._manufacturer,
+            model=self._model,
+            sw_version=as_version(self._firmware),
+            via_device_id=parent if isinstance(parent, str) else _UNSET,
+        )
 
     # === Méthodes API (inchangées) ===
     async def set_home_endpoint_value(self, command_id: int, value: dict[str, object]) -> bool:

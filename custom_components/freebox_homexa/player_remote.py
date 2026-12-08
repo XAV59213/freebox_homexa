@@ -1,9 +1,10 @@
 """Télécommande réseau du Freebox Player (partagée par l'entité remote, les boutons et l'action).
 
-Les touches passent par `freebox_api` (`router._api.remote.send_key`), comme l'entité
-« Télécommande » : l'API joint le Player (`Freebox-Player.local`) avec le code
-télécommande réseau du Player. Le Freebox Server (`entry.data[host]`) n'a pas de
-`/pub/remote_control` : l'ancienne action `freebox_homexa.remote` l'appelait à tort.
+Les touches passent par `freebox_api` (`router._api.remote.send_key`). Sans adresse
+configurée, l'API joint `Freebox-Player.local` avec le code télécommande. Le Freebox
+Server n'a pas de `/pub/remote_control`. Si l'option « Adresse du Player » est
+renseignée, `set_player_host(access_m="host", host=...)` est appelé avant l'envoi.
+L'hôte n'est pas journalisé.
 """
 
 from __future__ import annotations
@@ -11,9 +12,10 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.exceptions import HomeAssistantError
 
-from .const import DOMAIN, option_remote_code
+from .const import DOMAIN, option_player_host, option_remote_code
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -60,12 +62,62 @@ def resolve_remote_code(
     return option_remote_code(entry, player_id), player_id
 
 
+_DEFAULT_PLAYER_MDNS = "Freebox-Player.local"
+
+
+def apply_player_remote_host(remote: object, host: str | None) -> None:
+    """Pointe la télécommande vers l'hôte choisi, ou laisse le défaut .local.
+
+    `player_id` de `set_player_host` ne sert qu'au mode `fbxhd` du SDK : on ne le passe pas.
+    Sans hôte, on ne rappelle le défaut que si un envoi précédent l'avait changé.
+    """
+    if not host:
+        try:
+            current = vars(remote).get("player_host")
+        except TypeError:
+            current = None
+        if not isinstance(current, str) or current == _DEFAULT_PLAYER_MDNS:
+            return
+        setter = getattr(remote, "set_player_host", None)
+        if callable(setter):
+            setter(access_m="local")
+        return
+    setter = getattr(remote, "set_player_host", None)
+    if callable(setter):
+        setter(access_m="host", host=host)
+
+
+def _router_config_entry(router: object) -> ConfigEntry | None:
+    hass = getattr(router, "hass", None)
+    entry_id = getattr(router, "entry_id", None)
+    if not isinstance(entry_id, str):
+        return None
+    config_entries = getattr(hass, "config_entries", None)
+    getter = getattr(config_entries, "async_get_entry", None)
+    if not callable(getter):
+        return None
+    entry = getter(entry_id)
+    if isinstance(entry, ConfigEntry):
+        return entry
+    return None
+
+
+def _configured_player_host(router: object, player_id: int | str | None) -> str | None:
+    entry = _router_config_entry(router)
+    if entry is None:
+        return None
+    if isinstance(player_id, bool):
+        return option_player_host(entry, None)
+    return option_player_host(entry, player_id)
+
+
 async def async_send_player_keys(
     router: Any,
     remote_code: str,
     keys: list[str],
     long_press: bool = False,
     repeat: int = 0,
+    player_id: int | str | None = None,
 ) -> list[tuple[str, Exception]]:
     """Envoie les touches au Player ; renvoie les échecs (touche, erreur).
 
@@ -73,6 +125,13 @@ async def async_send_player_keys(
     translated error and never automatically retry a potentially accepted key.
     """
     failures: list[tuple[str, Exception]] = []
+    if keys:
+        remote = getattr(getattr(router, "_api", None), "remote", None)
+        if remote is not None:
+            try:
+                apply_player_remote_host(remote, _configured_player_host(router, player_id))
+            except Exception as err:  # noqa: BLE001 — remonté avec les touches, sans journaliser l'hôte
+                return [(key, err) for key in keys]
     for key in keys:
         try:
             accepted = await router._api.remote.send_key(

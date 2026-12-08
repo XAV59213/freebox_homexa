@@ -65,6 +65,8 @@ Dans **Paramètres → Appareils et services → Freebox Homexa → Configurer**
 | Général : `home_poll_interval` | 15 s pour une entrée nouvelle ; une valeur déjà enregistrée est conservée | Le formulaire ne demande plus l'intervalle. Une installation existante garde son choix. |
 | Général : `remote_code` | vide | Code télécommande réseau commun ; information privée, ne pas le publier |
 | Général : `remote_code_<id>` | vide | Code spécifique à un Player détecté ; prioritaire sur le code commun ; regroupé aussi dans `remote_codes` |
+| Général : `player_host` | vide | Adresse IP ou nom du Player pour la télécommande réseau. Vide : Freebox-Player.local. Sans http:// et sans chemin |
+| Général : `player_host_<id>` | vide | Adresse d'un Player détecté ; prioritaire sur l'adresse commune ; regroupée aussi dans `player_hosts` |
 | Groupes : `device_group_overrides` | automatique | Surcharge du rangement des appareils ; ne change pas leur identité |
 | Types : `device_type_overrides` | automatique | Classement des clients réseau ; ce n'est pas une détection garantie du matériel |
 | Répéteurs : `repeater_merges` | aucune fusion manuelle | Rapprochement de doublons, pas une découverte d'un nouvel endpoint ; ne fusionner que des appareils réellement identiques |

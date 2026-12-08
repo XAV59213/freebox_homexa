@@ -262,7 +262,9 @@ class FreeboxPlayerMediaPlayer(FreeboxReachableMixin, MediaPlayerEntity):
         return str(code)
 
     async def _send_remote(self, key: str) -> None:
-        failures = await async_send_player_keys(self._router, self._require_remote_code(), [key])
+        failures = await async_send_player_keys(
+            self._router, self._require_remote_code(), [key], player_id=self._player_id
+        )
         if failures:
             raise failures[0][1]
 

@@ -46,6 +46,7 @@
           "create_lan_devices": "Create devices for network clients",
           "home_poll_interval": "Home poll interval (seconds)",
           "remote_code": "Player remote code",
+          "player_host": "Player address",
           "event_include_number": "Include the phone number in events"
         },
         "data_description": {
@@ -54,7 +55,8 @@
           "create_wifi_sensors": "Signal strength in dBm when the client is on Wi-Fi.",
           "create_lan_devices": "Off (default): tracker and RSSI stay standalone entities, linked to another integration's device when one exists. On: one device per client, filed by group.",
           "home_poll_interval": "How often to query PIR, contacts, alarm and shutters. 5 s is closer to the official integration if that one is disabled.",
-          "remote_code": "8 digits from the Player: Settings → System → Information. With one Player this field is enough. With several, each id is listed above. Leave empty without a Player, or for Mini 4K / Pop."
+          "remote_code": "8 digits from the Player: Settings → System → Information. With one Player this field is enough. With several, each id is listed above (remote_code_ID and player_host_ID). Leave empty without a Player, or for Mini 4K / Pop.",
+          "player_host": "IP address or hostname of the Player, for example Freebox-Player.home. Leave empty to keep Freebox-Player.local. One Player uses this field. With several, each id is listed above. No http:// and no path."
         }
       }
     },
@@ -67,7 +69,8 @@
       "wrong_https_port": "HTTPS connection failed: this port does not speak TLS (WRONG_VERSION_NUMBER). On the local network, use port 443. For a remote domain, use the https_port value published by /api_version.",
       "register_failed": "Failed to register, please try again",
       "unknown": "Unexpected error",
-      "invalid_token": "Invalid or expired token. It has been automatically deleted. Press the right arrow button on your Freebox to re-authorize Home Assistant."
+      "invalid_token": "Invalid or expired token. It has been automatically deleted. Press the right arrow button on your Freebox to re-authorize Home Assistant.",
+      "invalid_player_host": "Invalid Player address. Enter an IP address or a hostname, with no http:// and no path."
     }
   },
   "options": {
@@ -92,6 +95,7 @@
           "create_lan_devices": "Create devices for network clients",
           "home_poll_interval": "Home poll interval (seconds)",
           "remote_code": "Player remote code",
+          "player_host": "Player address",
           "event_include_number": "Include the phone number in events",
           "voicemail_player_enabled": "Play voicemail on a media player"
         },
@@ -102,7 +106,8 @@
           "create_wifi_sensors": "RSSI is added when a client is seen on Wi-Fi, including after the first setup.",
           "create_lan_devices": "On: each client is filed under Network › Amazon, Phones, Computers, TV & media, Smart devices, Consoles, Printers or Other. Off: tracker and RSSI stay standalone entities and existing client devices are removed on reload.",
           "home_poll_interval": "PIR, contacts, alarm and shutters. Disable the official Freebox integration before using 5 s.",
-          "remote_code": "8 digits. On the Player: Settings → System → Information. Used for power, TV and digits. One Player uses this field. Several Players: the lines above name each remote_code_ID. Mini 4K / Pop often use Android TV Remote."
+          "remote_code": "8 digits. On the Player: Settings → System → Information. Used for power, TV and digits. One Player uses this field. Several Players: the lines above name each remote_code_ID and player_host_ID. Mini 4K / Pop often use Android TV Remote.",
+          "player_host": "IP address or hostname, for example Freebox-Player.home. Empty: the network remote stays on Freebox-Player.local. One Player uses this field. Several Players: the lines above name each player_host_ID, which overrides the shared address. No http:// and no path."
         }
       },
       "tnt": {
@@ -155,7 +160,8 @@
       "no_name": "Enter a name for this profile.",
       "duplicate_name": "A profile with this name already exists.",
       "device_conflict": "The same device cannot be both a notification target and a voice speaker (it would be announced twice).",
-      "repeater_same": "Pick two different devices: the duplicate and the target repeater."
+      "repeater_same": "Pick two different devices: the duplicate and the target repeater.",
+      "invalid_player_host": "Invalid Player address. Enter an IP address or a hostname, with no http:// and no path."
     },
     "abort": {
       "no_devices": "No Homexa device loaded: reload the integration and try again."

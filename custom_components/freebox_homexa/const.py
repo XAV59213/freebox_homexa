@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 import enum
+import ipaddress
+import re
 from typing import TYPE_CHECKING, Any
 from homeassistant.const import Platform
 if TYPE_CHECKING:
@@ -45,6 +47,8 @@ CONF_CREATE_LAN_DEVICES = "create_lan_devices"
 CONF_HOME_POLL_INTERVAL = "home_poll_interval"
 CONF_REMOTE_CODE = "remote_code"
 CONF_REMOTE_CODES = "remote_codes"
+CONF_PLAYER_HOST = "player_host"
+CONF_PLAYER_HOSTS = "player_hosts"
 CONF_EVENT_INCLUDE_NUMBER = "event_include_number"
 CONF_VOICEMAIL_PLAYER_ENABLED = "voicemail_player_enabled"
 
@@ -219,3 +223,84 @@ def option_remote_code(entry: ConfigEntry, player_id: Any | None = None) -> str 
     if found:
         return found
     return _clean_remote_code(entry.data.get(CONF_REMOTE_CODE))
+
+
+_PLAYER_HOST_LABEL = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?")
+
+
+def player_host_field(player_id: int | str) -> str:
+    """Clé d'option pour l'adresse d'un Player."""
+    return f"{CONF_PLAYER_HOST}_{player_id}"
+
+
+def normalize_player_host(value: object) -> str:
+    """Adresse IP ou nom d'hôte, sans schéma ni chemin. Chaîne vide = non défini.
+
+    Le message d'erreur ne reprend pas la valeur saisie.
+    """
+    if value is None:
+        return ""
+    if isinstance(value, bool) or not isinstance(value, str):
+        raise ValueError("invalid player host")
+    host = value.strip()
+    if not host:
+        return ""
+    if not _is_player_host(host):
+        raise ValueError("invalid player host")
+    return host
+
+
+def _is_player_host(host: str) -> bool:
+    if len(host) > 253 or any(char.isspace() for char in host):
+        return False
+    if host.startswith("[") and host.endswith("]"):
+        inner = host[1:-1]
+        if not inner or "%" in inner:
+            return False
+        try:
+            ipaddress.IPv6Address(inner)
+        except ValueError:
+            return False
+        return True
+    if any(sep in host for sep in ("/", "\\", "?", "#", "@", ":")) or "://" in host:
+        return False
+    if host.startswith(".") or host.endswith("."):
+        return False
+    labels = host.split(".")
+    if any(_PLAYER_HOST_LABEL.fullmatch(label) is None for label in labels):
+        return False
+    if all(label.isdigit() for label in labels):
+        try:
+            ipaddress.IPv4Address(host)
+        except ValueError:
+            return False
+    return True
+
+
+def _stored_player_host(raw: object) -> str | None:
+    try:
+        host = normalize_player_host(raw)
+    except ValueError:
+        return None
+    return host or None
+
+
+def _player_host_from_map(raw: object, player_id: int | str) -> str | None:
+    if not isinstance(raw, dict):
+        return None
+    found = _stored_player_host(raw.get(str(player_id)))
+    if found or isinstance(player_id, str):
+        return found
+    return _stored_player_host(raw.get(player_id))
+
+
+def option_player_host(entry: ConfigEntry, player_id: int | str | None = None) -> str | None:
+    """Adresse du Player : d'abord la sienne, sinon l'adresse commune. Vide = défaut .local."""
+    if player_id is not None and not isinstance(player_id, bool) and isinstance(player_id, (int, str)):
+        found = _player_host_from_map(entry.options.get(CONF_PLAYER_HOSTS), player_id)
+        if found:
+            return found
+        found = _stored_player_host(entry.options.get(player_host_field(player_id)))
+        if found:
+            return found
+    return _stored_player_host(entry.options.get(CONF_PLAYER_HOST))

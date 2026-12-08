@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Player : option facultative « Adresse du Player » (IP ou nom, par exemple Freebox-Player.home). Le champ vide laisse la télécommande réseau sur Freebox-Player.local. Renseigné, il sert pour le power et le OK de la lecture, y compris quand Home Assistant n'est pas sur le même sous-réseau que le Player. (#171)
+
 ## 28.8.112 — 2026-12-04
 
 - Correction des avertissements de dépréciation DeviceInfo (HA 2027.12).

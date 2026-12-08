@@ -3,7 +3,7 @@
 import logging
 from contextlib import suppress
 from typing import Any, NotRequired, TypedDict, TypeVar
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 
 import aiohttp
 import voluptuous as vol
@@ -35,6 +35,8 @@ from .const import (
     CONF_CREATE_WIFI_SENSORS,
     CONF_EVENT_INCLUDE_NUMBER,
     CONF_HOME_POLL_INTERVAL,
+    CONF_PLAYER_HOST,
+    CONF_PLAYER_HOSTS,
     CONF_REMOTE_CODE,
     CONF_REMOTE_CODES,
     CONF_TRACK_LAN_CLIENTS,
@@ -48,6 +50,8 @@ from .const import (
     HOME_POLL_INTERVAL_OPTIONS,
     STORAGE_VERSION,
     normalize_api_port,
+    normalize_player_host,
+    player_host_field,
     remote_code_field,
 )
 from .device_groups import (
@@ -159,14 +163,88 @@ def _prefill_shared_remote_code(
         defaults[CONF_REMOTE_CODE] = cleaned
 
 
+def _form_player_host(value: object) -> str:
+    if not isinstance(value, str):
+        return ""
+    return value.strip()
+
+
+def _invalid_player_host(value: object) -> bool:
+    try:
+        normalize_player_host(value)
+    except ValueError:
+        return True
+    return False
+
+
+def _collect_player_host_errors(
+    user_input: Mapping[str, object], players: object
+) -> dict[str, str]:
+    """Erreurs de formulaire pour l'adresse commune et, s'il y a plusieurs Players, chaque id."""
+    errors: dict[str, str] = {}
+    if _invalid_player_host(user_input.get(CONF_PLAYER_HOST)):
+        errors[CONF_PLAYER_HOST] = "invalid_player_host"
+    if not isinstance(players, list):
+        return errors
+    identified: list[int | str] = []
+    for player in players:
+        if not isinstance(player, dict):
+            continue
+        pid = player.get("id")
+        if isinstance(pid, bool) or not isinstance(pid, (int, str)):
+            continue
+        identified.append(pid)
+    if len(identified) <= 1:
+        return errors
+    for pid in identified:
+        key = player_host_field(pid)
+        if _invalid_player_host(user_input.get(key)):
+            errors[key] = "invalid_player_host"
+    return errors
+
+
+def _prefill_shared_player_host(defaults: dict[str, object], players: object) -> None:
+    """Un seul Player : l'adresse déjà stockée sous ``player_host_<id>`` préremplit le champ commun."""
+    if _form_player_host(defaults.get(CONF_PLAYER_HOST)):
+        return
+    if not isinstance(players, list):
+        return
+    only: int | str | None = None
+    count = 0
+    for player in players:
+        if not isinstance(player, dict):
+            continue
+        pid = player.get("id")
+        if isinstance(pid, bool) or not isinstance(pid, (int, str)):
+            continue
+        count += 1
+        only = pid
+    if count != 1 or only is None:
+        return
+    raw_hosts = defaults.get(CONF_PLAYER_HOSTS)
+    stored: object = defaults.get(player_host_field(only))
+    if not _form_player_host(stored) and isinstance(raw_hosts, dict):
+        stored = raw_hosts.get(str(only))
+        if not _form_player_host(stored) and isinstance(only, int):
+            stored = raw_hosts.get(only)
+    cleaned = _form_player_host(stored)
+    if cleaned:
+        defaults[CONF_PLAYER_HOST] = cleaned
+
+
 def _player_code_lines(players: list[dict[str, Any]]) -> str:
-    """Texte neutre : la clé dynamique n'a pas de traduction Home Assistant."""
+    """Texte neutre : les clés dynamiques n'ont pas de traduction Home Assistant."""
     found = _players_with_id(players)
     if len(found) < 2:
         return ""
-    return "\n".join(
-        f"{remote_code_field(player.get('id'))} — {_player_label(player)}" for player in found
-    )
+    lines: list[str] = []
+    for player in found:
+        label = _player_label(player)
+        pid = player.get("id")
+        lines.append(f"{remote_code_field(pid)} — {label}")
+        if isinstance(pid, (int, str)) and not isinstance(pid, bool):
+            lines.append(f"{player_host_field(pid)} — {label}")
+    return "\n".join(lines)
 
 
 def _options_schema(
@@ -196,6 +274,10 @@ def _options_schema(
             default=_coerce_remote_code(defaults.get(CONF_REMOTE_CODE)),
         ): str,
         vol.Optional(
+            CONF_PLAYER_HOST,
+            default=_form_player_host(defaults.get(CONF_PLAYER_HOST)),
+        ): str,
+        vol.Optional(
             CONF_EVENT_INCLUDE_NUMBER,
             default=bool(defaults.get(CONF_EVENT_INCLUDE_NUMBER, False)),
         ): bool,
@@ -207,9 +289,11 @@ def _options_schema(
         )] = bool
     raw_codes = defaults.get(CONF_REMOTE_CODES)
     codes = raw_codes if isinstance(raw_codes, dict) else {}
-    # Un seul Player : le champ commun suffit. La clé remote_code_<id> reste en
-    # mémoire et n'est pas renommée. Plusieurs Players : un champ par id, dont
-    # le libellé brut est expliqué par {player_codes}.
+    raw_hosts = defaults.get(CONF_PLAYER_HOSTS)
+    hosts = raw_hosts if isinstance(raw_hosts, dict) else {}
+    # Un seul Player : le champ commun suffit. Les clés remote_code_<id> et
+    # player_host_<id> restent en mémoire et ne sont pas renommées. Plusieurs
+    # Players : un champ par id, dont le libellé brut est expliqué par {player_codes}.
     if len(_players_with_id(players)) > 1:
         for player in players:
             pid = player.get("id")
@@ -220,6 +304,14 @@ def _options_schema(
                 defaults.get(key) or codes.get(str(pid)) or codes.get(pid)
             )
             fields[vol.Optional(key, default=default)] = str
+            if isinstance(pid, bool) or not isinstance(pid, (int, str)):
+                continue
+            host_key = player_host_field(pid)
+            stored_host: object = hosts.get(str(pid))
+            if not isinstance(stored_host, str) and isinstance(pid, int):
+                stored_host = hosts.get(pid)
+            host_default = _form_player_host(defaults.get(host_key) or stored_host)
+            fields[vol.Optional(host_key, default=host_default)] = str
     return schema_factory(fields)
 
 
@@ -228,7 +320,9 @@ def _options_from_input(
 ) -> dict[str, Any]:
     players = players or []
     shared = _coerce_remote_code(user_input.get(CONF_REMOTE_CODE))
+    shared_host = normalize_player_host(user_input.get(CONF_PLAYER_HOST))
     per_player: dict[str, str] = {}
+    per_player_hosts: dict[str, str] = {}
     extra: dict[str, str] = {}
     for player in players:
         pid = player.get("id")
@@ -238,6 +332,12 @@ def _options_from_input(
         if code:
             per_player[str(pid)] = code
             extra[remote_code_field(pid)] = code
+        if isinstance(pid, bool) or not isinstance(pid, (int, str)):
+            continue
+        host = normalize_player_host(user_input.get(player_host_field(pid)))
+        if host:
+            per_player_hosts[str(pid)] = host
+            extra[player_host_field(pid)] = host
     result = {
         CONF_TRACK_LAN_CLIENTS: user_input[CONF_TRACK_LAN_CLIENTS],
         CONF_CREATE_WIFI_SENSORS: user_input[CONF_CREATE_WIFI_SENSORS],
@@ -247,6 +347,8 @@ def _options_from_input(
         ),
         CONF_REMOTE_CODE: shared,
         CONF_REMOTE_CODES: per_player,
+        CONF_PLAYER_HOST: shared_host,
+        CONF_PLAYER_HOSTS: per_player_hosts,
         CONF_EVENT_INCLUDE_NUMBER: bool(user_input.get(CONF_EVENT_INCLUDE_NUMBER, False)),
         **extra,
     }
@@ -477,26 +579,31 @@ class FreeboxFlowHandler(ConfigFlow, domain=DOMAIN):
     async def async_step_lan_options(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """LAN, intervalle Home et code télécommande avant création des devices."""
+        """LAN, intervalle Home, code et adresse du Player avant création des devices."""
         players = self._players or []
-        if user_input is None:
-            names = ", ".join(_player_label(p) for p in players) or "aucun Player détecté"
-            return self.async_show_form(
-                step_id="lan_options",
-                data_schema=_options_schema(type(cv.PLATFORM_SCHEMA), {}, players),
-                description_placeholders={
-                    "players": names,
-                    "player_codes": _player_code_lines(players),
-                },
-            )
-
-        self._options = _options_from_input(user_input, players)
-        if self._options.get(CONF_REMOTE_CODE):
-            self._data[CONF_REMOTE_CODE] = self._options[CONF_REMOTE_CODE]
-        return self.async_create_entry(
-            title=self._data[CONF_HOST],
-            data=self._data,
-            options=self._options,
+        errors: dict[str, str] = {}
+        defaults: dict[str, Any] = {}
+        if user_input is not None:
+            errors = _collect_player_host_errors(user_input, players)
+            if not errors:
+                self._options = _options_from_input(user_input, players)
+                if self._options.get(CONF_REMOTE_CODE):
+                    self._data[CONF_REMOTE_CODE] = self._options[CONF_REMOTE_CODE]
+                return self.async_create_entry(
+                    title=self._data[CONF_HOST],
+                    data=self._data,
+                    options=self._options,
+                )
+            defaults = dict(user_input)
+        names = ", ".join(_player_label(p) for p in players) or "aucun Player détecté"
+        return self.async_show_form(
+            step_id="lan_options",
+            data_schema=_options_schema(type(cv.PLATFORM_SCHEMA), defaults, players),
+            errors=errors,
+            description_placeholders={
+                "players": names,
+                "player_codes": _player_code_lines(players),
+            },
         )
 
     async def _probe_hardware_id(self, host: str, port: int) -> str | None:
@@ -1118,53 +1225,83 @@ class FreeboxOptionsFlowHandler(OptionsFlowWithReload):
         players = self._players
         defaults = dict(self.config_entry.options)
         _prefill_shared_remote_code(defaults, players)
+        _prefill_shared_player_host(defaults, players)
         if not _coerce_remote_code(defaults.get(CONF_REMOTE_CODE)):
             defaults[CONF_REMOTE_CODE] = self.config_entry.data.get(CONF_REMOTE_CODE) or ""
 
+        errors: dict[str, str] = {}
         if user_input is not None:
-            options = _options_from_input(user_input, players)
-            if CONF_HOME_POLL_INTERVAL in self.config_entry.options:
-                options[CONF_HOME_POLL_INTERVAL] = self.config_entry.options[CONF_HOME_POLL_INTERVAL]
-            new_data = dict(self.config_entry.data)
-            shared = options.get(CONF_REMOTE_CODE)
-            if shared:
-                new_data[CONF_REMOTE_CODE] = shared
-            else:
-                new_data.pop(CONF_REMOTE_CODE, None)
-            self.hass.config_entries.async_update_entry(self.config_entry, data=new_data)
-            # Conserver les options des autres écrans (Guide TNT, rappels…)
-            # An absent/temporarily unlistable Player has no field on this form.
-            # Preserve its private code; only visible fields can explicitly clear one.
-            # Un Player seul n'a pas de champ remote_code_<id> : ne pas effacer
-            # la clé déjà enregistrée. Plusieurs Players : le champ visible peut
-            # être vidé explicitement.
-            visible_ids = (
-                set()
-                if len(_players_with_id(players)) <= 1
-                else {str(p["id"]) for p in players if p.get("id") is not None}
-            )
-            merged = dict(self.config_entry.options)
-            for pid in visible_ids:
-                merged.pop(remote_code_field(pid), None)
-            previous_codes = merged.get(CONF_REMOTE_CODES)
-            codes = {
-                key: value
-                for key, value in (previous_codes.items() if isinstance(previous_codes, dict) else ())
-                if str(key) not in visible_ids
-            }
-            codes.update(options[CONF_REMOTE_CODES])
-            merged.update(options)
-            merged[CONF_REMOTE_CODES] = codes
-            alone = _players_with_id(players)
-            if len(alone) == 1:
-                pid = alone[0]["id"]
-                key = remote_code_field(pid)
-                shared = _coerce_remote_code(options.get(CONF_REMOTE_CODE))
-                if key in self.config_entry.options and shared:
-                    merged[key] = shared
-                    codes[str(pid)] = shared
-                    merged[CONF_REMOTE_CODES] = codes
-            return self.async_create_entry(title="", data=merged)
+            errors = _collect_player_host_errors(user_input, players)
+            if not errors:
+                options = _options_from_input(user_input, players)
+                if CONF_HOME_POLL_INTERVAL in self.config_entry.options:
+                    options[CONF_HOME_POLL_INTERVAL] = self.config_entry.options[CONF_HOME_POLL_INTERVAL]
+                new_data = dict(self.config_entry.data)
+                shared = options.get(CONF_REMOTE_CODE)
+                if shared:
+                    new_data[CONF_REMOTE_CODE] = shared
+                else:
+                    new_data.pop(CONF_REMOTE_CODE, None)
+                self.hass.config_entries.async_update_entry(self.config_entry, data=new_data)
+                # Conserver les options des autres écrans (Guide TNT, rappels…)
+                # An absent/temporarily unlistable Player has no field on this form.
+                # Preserve its private code and address; only visible fields can explicitly clear one.
+                # Un Player seul n'a pas de champ remote_code_<id> ni player_host_<id> :
+                # ne pas effacer la clé déjà enregistrée. Plusieurs Players : le champ
+                # visible peut être vidé explicitement.
+                visible_ids = (
+                    set()
+                    if len(_players_with_id(players)) <= 1
+                    else {str(p["id"]) for p in players if p.get("id") is not None}
+                )
+                merged = dict(self.config_entry.options)
+                for pid in visible_ids:
+                    merged.pop(remote_code_field(pid), None)
+                    merged.pop(player_host_field(pid), None)
+                previous_codes = merged.get(CONF_REMOTE_CODES)
+                codes = {
+                    key: value
+                    for key, value in (previous_codes.items() if isinstance(previous_codes, dict) else ())
+                    if str(key) not in visible_ids
+                }
+                codes.update(options[CONF_REMOTE_CODES])
+                previous_hosts = merged.get(CONF_PLAYER_HOSTS)
+                hosts: dict[str, str] = {}
+                if isinstance(previous_hosts, dict):
+                    for key, value in previous_hosts.items():
+                        if isinstance(key, bool) or not isinstance(key, (int, str)):
+                            continue
+                        if str(key) in visible_ids or not isinstance(value, str):
+                            continue
+                        cleaned = value.strip()
+                        if cleaned:
+                            hosts[str(key)] = cleaned
+                hosts.update(options[CONF_PLAYER_HOSTS])
+                merged.update(options)
+                merged[CONF_REMOTE_CODES] = codes
+                merged[CONF_PLAYER_HOSTS] = hosts
+                alone = _players_with_id(players)
+                if len(alone) == 1:
+                    pid = alone[0]["id"]
+                    key = remote_code_field(pid)
+                    shared_code = _coerce_remote_code(options.get(CONF_REMOTE_CODE))
+                    if key in self.config_entry.options and shared_code:
+                        merged[key] = shared_code
+                        codes[str(pid)] = shared_code
+                        merged[CONF_REMOTE_CODES] = codes
+                    if isinstance(pid, (int, str)) and not isinstance(pid, bool):
+                        host_key = player_host_field(pid)
+                        shared_host = options.get(CONF_PLAYER_HOST)
+                        if (
+                            host_key in self.config_entry.options
+                            and isinstance(shared_host, str)
+                            and shared_host
+                        ):
+                            merged[host_key] = shared_host
+                            hosts[str(pid)] = shared_host
+                            merged[CONF_PLAYER_HOSTS] = hosts
+                return self.async_create_entry(title="", data=merged)
+            defaults.update(user_input)
 
         names = ", ".join(_player_label(p) for p in players) or "aucun Player détecté"
         return self.async_show_form(
@@ -1172,6 +1309,7 @@ class FreeboxOptionsFlowHandler(OptionsFlowWithReload):
             data_schema=_options_schema(
                 type(cv.PLATFORM_SCHEMA), defaults, players, player_toggle=True
             ),
+            errors=errors,
             description_placeholders={
                 "players": names,
                 "player_codes": _player_code_lines(players),

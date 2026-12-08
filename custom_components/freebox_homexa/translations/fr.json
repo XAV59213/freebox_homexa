@@ -46,6 +46,7 @@
           "create_lan_devices": "Créer des appareils pour les clients réseau",
           "home_poll_interval": "Intervalle Home (secondes)",
           "remote_code": "Code télécommande Player",
+          "player_host": "Adresse du Player",
           "event_include_number": "Inclure le numéro dans les événements"
         },
         "data_description": {
@@ -54,7 +55,8 @@
           "create_wifi_sensors": "Force du signal en dBm quand le client est en Wi-Fi.",
           "create_lan_devices": "Décoché (défaut) : tracker et RSSI restent des entités seules, reliées à l'appareil d'une autre intégration s'il existe. Coché : un appareil par client, rangé par groupe.",
           "home_poll_interval": "Fréquence PIR, contacts, alarme et volets. 5 s se rapproche de l'officielle si celle-ci est désactivée.",
-          "remote_code": "8 chiffres : sur le Player, Réglages → Système → Informations. Un seul Player utilise ce champ. S'il y en a plusieurs, chaque identifiant est listé au-dessus. Laissez vide sans Player, ou pour Mini 4K / Pop."
+          "remote_code": "8 chiffres : sur le Player, Réglages → Système → Informations. Un seul Player utilise ce champ. S'il y en a plusieurs, chaque identifiant est listé au-dessus (remote_code_ID et player_host_ID). Laissez vide sans Player, ou pour Mini 4K / Pop.",
+          "player_host": "Adresse IP ou nom d'hôte du Player, par exemple Freebox-Player.home. Laissez vide pour garder Freebox-Player.local. Un seul Player utilise ce champ. S'il y en a plusieurs, chaque identifiant est listé au-dessus. Sans http:// et sans chemin."
         }
       },
       "reconfigure": {
@@ -81,7 +83,8 @@
       "wrong_https_port": "Connexion HTTPS impossible : ce port ne parle pas TLS (WRONG_VERSION_NUMBER). En local, utilisez le port 443. Pour un domaine distant, utilisez le https_port indiqué par /api_version.",
       "register_failed": "Échec de l'inscription, veuillez réessayer",
       "unknown": "Erreur inconnue: veuillez réessayer plus tard",
-      "invalid_token": "Token invalide ou expiré. Il a été supprimé automatiquement. Appuyez sur la flèche droite de la Freebox pour réautoriser Home Assistant."
+      "invalid_token": "Token invalide ou expiré. Il a été supprimé automatiquement. Appuyez sur la flèche droite de la Freebox pour réautoriser Home Assistant.",
+      "invalid_player_host": "Adresse du Player invalide. Indiquez une adresse IP ou un nom d'hôte, sans http:// et sans chemin."
     }
   },
   "options": {
@@ -106,6 +109,7 @@
           "create_lan_devices": "Créer des appareils pour les clients réseau",
           "home_poll_interval": "Intervalle Home (secondes)",
           "remote_code": "Code télécommande Player",
+          "player_host": "Adresse du Player",
           "event_include_number": "Inclure le numéro dans les événements",
           "voicemail_player_enabled": "Lecture de la messagerie sur un lecteur"
         },
@@ -116,7 +120,8 @@
           "create_wifi_sensors": "Le RSSI est ajouté dès qu'un client est vu en Wi-Fi, y compris après la première config.",
           "create_lan_devices": "Activé : chaque client est rangé sous Réseau › Amazon, Téléphones, Ordinateurs, TV & multimédia, Objets connectés, Consoles, Imprimantes ou Autres. Désactivé : tracker et RSSI restent des entités seules et les appareils clients existants sont retirés au rechargement.",
           "home_poll_interval": "PIR, contacts, alarme et volets. Désactivez l'intégration officielle Freebox avant de passer à 5 s.",
-          "remote_code": "8 chiffres. Sur le Player : Réglages → Système → Informations. Sert pour power, TV et chiffres. Un seul Player utilise ce champ. Plusieurs Players : les lignes au-dessus nomment chaque remote_code_ID. Mini 4K / Pop : souvent Android TV Remote."
+          "remote_code": "8 chiffres. Sur le Player : Réglages → Système → Informations. Sert pour power, TV et chiffres. Un seul Player utilise ce champ. Plusieurs Players : les lignes au-dessus nomment chaque remote_code_ID et player_host_ID. Mini 4K / Pop : souvent Android TV Remote.",
+          "player_host": "Adresse IP ou nom d'hôte, par exemple Freebox-Player.home. Vide : la télécommande réseau reste sur Freebox-Player.local. Un seul Player utilise ce champ. Plusieurs Players : les lignes au-dessus nomment chaque player_host_ID, prioritaire sur l'adresse commune. Sans http:// et sans chemin."
         }
       },
       "tnt": {
@@ -169,7 +174,8 @@
       "no_name": "Indiquez un nom pour ce profil.",
       "duplicate_name": "Un profil porte déjà ce nom.",
       "device_conflict": "Un même appareil ne peut pas être à la fois cible de notification et enceinte vocale (il serait annoncé deux fois).",
-      "repeater_same": "Choisissez deux appareils différents : le doublon et le répéteur cible."
+      "repeater_same": "Choisissez deux appareils différents : le doublon et le répéteur cible.",
+      "invalid_player_host": "Adresse du Player invalide. Indiquez une adresse IP ou un nom d'hôte, sans http:// et sans chemin."
     },
     "abort": {
       "no_devices": "Aucun appareil Homexa chargé : rechargez l'intégration puis réessayez."

@@ -271,7 +271,7 @@ async def _press_ok(router: FreeboxRouter, player_id: int) -> bool:
         return False
     from .player_remote import async_send_player_keys
 
-    failures = await async_send_player_keys(router, code, ["ok"])
+    failures = await async_send_player_keys(router, code, ["ok"], player_id=player_id)
     if failures:
         _LOGGER.warning(
             "Confirmation du lecteur refusée (code=%s)", _error_code(failures[0][1])

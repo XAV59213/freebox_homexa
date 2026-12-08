@@ -269,7 +269,9 @@ class FreeboxPlayerRemoteButton(FreeboxPlayerReachableMixin, ButtonEntity):
                 translation_domain=DOMAIN, translation_key="remote_code_missing",
                 translation_placeholders={"player": str(self._player_id)},
             )
-        failures = await async_send_player_keys(self._router, str(remote_code), [self._key])
+        failures = await async_send_player_keys(
+            self._router, str(remote_code), [self._key], player_id=self._player_id
+        )
         if failures:
             raise failures[0][1]
 

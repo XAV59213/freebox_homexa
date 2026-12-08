@@ -31,6 +31,7 @@ Doc complète : [Wiki](https://github.com/XAV59213/freebox_homexa/wiki)
 - Player Devialet / Mini 4K / Pop + télécommande
 - Sources TV / HDMI (CEC) / YouTube / Netflix
 - Code télécommande Player réglable dans Configurer
+- Adresse du Player facultative (IP ou nom) pour la télécommande réseau hors du sous-réseau Freebox
 - Sonnerie du téléphone sur le port FXS (boutons et actions, durée avec arrêt garanti, droit Téléphonie requis)
 - Ports LAN du Server : vitesse du lien (Mbit/s), lien branché, débits reçu et émis (kB/s, désactivés par défaut)
 - Action `freebox_homexa.remote` vers le Player (touches, `player_id` / `device_id` facultatifs)

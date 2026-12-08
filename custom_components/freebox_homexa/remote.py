@@ -115,7 +115,7 @@ class FreeboxRemote(FreeboxReachableMixin, RemoteEntity):
                 translation_placeholders={"player": str(self._player_id)},
             )
         failures = await async_send_player_keys(
-            self._router, str(remote_code), commands, long_press, repeat
+            self._router, str(remote_code), commands, long_press, repeat, player_id=self._player_id
         )
         if failures:
             if isinstance(failures[0][1], HomeAssistantError):

@@ -88,6 +88,7 @@ Dès l’installation, ou ensuite : **Paramètres → Appareils et services → 
 | Créer des appareils pour les clients réseau | non pour une nouvelle installation ; oui conservé pour une installation existante (migration automatique) | Activé : un appareil par client, rangé sous « Clients réseau filaires / Clients Wi-Fi › type » ou son répéteur, avec les capteurs « Clients connectés ». Désactivé : comportement standard de Home Assistant — le `device_tracker` ne crée pas d’appareil et se relie seul à l’appareil d’une autre intégration ayant la même MAC ; le RSSI reste une entité seule ; pas de groupes de clients. En désactivant, les appareils clients créés par Homexa seuls sont retirés au rechargement (ceux partagés avec une autre intégration sont gardés) |
 | Intervalle Home (secondes) | 15 | PIR, contacts, alarme, volets : 5 / 10 / 15 / 20 / 25 / 30 |
 | Code télécommande Player | vide | 8 chiffres, Player : Réglages → Système → Informations |
+| Adresse du Player | vide | IP ou nom d'hôte (par exemple Freebox-Player.home) pour la télécommande réseau. Vide : Freebox-Player.local, comme avant. Utile si Home Assistant n'est pas sur le même sous-réseau que le Player |
 
 Le Server, les répéteurs et le pack Home (alarme, PIR, caméras, volets) gardent toujours leurs devices.
 
@@ -123,6 +124,8 @@ Les anciens groupes (Sécurité, Volets, Réseau et ses sous-groupes, Caméras, 
 Le **code télécommande réseau** (8 chiffres) se règle dans **Configurer**, sous l’intervalle Home.
 
 Sur le Player : **Réglages → Système → Informations**. Utile sur Révolution / Delta / Devialet pour power, TV, chiffres. Mini 4K / Pop passent souvent par **Android TV Remote**. Laisser vide si vous n’avez pas de Player.
+
+Si Home Assistant n'est pas sur le même sous-réseau que le Player, le nom Freebox-Player.local ne se résout pas. Indiquez alors l'adresse IP du Player, ou un nom que le DNS résout (par exemple Freebox-Player.home), dans **Adresse du Player**. Le champ vide ne change rien.
 
 Volume et lecture passent par l’API Player, sans ce code.
 

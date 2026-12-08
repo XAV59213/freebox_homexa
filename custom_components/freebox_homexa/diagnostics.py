@@ -32,6 +32,8 @@ TO_REDACT = {
     "key",
     "remote_code",
     "remote_codes",
+    "player_host",
+    "player_hosts",
     "tmdb_api_key",
     "tnt_tmdb_api_key",
     "api_key",

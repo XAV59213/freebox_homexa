@@ -233,7 +233,9 @@ def async_setup_services(hass: HomeAssistant) -> None:
                         "player": str(target) if target is not None else "-"
                     },
                 )
-            failures = await async_send_player_keys(router, remote_code, keys)
+            failures = await async_send_player_keys(
+                router, remote_code, keys, player_id=target
+            )
             if failures:
                 if isinstance(failures[0][1], HomeAssistantError):
                     raise failures[0][1]

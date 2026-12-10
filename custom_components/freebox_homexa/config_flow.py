@@ -1,7 +1,9 @@
 """Flux de configuration pour l'intégration Freebox Homexa."""
 
+import json
 import logging
 from contextlib import suppress
+from pathlib import Path
 from typing import Any, NotRequired, TypedDict, TypeVar
 from collections.abc import Callable, Mapping
 
@@ -14,6 +16,7 @@ from freebox_api.exceptions import (
     InvalidTokenError,
 )
 from homeassistant.config_entries import (
+    SOURCE_IGNORE,
     SOURCE_REAUTH,
     SOURCE_RECONFIGURE,
     ConfigEntry,
@@ -92,6 +95,9 @@ _LOGGER = logging.getLogger(__name__)
 _SchemaT = TypeVar("_SchemaT")
 
 STORAGE_KEY_CONFIG = f"{DOMAIN}_config"
+
+# Clés que freebox-api compare au descripteur avant de relancer un appairage.
+_TOKEN_DESC_KEYS = ("app_id", "app_name", "app_version", "device_name")
 
 FREEBOX_ACCOUNTS_URL = "http://mafreebox.freebox.fr/#Fbx.os.app.settings.Accounts"
 FREEBOX_API_URL = "http://mafreebox.freebox.fr/api_version"
@@ -355,6 +361,73 @@ def _options_from_input(
     if CONF_VOICEMAIL_PLAYER_ENABLED in user_input:
         result[CONF_VOICEMAIL_PLAYER_ENABLED] = bool(user_input[CONF_VOICEMAIL_PLAYER_ENABLED])
     return result
+
+
+def _nonempty_str(value: object) -> str | None:
+    """Chaîne non vide. Les autres types d'annonce mDNS sont ignorés."""
+    if isinstance(value, str) and value:
+        return value
+    return None
+
+
+def _mdns_uid(value: object) -> str | None:
+    """``uid`` du TXT mDNS : identifiant stable de la Freebox, sans appel réseau."""
+    if not isinstance(value, str):
+        return None
+    cleaned = value.strip()
+    if not cleaned:
+        return None
+    return cleaned
+
+
+def _discovery_port(raw_port: object, announced: int | None) -> int:
+    """Port HTTPS publié. ``https_port`` du TXT prime sur le port du service."""
+    if isinstance(raw_port, str) and raw_port.strip():
+        return int(raw_port)
+    if isinstance(announced, int) and not isinstance(announced, bool):
+        return announced
+    return 80
+
+
+def _json_object(text: str) -> dict[str, object] | None:
+    """Objet JSON. None si le fichier n'est pas un objet."""
+    try:
+        payload: object = json.loads(text)
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(payload, dict):
+        return None
+    parsed: dict[str, object] = {}
+    for key in payload:
+        if isinstance(key, str):
+            parsed[key] = payload[key]
+    return parsed
+
+
+def _token_file_allows_probe(path: Path) -> bool:
+    """Vrai si le fichier contient déjà un jeton réutilisable par freebox-api.
+
+    Sans descripteur identique, ``open`` posterait ``login/authorize`` et
+    afficherait une demande sur l'écran de la Freebox.
+    """
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        return False
+    payload = _json_object(text)
+    if payload is None:
+        return False
+    token = payload.get("app_token")
+    if not isinstance(token, str) or not token.strip():
+        return False
+    track_id = payload.get("track_id")
+    if isinstance(track_id, bool) or not isinstance(track_id, int):
+        return False
+    for key in _TOKEN_DESC_KEYS:
+        described = payload.get(key)
+        if not isinstance(described, str) or not described.strip():
+            return False
+    return True
 
 
 def hardware_unique_id(config: object) -> str | None:
@@ -688,40 +761,81 @@ class FreeboxFlowHandler(ConfigFlow, domain=DOMAIN):
             description_placeholders=_PLACEHOLDERS,
         )
 
+    def _known_freebox(self, hardware_id: str, host: str) -> ConfigEntry | None:
+        """Entrée réelle de cette Freebox. Les entrées ignorées ne sont pas adoptées."""
+        entries = [
+            item
+            for item in self._async_current_entries(include_ignore=False)
+            if item.source != SOURCE_IGNORE
+        ]
+        for item in entries:
+            if item.unique_id == hardware_id:
+                return item
+        legacy = [
+            item
+            for item in entries
+            if item.data.get(CONF_HOST) == host and item.unique_id == host
+        ]
+        if len(legacy) == 1:
+            return legacy[0]
+        return None
+
+    async def _has_saved_token(self, host: str) -> bool:
+        """Vrai si cet hôte a déjà un jeton. Aucun hôte ni jeton n'est journalisé."""
+        path = resolve_token_file(self.hass, host)
+        return await self.hass.async_add_executor_job(_token_file_allows_probe, path)
+
     async def async_step_zeroconf(
         self, discovery_info: ZeroconfServiceInfo
     ) -> ConfigFlowResult:
-        """Découverte zeroconf. Met à jour l'adresse d'une Freebox déjà connue.
+        """Découverte zeroconf.
 
-        Si l'identification échoue, le formulaire reste modifiable : l'accès
-        distant peut être injoignable alors qu'un nom local fonctionne.
+        Le ``uid`` mDNS est posé tout de suite, sans réseau, pour réunir les
+        annonces (IPv4, IPv6, interfaces) et pour qu'un ignore survive.
+        La MAC n'est lue que si un jeton existe déjà : ``open`` sans jeton
+        demanderait une autorisation sur l'écran de la Freebox. Si la sonde
+        échoue et qu'une entrée réelle existe, le flux s'arrête sans la
+        modifier. L'identifiant d'une entrée réelle n'est repris que pour
+        abandonner (mise à jour d'hôte d'une box déjà reconnue).
         """
-        host = discovery_info.properties.get("api_domain") or discovery_info.host
-        port = int(discovery_info.properties.get("https_port") or discovery_info.port or 80)
-        if isinstance(host, str) and host:
-            unique_id = await self._probe_hardware_id(host, port)
-            if unique_id is not None:
-                known = next(
-                    (item for item in self._async_current_entries() if item.unique_id == unique_id),
-                    None,
+        properties = discovery_info.properties
+        host = _nonempty_str(properties.get("api_domain")) or discovery_info.host
+        port = _discovery_port(properties.get("https_port"), discovery_info.port)
+        box_id = _mdns_uid(properties.get("uid"))
+
+        if box_id is not None:
+            await self.async_set_unique_id(box_id, raise_on_progress=True)
+            self._abort_if_unique_id_configured()
+
+        hardware_id: str | None = None
+        if host and await self._has_saved_token(host):
+            hardware_id = await self._probe_hardware_id(host, port)
+
+        if hardware_id is not None:
+            known = self._known_freebox(hardware_id, host)
+            if known is not None:
+                old_host = known.data.get(CONF_HOST)
+                if isinstance(old_host, str):
+                    await self._copy_token(old_host, host)
+                self.hass.config_entries.async_update_entry(known, unique_id=hardware_id)
+                await self.async_set_unique_id(hardware_id, raise_on_progress=True)
+                self._abort_if_unique_id_configured(
+                    updates={CONF_HOST: host, CONF_PORT: port}
                 )
-                if known is None:
-                    legacy = [
-                        item
-                        for item in self._async_current_entries()
-                        if item.data.get(CONF_HOST) == host and item.unique_id == host
-                    ]
-                    known = legacy[0] if len(legacy) == 1 else None
-                if known is not None:
-                    old_host = known.data.get(CONF_HOST)
-                    if isinstance(old_host, str):
-                        await self._copy_token(old_host, host)
-                    self.hass.config_entries.async_update_entry(known, unique_id=unique_id)
-                    await self.async_set_unique_id(unique_id)
-                    self._abort_if_unique_id_configured(
-                        updates={CONF_HOST: host, CONF_PORT: port}
-                    )
-        self._suggested_host = host if isinstance(host, str) else discovery_info.host
+            await self.async_set_unique_id(hardware_id, raise_on_progress=True)
+            self._abort_if_unique_id_configured()
+        else:
+            # Sonde impossible : cette annonce ne se distingue pas d'une
+            # Freebox déjà configurée. On n'ouvre pas de flux et on ne
+            # touche à aucune entrée.
+            self._async_abort_entries_match()
+            if self.unique_id is None and host:
+                await self.async_set_unique_id(host, raise_on_progress=True)
+                self._abort_if_unique_id_configured()
+            elif self.unique_id is None:
+                await self._async_handle_discovery_without_unique_id()
+
+        self._suggested_host = host or discovery_info.host
         self._suggested_port = port
         return await self.async_step_user()
 

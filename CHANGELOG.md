@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 28.8.114 — 2026-12-10
 
 - Découverte : les annonces mDNS en double d'une même Freebox (domaine *.fbox.fr) n'ouvrent plus qu'un seul flux, que l'on peut ignorer. Si une entrée existe déjà et que la box ne peut pas être distinguée, la découverte s'arrête sans modifier ni supprimer cette entrée. (#174)
 

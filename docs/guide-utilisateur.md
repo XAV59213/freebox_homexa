@@ -73,6 +73,10 @@ Dans **Paramètres → Appareils et services → Freebox Homexa → Configurer**
 | Guide TNT : `tnt_channels` | catalogue TNT français par défaut si aucune sélection enregistrée | Choix France/Belgique ; une validation du formulaire sans chaîne est refusée |
 | Guide TNT : `tnt_tmdb_api_key` | vide | Enrichissement facultatif d'affiches/métadonnées TMDB ; clé privée, ne pas la publier |
 | Profils de rappel : `reminder_profiles` | aucun | Nom, cibles notify/media_player, moteur TTS facultatif selon cible, volume d'annonce facultatif |
+| Enregistrements TV (PVR) : `pvr_enabled` | désactivé | Aucune entité ni appel utile tant que la case est décochée. Réutilise l'application Homexa déjà autorisée. Droit à cocher dans Freebox OS : Enregistrements TV (PVR). L'API est signalée instable par Free. |
+| PVR : `pvr_margin_before`, `pvr_margin_after`, `pvr_quality` | 5 min, 10 min, auto | Défauts de marge et de qualité (`auto`, `hd`, `sd`, `ld`). Un appel peut les remplacer. |
+| PVR : `pvr_adjust_repeats` | activé | Le jour de la diffusion, le même titre met à jour sous-titre et horaire. Un titre différent crée une notification. |
+| PVR : `pvr_notify`, `pvr_channel_aliases` | vide | Notifications mobiles facultatives (Annuler / Garder). Correspondances `Nom du guide = Nom Freebox`, une par ligne. |
 
 Les options modifiées sont enregistrées puis l'entrée est rechargée ; à valeurs identiques, HA évite le rechargement inutile. Le formulaire Général
 préserve les réglages des autres écrans. Donner aux profils des noms distincts,
@@ -195,6 +199,62 @@ scheduled_minutes: [5, 10]
 
 Dans un script HA, utiliser `response_variable` ; il s'agit d'une action à réponse
 uniquement, pas d'un capteur ni d'un envoi de notification.
+
+### `freebox_homexa.record`
+
+Programme un enregistrement sur la Freebox déjà autorisée par Homexa. L'option
+Enregistrements TV (PVR) doit être cochée. Depuis le guide : `entity_id` du capteur
+TNT Homexa et `slot` (`now`, `next`, `prime_time` ou `second_part`). À la main :
+`channel_name` ou `channel_uuid`, `title`, `subtitle`, `start` et `end`.
+`end_time` est une heure : si elle n'est pas après le début, la fin est le lendemain.
+`repeat_weekly` répète le créneau ; une occurrence annulée n'est pas recréée.
+`margin_before`, `margin_after` et `quality` (`auto`, `hd`, `sd`, `ld`) remplacent
+les défauts de l'option pour cet appel. `config_entry_id` et `device_id` choisissent
+la Freebox. Un programme déjà programmé renvoie l'enregistrement existant.
+Un programme déjà commencé démarre tout de suite. **Réponse** : identifiant,
+`already_programmed`, chaîne et éventuel conflit. Ne pas journaliser hôte, jeton ou URL.
+
+### `freebox_homexa.cancel`
+
+Annule un enregistrement programmé. `record_id`, ou `entity_id` avec `slot`,
+`channel_name`, `channel_uuid` et `start`. `config_entry_id` et `device_id` sont
+facultatifs.
+
+### `freebox_homexa.pause_record`
+
+Met en pause un enregistrement qui n'a pas commencé. Champ `record_id`.
+`config_entry_id` et `device_id` sont facultatifs.
+
+### `freebox_homexa.resume_record`
+
+Reprend un enregistrement en pause. Champ `record_id`. `config_entry_id` et
+`device_id` sont facultatifs.
+
+### `freebox_homexa.stop_record`
+
+Arrête un enregistrement en cours et garde la partie déjà enregistrée. Champ
+`record_id`. `config_entry_id` et `device_id` sont facultatifs.
+
+### `freebox_homexa.delete_finished`
+
+Supprime un enregistrement terminé et son fichier. Champ `record_id`.
+`config_entry_id` et `device_id` sont facultatifs.
+
+### `freebox_homexa.pause_repeat`
+
+Met en pause une répétition et les enregistrements futurs déjà posés. Champ
+`repeat_id`. `config_entry_id` et `device_id` sont facultatifs.
+
+### `freebox_homexa.resume_repeat`
+
+Reprend une répétition en pause. Champ `repeat_id`. `config_entry_id` et
+`device_id` sont facultatifs.
+
+### `freebox_homexa.stop_repeat`
+
+Retire une répétition. `repeat_id` est requis. `cancel_scheduled` annule aussi
+les enregistrements futurs, sauf `keep_record_id`. `config_entry_id` et `device_id`
+sont facultatifs.
 
 ### `freebox_homexa.start_fxs_ring`
 

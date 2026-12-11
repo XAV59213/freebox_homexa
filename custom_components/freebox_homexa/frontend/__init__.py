@@ -27,6 +27,7 @@ from ..const import (
     PHONE_CARD_FILENAME,
     SERVER_CARD_FILENAME,
     STATIC_CARD_PATH,
+    PVR_CARD_FILENAME,
     URL_BASE,
     VERSION,
 )
@@ -91,6 +92,9 @@ class JSModuleRegistration:
         # URL_BASE (aucune copie dans www, aucun /local/, aucun CDN). Chargée
         # avec add_extra_js_url uniquement : aucune ressource Lovelace créée,
         # et celles des autres intégrations ne sont jamais lues ni modifiées.
+        # Carte « Enregistrements » : même chemin statique, sans ressource Lovelace.
+        # Adapted from akoonet-homeassistant/freebox_pvr by Jérôme Roseau (@JeromeRoseau), MIT License.
+        add_extra_js_url(self.hass, f"{URL_BASE}/{PVR_CARD_FILENAME}?v={VERSION}")
         add_extra_js_url(self.hass, f"{URL_BASE}/{TNT_CARD_FILENAME}?v={VERSION}")
         # Carte « Homexa Appels » (journal téléphonique), même mécanisme.
         add_extra_js_url(self.hass, f"{URL_BASE}/{CALLS_CARD_FILENAME}?v={VERSION}")

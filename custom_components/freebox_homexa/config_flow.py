@@ -1007,6 +1007,19 @@ def _profile_schema(
     return schema_factory(fields)
 
 
+def _pvr_int(value: object, default: int, low: int, high: int) -> int:
+    """Entier d'option PVR borné. Une valeur illisible reprend le défaut."""
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        return default
+    try:
+        number = int(value)
+    except ValueError:
+        return default
+    if number < low or number > high:
+        return default
+    return number
+
+
 class FreeboxOptionsFlowHandler(OptionsFlowWithReload):
     """Options : LAN, intervalle Home et télécommandes Player sur le même écran."""
 
@@ -1029,7 +1042,10 @@ class FreeboxOptionsFlowHandler(OptionsFlowWithReload):
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        return self.async_show_menu(step_id="init", menu_options=["general", "groups", "types", "repeaters", "tnt", "profiles"])
+        return self.async_show_menu(
+            step_id="init",
+            menu_options=["general", "groups", "types", "repeaters", "tnt", "profiles", "pvr"],
+        )
 
     def _group_fields(self) -> dict[str, str]:
         """Libellé affiché -> clé stable de l'appareil (libellés uniques)."""
@@ -1162,6 +1178,87 @@ class FreeboxOptionsFlowHandler(OptionsFlowWithReload):
             ),
             errors=errors,
         )
+
+    async def async_step_pvr(
+        self, user_input: dict[str, object] | None = None
+    ) -> ConfigFlowResult:
+        """Option « Enregistrements TV (PVR) », désactivée par défaut.
+
+        Adapted from akoonet-homeassistant/freebox_pvr by Jérôme Roseau (@JeromeRoseau), MIT License.
+        """
+        from .pvr_const import (
+            CONF_PVR_ADJUST_REPEATS,
+            CONF_PVR_CHANNEL_ALIASES,
+            CONF_PVR_ENABLED,
+            CONF_PVR_MARGIN_AFTER,
+            CONF_PVR_MARGIN_BEFORE,
+            CONF_PVR_NOTIFY,
+            CONF_PVR_QUALITY,
+            DEFAULT_ADJUST_REPEATS,
+            DEFAULT_MARGIN_AFTER,
+            DEFAULT_MARGIN_BEFORE,
+            DEFAULT_QUALITY,
+            QUALITIES,
+        )
+
+        current = dict(self.config_entry.options)
+        if user_input is not None:
+            current[CONF_PVR_ENABLED] = user_input.get(CONF_PVR_ENABLED) is True
+            current[CONF_PVR_MARGIN_BEFORE] = _pvr_int(
+                user_input.get(CONF_PVR_MARGIN_BEFORE), DEFAULT_MARGIN_BEFORE, 0, 60
+            )
+            current[CONF_PVR_MARGIN_AFTER] = _pvr_int(
+                user_input.get(CONF_PVR_MARGIN_AFTER), DEFAULT_MARGIN_AFTER, 0, 120
+            )
+            quality = user_input.get(CONF_PVR_QUALITY)
+            current[CONF_PVR_QUALITY] = quality if isinstance(quality, str) and quality in QUALITIES else DEFAULT_QUALITY
+            current[CONF_PVR_ADJUST_REPEATS] = user_input.get(CONF_PVR_ADJUST_REPEATS) is True
+            aliases = user_input.get(CONF_PVR_CHANNEL_ALIASES)
+            current[CONF_PVR_CHANNEL_ALIASES] = aliases.strip() if isinstance(aliases, str) else ""
+            notify = user_input.get(CONF_PVR_NOTIFY)
+            current[CONF_PVR_NOTIFY] = (
+                [item for item in notify if isinstance(item, str)] if isinstance(notify, list) else []
+            )
+            return self.async_create_entry(title="", data=current)
+
+        notify_services = sorted(
+            f"notify.{name}"
+            for name in self.hass.services.async_services_for_domain("notify")
+            if name not in ("send_message", "persistent_notification", "notify")
+        )
+        saved_notify = current.get(CONF_PVR_NOTIFY)
+        notify_default = (
+            [item for item in saved_notify if isinstance(item, str) and item in notify_services]
+            if isinstance(saved_notify, list)
+            else []
+        )
+        saved_quality = current.get(CONF_PVR_QUALITY)
+        quality_default = saved_quality if isinstance(saved_quality, str) and saved_quality in QUALITIES else DEFAULT_QUALITY
+        aliases_default = current.get(CONF_PVR_CHANNEL_ALIASES)
+        schema = vol.Schema({
+            vol.Required(CONF_PVR_ENABLED, default=current.get(CONF_PVR_ENABLED) is True): selector.selector({"boolean": {}}),
+            vol.Required(
+                CONF_PVR_MARGIN_BEFORE, default=_pvr_int(current.get(CONF_PVR_MARGIN_BEFORE), DEFAULT_MARGIN_BEFORE, 0, 60)
+            ): selector.selector({"number": {"min": 0, "max": 60, "step": 1, "unit_of_measurement": "min", "mode": "box"}}),
+            vol.Required(
+                CONF_PVR_MARGIN_AFTER, default=_pvr_int(current.get(CONF_PVR_MARGIN_AFTER), DEFAULT_MARGIN_AFTER, 0, 120)
+            ): selector.selector({"number": {"min": 0, "max": 120, "step": 1, "unit_of_measurement": "min", "mode": "box"}}),
+            vol.Required(CONF_PVR_QUALITY, default=quality_default): selector.selector({
+                "select": {"options": list(QUALITIES), "translation_key": "pvr_quality", "mode": "dropdown"},
+            }),
+            vol.Required(
+                CONF_PVR_ADJUST_REPEATS,
+                default=DEFAULT_ADJUST_REPEATS if CONF_PVR_ADJUST_REPEATS not in current else current.get(CONF_PVR_ADJUST_REPEATS) is True,
+            ): selector.selector({"boolean": {}}),
+            vol.Optional(CONF_PVR_NOTIFY, default=notify_default): selector.selector({
+                "select": {"options": notify_services, "multiple": True, "mode": "list"},
+            }),
+            vol.Optional(
+                CONF_PVR_CHANNEL_ALIASES,
+                description={"suggested_value": aliases_default if isinstance(aliases_default, str) else ""},
+            ): selector.selector({"text": {"multiline": True}}),
+        })
+        return self.async_show_form(step_id="pvr", data_schema=schema)
 
     def _get_profiles(self) -> list[dict[str, object]]:
         """Load lazily without dropping unknown preferences or malformed records."""

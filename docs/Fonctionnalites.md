@@ -14,6 +14,14 @@ S'il n'y a aucun port, si le modèle n'expose pas l'API switch, ou si le droit e
 
 Carte Lovelace **Freebox Server** (connexion, santé, réseau, appels manqués, redémarrage). Elle est chargée avec l'intégration : rien à ajouter dans les ressources Lovelace.
 
+## Enregistrements TV (PVR)
+
+Option **Enregistrements TV (PVR)**, décochée par défaut. Rien n’est créé tant qu’elle est décochée. Elle réutilise l’application Homexa déjà autorisée. Si le droit manque, une réparation demande de cocher Enregistrements TV (PVR) dans Freebox OS, Paramètres, Gestion des accès, Applications. L’API PVR est signalée instable par Free : une erreur n’arrête pas le reste de Homexa.
+
+Action `freebox_homexa.record` (créneau du guide `now`, `next`, `prime_time`, `second_part`, ou chaîne, titre et horaires). Marges, qualité (`auto`, `hd`, `sd`, `ld`) et répétition hebdomadaire. Une occurrence annulée n’est pas recréée. Pause, reprise, arrêt, annulation et suppression des enregistrements terminés.
+
+Adapté de [freebox_pvr](https://github.com/akoonet-homeassistant/freebox_pvr) par Jérôme Roseau (@JeromeRoseau), licence MIT.
+
 ## Freebox Home
 
 Détection automatique : interrupteurs, caméras, volets roulants, détecteurs.

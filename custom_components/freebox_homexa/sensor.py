@@ -249,6 +249,9 @@ async def async_setup_entry(
         )
         _async_remove_unselected_tnt_entities(hass, entry, router.mac, channels)
 
+    from .pvr_entities import pvr_sensors
+
+    entities.extend(pvr_sensors(router))
     if entities:
         async_add_entities(entities, True)
     async_setup_voicemail_sensor(router, async_add_entities)

@@ -376,6 +376,17 @@ type: custom:homexa-tnt-card
 - N'affiche que les capteurs TNT de Freebox Homexa ; chaînes à choisir dans Configurer → Guide TNT.
 - Bouton **Regarder sur {chaîne}** dans le détail d’un programme : configurez `media_player: media_player.…` (zap via `play_media` / `tv:?channel=N`) et/ou `zap_channel_scripts`.
 - Exemple complet : [examples/lovelace/homexa-tnt-card.yaml](https://github.com/XAV59213/freebox_homexa/blob/main/examples/lovelace/homexa-tnt-card.yaml)
+- Fiche d’un programme : **Enregistrer sur la Freebox** lorsque l’option Enregistrements TV (PVR) est cochée. Un programme déjà programmé propose l’annulation. L’onglet **Enregistrements** liste les programmations, les répétitions et les enregistrements terminés.
+
+```yaml
+type: custom:homexa-pvr-card
+```
+
+Carte « Homexa Enregistrements », chargée automatiquement (`/freebox_homexa/homexa-pvr-card.js`).
+
+### Crédits
+
+Le guide TNT embarqué est adapté de [Programme TNT FR](https://github.com/cyclope205/programme-tnt-fr) (MIT). Les enregistrements TV (PVR) sont adaptés de [freebox_pvr](https://github.com/akoonet-homeassistant/freebox_pvr) par [Jérôme Roseau](https://github.com/JeromeRoseau) (@JeromeRoseau), licence MIT. Voir `THIRD_PARTY_FREEBOX_PVR.md`.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/XAV59213/freebox_homexa/main/docs/images/homexa-tnt-card.jpg" alt="Carte Homexa TNT" width="420"><br>

@@ -1,0 +1,1199 @@
+{
+  "config": {
+    "step": {
+      "link": {
+        "description": "Klik op „Verzenden“ en tik daarna op de pijl naar rechts op de router om Freebox Home bij Home Assistant te registreren.",
+        "title": "Freebox-router koppelen"
+      },
+      "reauth_confirm": {
+        "title": "Freebox opnieuw autoriseren",
+        "description": "Het Freebox-token is verlopen of ontbreekt. Kies Verzenden en druk daarna op de pijl naar rechts op de Freebox Server."
+      },
+      "permission": {
+        "description": "Open {accounts_url} en verleen het toegangsbeleid: \"Gestion de l'alarme et maison connectée\".",
+        "title": "Toestemming vereist"
+      },
+      "user": {
+        "description": "Voer de gegevens van je Freebox in.\nVia deze link vind je de waarden: {api_url}",
+        "title": "Freebox toevoegen",
+        "data": {
+          "host": "Host",
+          "port": "Poort"
+        },
+        "data_description": {
+          "host": "Hostnaam of IP-adres van je Freebox-router.",
+          "port": "HTTPS-poort. Gebruik 443 in het lokale netwerk. Gebruik voor een extern domein de waarde https_port die /api_version publiceert."
+        }
+      },
+      "user_another": {
+        "description": "Voer de gegevens van je Freebox in.\nVia deze link vind je de waarden: {api_url}",
+        "title": "Nog een Freebox toevoegen",
+        "data": {
+          "host": "Host",
+          "port": "Poort"
+        },
+        "data_description": {
+          "host": "Hostnaam of IP-adres van je Freebox-router.",
+          "port": "HTTPS-poort. Gebruik 443 in het lokale netwerk. Gebruik voor een extern domein de waarde https_port die /api_version publiceert."
+        }
+      },
+      "lan_options": {
+        "title": "LAN-clients",
+        "description": "Kies dit **voordat** Home Assistant apparaten weergeeft. Freebox Server, repeaters en Home-apparaten (alarm, PIR, camera's, rolluiken) worden altijd gemaakt.\n\n« Apparaten voor netwerkclients maken » staat standaard uit (Home Assistant-regel: een apparaattracker maakt geen apparaten); zet het aan om elke client onder bedrade netwerkclients / Wi-Fi-clients te plaatsen.\nVink « LAN-clients volgen » uit als aanwezigheid al door een andere integratie wordt afgehandeld.\n\nGedetecteerde Players: {players}\n{player_codes}",
+        "data": {
+          "track_lan_clients": "LAN-clients volgen (apparaattrackers)",
+          "create_wifi_sensors": "Wi-Fi-RSSI-sensoren maken",
+          "create_lan_devices": "Apparaten voor netwerkclients maken",
+          "home_poll_interval": "Home-opvraaginterval (seconden)",
+          "remote_code": "Afstandsbedieningscode van de Player",
+          "player_host": "Player-adres",
+          "event_include_number": "Telefoonnummer in gebeurtenissen opnemen"
+        },
+        "data_description": {
+          "track_lan_clients": "Telefoons, pc's en IoT-hosts die de Freebox ziet.",
+          "event_include_number": "Standaard uit. Gebeurtenissen zeggen dan Inconnu als de beller geen contact is, en laten het nummer weg.",
+          "create_wifi_sensors": "Signaalsterkte in dBm wanneer de client op Wi-Fi zit.",
+          "create_lan_devices": "Uit (standaard): tracker en RSSI blijven zelfstandige entiteiten, gekoppeld aan het apparaat van een andere integratie als dat bestaat. Aan: één apparaat per client, ingedeeld per groep.",
+          "home_poll_interval": "Hoe vaak PIR, contacten, alarm en rolluiken worden opgevraagd. 5 s ligt dichter bij de officiële integratie als die is uitgeschakeld.",
+          "remote_code": "8 cijfers van de Player: Instellingen → Systeem → Informatie. Bij één Player volstaat dit veld. Bij meerdere staat elke id hierboven (remote_code_ID en player_host_ID). Laat leeg zonder Player, of voor Mini 4K / Pop.",
+          "player_host": "IP-adres of hostnaam van de Player, bijvoorbeeld Freebox-Player.home. Laat leeg om Freebox-Player.local te houden. Eén Player gebruikt dit veld. Bij meerdere staat elke id hierboven. Geen http:// en geen pad."
+        }
+      },
+      "reconfigure": {
+        "title": "Freebox opnieuw configureren",
+        "description": "Wijzig de host of poort van dit Freebox-item (wissel bijvoorbeeld van de openbare *.fbxos.fr-URL naar mafreebox.freebox.fr of een lokaal IP-adres als externe toegang is uitgeschakeld).",
+        "data": {
+          "host": "Host",
+          "port": "Poort"
+        },
+        "data_description": {
+          "host": "Hostnaam of IP-adres van je Freebox (bijv. mafreebox.freebox.fr).",
+          "port": "HTTPS-poort. Gebruik 443 in het lokale netwerk. Gebruik voor een extern domein de waarde https_port die /api_version publiceert."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Apparaat is al geconfigureerd",
+      "reauth_successful": "Opnieuw autoriseren gelukt",
+      "reconfigure_successful": "Herconfiguratie geslaagd",
+      "wrong_account": "Deze host komt niet overeen met de Freebox die opnieuw wordt geconfigureerd"
+    },
+    "error": {
+      "cannot_connect": "Kan geen verbinding maken",
+      "wrong_https_port": "HTTPS-verbinding mislukt: deze poort spreekt geen TLS (WRONG_VERSION_NUMBER). Gebruik in het lokale netwerk poort 443. Gebruik voor een extern domein de waarde https_port die /api_version publiceert.",
+      "register_failed": "Registreren mislukt, probeer het opnieuw",
+      "unknown": "Onverwachte fout",
+      "invalid_token": "Ongeldig of verlopen token. Het is automatisch verwijderd. Druk op de pijl naar rechts op je Freebox om Home Assistant opnieuw te autoriseren.",
+      "invalid_player_host": "Ongeldig Player-adres. Voer een IP-adres of een hostnaam in, zonder http:// en zonder pad."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "menu_options": {
+          "general": "Algemene instellingen",
+          "groups": "Apparaatgroepen",
+          "types": "Typen netwerkclients",
+          "repeaters": "Dubbele repeater samenvoegen",
+          "tnt": "TNT-gids",
+          "profiles": "Herinneringsprofielen",
+          "pvr": "Tv-opnamen (PVR)"
+        },
+        "title": "Opties van Freebox Homexa"
+      },
+      "general": {
+        "title": "Opties van Freebox Homexa",
+        "description": "LAN-clients zijn telefoons, pc's en IoT-hosts die de Freebox ziet. Freebox Server, repeaters en Home-apparaten blijven buiten beschouwing. Sinds Home Assistant 2026.8 worden apparaten niet meer samengevoegd over integraties heen.\n\nGedetecteerde Players: {players}\n{player_codes}",
+        "data": {
+          "track_lan_clients": "LAN-clients volgen (apparaattrackers)",
+          "create_wifi_sensors": "Wi-Fi-RSSI-sensoren maken",
+          "create_lan_devices": "Apparaten voor netwerkclients maken",
+          "home_poll_interval": "Home-opvraaginterval (seconden)",
+          "remote_code": "Afstandsbedieningscode van de Player",
+          "player_host": "Player-adres",
+          "event_include_number": "Telefoonnummer in gebeurtenissen opnemen",
+          "voicemail_player_enabled": "Voicemail afspelen op een mediaspeler"
+        },
+        "data_description": {
+          "track_lan_clients": "Schakel dit uit als aanwezigheid al door een andere integratie wordt afgehandeld.",
+          "event_include_number": "Standaard uit. Gebeurtenissen voor gemiste oproepen en nieuwe voicemail gebruiken de contactnaam, of Inconnu, en bevatten het nummer niet.",
+          "voicemail_player_enabled": "Standaard aan. Zet het uit om de Player-knop op de telefoonkaart te verbergen en play_voicemail te weigeren. Luisteren op de telefoon blijft beschikbaar.",
+          "create_wifi_sensors": "RSSI wordt toegevoegd wanneer een client op Wi-Fi wordt gezien, ook na de eerste installatie.",
+          "create_lan_devices": "Aan: elke client wordt ingedeeld onder Netwerk › Amazon, Telefoons, Computers, Tv en media, Slimme apparaten, Consoles, Printers of Overige. Uit: tracker en RSSI blijven zelfstandige entiteiten en bestaande clientapparaten worden bij opnieuw laden verwijderd.",
+          "home_poll_interval": "PIR, contacten, alarm en rolluiken. Schakel de officiële Freebox-integratie uit voordat je 5 s gebruikt.",
+          "remote_code": "8 cijfers. Op de Player: Instellingen → Systeem → Informatie. Gebruikt voor aan/uit, tv en cijfers. Eén Player gebruikt dit veld. Meerdere Players: de regels hierboven noemen elke remote_code_ID en player_host_ID. Mini 4K / Pop gebruiken vaak Android TV Remote.",
+          "player_host": "IP-adres of hostnaam, bijvoorbeeld Freebox-Player.home. Leeg: de netwerkafstandsbediening blijft op Freebox-Player.local. Eén Player gebruikt dit veld. Meerdere Players: de regels hierboven noemen elke player_host_ID, die het gedeelde adres vervangt. Geen http:// en geen pad."
+        }
+      },
+      "tnt": {
+        "title": "TNT-gids",
+        "description": "Kies de gevolgde zenders. Sensoren van niet-aangevinkte zenders worden verwijderd. De persoonlijke TMDB API-sleutel is optioneel: zonder die sleutel worden geen posters opgehaald (er zit geen gedeelde sleutel bij).",
+        "data": {
+          "tnt_channels_france": "Franse zenders (TNT + extra)",
+          "tnt_channels_belgique": "Belgische zenders (RTBF)",
+          "tnt_tmdb_api_key": "Persoonlijke TMDB API-sleutel (optioneel)"
+        }
+      },
+      "profiles": {
+        "title": "Herinneringsprofielen",
+        "description": "Geconfigureerde profielen: {profiles}. Een profiel groepeert de naam van een persoon en de eigen apparaten om te waarschuwen.",
+        "data": {
+          "action": "Actie"
+        }
+      },
+      "add_profile": {
+        "title": "Herinneringsprofiel",
+        "description": "Geef het profiel een naam (bijv. Fred) en kies de apparaten.",
+        "data": {
+          "name": "Profielnaam",
+          "notify_target": "Te waarschuwen apparaat (optioneel)",
+          "media_player_targets": "Luidsprekers/tv's voor de gesproken aankondiging (optioneel)",
+          "tts_engine": "Tekst-naar-spraak (optioneel)",
+          "announce_volume": "Aankondigingsvolume (optioneel)"
+        }
+      },
+      "groups": {
+        "title": "Apparaatgroepen",
+        "description": "{count} Homexa-apparaten. „Automatisch“ houdt de berekende groep (tussen haakjes); kies een groep om die te forceren. Wordt toegepast bij opnieuw laden (automatisch na het opslaan)."
+      },
+      "types": {
+        "title": "Typen netwerkclients",
+        "description": "{count} netwerkclients. In „Bedrade netwerkclients“ en „Wi-Fi-clients“ (Wi-Fi van de box) komt elke client in een typesubgroep: Servers, VM's en containers, Netwerkapparatuur, Computers… „Automatisch“ houdt het berekende type (tussen haakjes); kies een type om dat te forceren. Wi-Fi-clients van een repeater blijven direct onder de repeater. Wordt toegepast bij opnieuw laden (automatisch na het opslaan)."
+      },
+      "repeaters": {
+        "title": "Dubbele repeater samenvoegen",
+        "description": "{count} repeaterapparaten. Als één fysieke repeater twee keer verschijnt, kies je het dubbele apparaat en de repeater waarin het wordt samengevoegd (die met het hoofd-MAC-adres 20:66:CF:… in de Freebox-app). Entiteiten, ruimte en naam blijven op het doel behouden. Wordt toegepast bij opnieuw laden (automatisch na het opslaan).\n\nHuidige handmatige samenvoegingen:\n{merges}",
+        "data": {
+          "duplicate": "Dubbel apparaat",
+          "target": "Samenvoegen met repeater",
+          "clear": "Alle handmatige samenvoegingen annuleren"
+        }
+      },
+      "pvr": {
+        "title": "Tv-opnamen (PVR)",
+        "description": "Standaard uit: er wordt geen opname-entiteit gemaakt. Zet het aan om opnamen te plannen met de Freebox die Homexa al heeft geautoriseerd. Als het recht ontbreekt, legt een reparatie uit hoe je Tv-opnamen (PVR) aanvinkt voor de Homexa-app in Freebox OS, Instellingen, Toegangsbeheer, Applicaties. Free markeert de PVR-API als instabiel: een fout stopt de rest van Homexa niet.",
+        "data": {
+          "pvr_enabled": "Tv-opnamen (PVR)",
+          "pvr_margin_before": "Marge ervoor (minuten)",
+          "pvr_margin_after": "Marge erna (minuten)",
+          "pvr_quality": "Kwaliteit",
+          "pvr_adjust_repeats": "Wekelijkse herhalingen vanuit de gids bijwerken",
+          "pvr_notify": "Telefoons waarschuwen als het programma wijzigt",
+          "pvr_channel_aliases": "Handmatige zenderkoppelingen"
+        },
+        "data_description": {
+          "pvr_enabled": "Standaard uit. Zolang dit uit staat, wordt er niets nieuws gemaakt.",
+          "pvr_margin_before": "Standaardminuten vóór een programma. Een serviceaanroep kan ze overschrijven.",
+          "pvr_margin_after": "Standaardminuten na een programma. Een serviceaanroep kan ze overschrijven.",
+          "pvr_quality": "auto, HD, SD of LD. Een serviceaanroep kan dit overschrijven.",
+          "pvr_adjust_repeats": "Standaard aan. Op de uitzenddag werkt dezelfde titel ondertitel en tijd bij. Een andere titel stuurt een melding.",
+          "pvr_notify": "Optionele meldingen op de telefoon met de acties Annuleren en Behouden. Er wordt altijd een blijvende melding gemaakt.",
+          "pvr_channel_aliases": "Eén koppeling per regel: gidsnaam = Freebox-naam. Accenten, het plusteken en een HD-achtervoegsel worden al genegeerd."
+        }
+      }
+    },
+    "error": {
+      "no_channels": "Selecteer minstens één zender.",
+      "no_name": "Voer een naam voor dit profiel in.",
+      "duplicate_name": "Er bestaat al een profiel met deze naam.",
+      "device_conflict": "Hetzelfde apparaat kan niet zowel meldingsdoel als luidspreker voor de aankondiging zijn (die zou twee keer worden uitgesproken).",
+      "repeater_same": "Kies twee verschillende apparaten: het duplicaat en de doelrepeater.",
+      "invalid_player_host": "Ongeldig Player-adres. Voer een IP-adres of een hostnaam in, zonder http:// en zonder pad."
+    },
+    "abort": {
+      "no_devices": "Geen Homexa-apparaat geladen: laad de integratie opnieuw en probeer het nog eens."
+    }
+  },
+  "services": {
+    "reboot": {
+      "name": "Opnieuw opstarten",
+      "description": "Start de Freebox opnieuw op.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Integratie-item",
+          "description": "Optionele ID van het Homexa-configuratie-item. Kiest de Freebox als er meerdere items zijn; device_id is een alternatief."
+        },
+        "device_id": {
+          "name": "Homexa-apparaat",
+          "description": "Homexa-apparaat waarmee het integratie-item wordt gekozen."
+        }
+      }
+    },
+    "reload": {
+      "name": "Opnieuw laden",
+      "description": "Laadt Freebox Homexa opnieuw, maakt opnieuw verbinding en ontdekt de apparaten opnieuw.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Integratie-item",
+          "description": "Optionele ID van het Homexa-configuratie-item. Kiest de Freebox als er meerdere items zijn; device_id is een alternatief."
+        },
+        "device_id": {
+          "name": "Homexa-apparaat",
+          "description": "Homexa-apparaat waarmee het integratie-item wordt gekozen."
+        }
+      }
+    },
+    "remote": {
+      "name": "Afstandsbedieningsopdracht verzenden",
+      "description": "Stuurt afstandsbedieningstoetsen naar de Freebox Player, zoals de entiteit Afstandsbediening van de Player (netwerkcode uit de opties).",
+      "fields": {
+        "code": {
+          "name": "Toetsen",
+          "description": "Eén toets of meerdere, gescheiden door komma's (bijv. power, of 1,2 voor zender 12). Geldige toetsen: power, ok, up, down, left, right, back, home, 0-9, vol_inc, vol_dec, mute, prgm_inc, prgm_dec, play, …"
+        },
+        "player_id": {
+          "name": "Player",
+          "description": "Freebox Player-id (1, 2…). Optioneel bij één Player."
+        },
+        "device_id": {
+          "name": "Player-apparaat",
+          "description": "Homexa Player-apparaat om te bedienen (alternatief voor player_id)."
+        },
+        "config_entry_id": {
+          "name": "Integratie-item",
+          "description": "Optionele ID van het Homexa-configuratie-item. Kiest de Freebox als er meerdere items zijn; device_id is een alternatief."
+        }
+      }
+    },
+    "start_fxs_ring": {
+      "name": "FXS-beltoon starten",
+      "description": "Laat de telefoon op de FXS-poort van de Freebox overgaan. Vereist de toestemming Telefonie. Met een duur wordt stoppen altijd gevraagd, ook bij een fout, annulering of ontladen.",
+      "fields": {
+        "duration": {
+          "name": "Duur",
+          "description": "Belduur in seconden, van 1 tot 300. Laat leeg om te blijven overgaan tot stoppen. Als de duur is ingesteld, wordt stoppen altijd gevraagd."
+        },
+        "config_entry_id": {
+          "name": "Integratie-item",
+          "description": "Optionele ID van het Homexa-configuratie-item. Kiest de Freebox als er meerdere items zijn; device_id is een alternatief."
+        },
+        "device_id": {
+          "name": "Homexa-apparaat",
+          "description": "Homexa-apparaat waarmee het integratie-item wordt gekozen."
+        }
+      }
+    },
+    "stop_fxs_ring": {
+      "name": "FXS-beltoon stoppen",
+      "description": "Stopt de FXS-beltoon. Vereist de toestemming Telefonie. Leest geen oproeplogboek en geen namen van bellers.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Integratie-item",
+          "description": "Optionele ID van het Homexa-configuratie-item. Kiest de Freebox als er meerdere items zijn; device_id is een alternatief."
+        },
+        "device_id": {
+          "name": "Homexa-apparaat",
+          "description": "Homexa-apparaat waarmee het integratie-item wordt gekozen."
+        }
+      }
+    },
+    "start_dect_ring": {
+      "name": "DECT-handsets laten overgaan",
+      "description": "Laat de DECT-handsets van de Freebox overgaan. Vereist de toestemming Telefonie. De duur is standaard 30 seconden (1 tot 300). Stoppen wordt altijd gevraagd, ook bij een fout, annulering of ontladen.",
+      "fields": {
+        "duration": {
+          "name": "Duur",
+          "description": "Belduur in seconden, van 1 tot 300. Standaard 30 als die wordt weggelaten. Stoppen wordt altijd gevraagd."
+        },
+        "config_entry_id": {
+          "name": "Integratie-item",
+          "description": "Optionele ID van het Homexa-configuratie-item. Kiest de Freebox als er meerdere items zijn; device_id is een alternatief."
+        },
+        "device_id": {
+          "name": "Homexa-apparaat",
+          "description": "Homexa-apparaat waarmee het integratie-item wordt gekozen."
+        }
+      }
+    },
+    "stop_dect_ring": {
+      "name": "DECT-beltoon stoppen",
+      "description": "Stopt het overgaan van de DECT-handsets. Vereist de toestemming Telefonie. Leest geen oproeplogboek, namen of telefoonnummers.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Integratie-item",
+          "description": "Optionele ID van het Homexa-configuratie-item. Kiest de Freebox als er meerdere items zijn; device_id is een alternatief."
+        },
+        "device_id": {
+          "name": "Homexa-apparaat",
+          "description": "Homexa-apparaat waarmee het integratie-item wordt gekozen."
+        }
+      }
+    },
+    "mark_voicemail_read": {
+      "name": "Voicemail als gelezen markeren",
+      "description": "Markeert één Freebox-voicemail als gelezen. Vereist de toestemming Telefonie. De bericht-id bevat in logboeken nooit een telefoonnummer.",
+      "fields": {
+        "id": {
+          "name": "Bericht",
+          "description": "Ondoorzichtig berichttoken van de kaart, de gebeurtenis of de mediabron. De Freebox-bestandsnaam wordt niet geaccepteerd."
+        },
+        "config_entry_id": {
+          "name": "Integratie-item",
+          "description": "Optionele ID van het Homexa-configuratie-item. Kiest de Freebox als er meerdere items zijn; device_id is een alternatief."
+        },
+        "device_id": {
+          "name": "Homexa-apparaat",
+          "description": "Homexa-apparaat waarmee het integratie-item wordt gekozen."
+        }
+      }
+    },
+    "delete_voicemail": {
+      "name": "Voicemail verwijderen",
+      "description": "Verwijdert één Freebox-voicemail. Vereist de toestemming Telefonie.",
+      "fields": {
+        "id": {
+          "name": "Bericht",
+          "description": "Ondoorzichtig berichttoken van de kaart, de gebeurtenis of de mediabron. De Freebox-bestandsnaam wordt niet geaccepteerd."
+        },
+        "config_entry_id": {
+          "name": "Integratie-item",
+          "description": "Optionele ID van het Homexa-configuratie-item. Kiest de Freebox als er meerdere items zijn; device_id is een alternatief."
+        },
+        "device_id": {
+          "name": "Homexa-apparaat",
+          "description": "Homexa-apparaat waarmee het integratie-item wordt gekozen."
+        }
+      }
+    },
+    "play_voicemail": {
+      "name": "Voicemail afspelen",
+      "description": "Speelt één voicemail af op een mediaspeler en markeert die daarna als gelezen. Afspelen via Alexa of Echo is een beste poging en heeft een openbare HTTPS-URL nodig (Nabu Casa of een externe URL).",
+      "fields": {
+        "id": {
+          "name": "Bericht",
+          "description": "Ondoorzichtig berichttoken van de kaart, de gebeurtenis of de mediabron. De Freebox-bestandsnaam wordt niet geaccepteerd."
+        },
+        "entity_id": {
+          "name": "Mediaspeler",
+          "description": "media_player-entiteit die het bericht moet afspelen (bijvoorbeeld een Echo)."
+        },
+        "config_entry_id": {
+          "name": "Integratie-item",
+          "description": "Optionele ID van het Homexa-configuratie-item. Kiest de Freebox als er meerdere items zijn; device_id is een alternatief."
+        },
+        "device_id": {
+          "name": "Homexa-apparaat",
+          "description": "Homexa-apparaat waarmee het integratie-item wordt gekozen."
+        }
+      }
+    },
+    "schedule_reminder": {
+      "name": "TNT-herinnering plannen",
+      "description": "Plant een herinnering (melding en/of gesproken aankondiging) voordat een programma begint.",
+      "fields": {
+        "channel_name": {
+          "name": "Zendernaam",
+          "description": "Weergegeven zendernaam."
+        },
+        "program_title": {
+          "name": "Programmatitel",
+          "description": "Programmatitel."
+        },
+        "start_time": {
+          "name": "Starttijd",
+          "description": "Starttijd van het programma in ISO 8601-formaat met tijdzone."
+        },
+        "minutes_before": {
+          "name": "Minuten vooraf",
+          "description": "Tijd vóór het begin (5, 10 of 15 min)."
+        },
+        "profile_name": {
+          "name": "Profielnaam",
+          "description": "Naam van het herinneringsprofiel (optioneel als er maar één profiel is)."
+        }
+      }
+    },
+    "cancel_reminder": {
+      "name": "TNT-herinnering annuleren",
+      "description": "Annuleert een eerder geplande herinnering.",
+      "fields": {
+        "channel_name": {
+          "name": "Zendernaam",
+          "description": "Weergegeven zendernaam."
+        },
+        "program_title": {
+          "name": "Programmatitel",
+          "description": "Programmatitel."
+        },
+        "start_time": {
+          "name": "Starttijd",
+          "description": "Starttijd van het programma in ISO 8601-formaat met tijdzone."
+        },
+        "minutes_before": {
+          "name": "Minuten vooraf",
+          "description": "Tijd vóór het begin (5, 10 of 15 min)."
+        },
+        "profile_name": {
+          "name": "Profielnaam",
+          "description": "Naam van het herinneringsprofiel (optioneel als er maar één profiel is)."
+        }
+      }
+    },
+    "get_reminder_status": {
+      "name": "Status van de TNT-herinnering",
+      "description": "Geeft de tijden (minuten) terug waarvoor een herinnering voor dit programma is gepland.",
+      "fields": {
+        "channel_name": {
+          "name": "Zendernaam",
+          "description": "Weergegeven zendernaam."
+        },
+        "program_title": {
+          "name": "Programmatitel",
+          "description": "Programmatitel."
+        },
+        "start_time": {
+          "name": "Starttijd",
+          "description": "Starttijd van het programma in ISO 8601-formaat met tijdzone."
+        },
+        "profile_name": {
+          "name": "Profielnaam",
+          "description": "Naam van het herinneringsprofiel (optioneel als er maar één profiel is)."
+        }
+      }
+    },
+    "record": {
+      "name": "Een tv-programma opnemen",
+      "description": "Plant een Freebox-tv-opname vanuit een TNT-gidsvak van Homexa of vanuit zender, titel en tijden.",
+      "fields": {
+        "entity_id": {
+          "name": "Gidssensor",
+          "description": "Homexa TNT-zendersensor. Wordt gebruikt met het vak."
+        },
+        "slot": {
+          "name": "Gidsvak",
+          "description": "now, next, prime_time of second_part. now is het programma dat nu wordt uitgezonden."
+        },
+        "channel_name": {
+          "name": "Zender",
+          "description": "Zendernaam als er geen gidssensor is opgegeven."
+        },
+        "channel_uuid": {
+          "name": "Zenderidentificatie",
+          "description": "Uuid van het Freebox-kanaal. Slaat de naamvergelijking over als die is ingesteld."
+        },
+        "title": {
+          "name": "Titel",
+          "description": "Programmatitel voor een handmatige opname."
+        },
+        "subtitle": {
+          "name": "Ondertitel",
+          "description": "Aflevering of ondertitel die op de Freebox wordt opgeslagen."
+        },
+        "start": {
+          "name": "Start",
+          "description": "Starttijd, ISO 8601 of Unix-tijdstempel."
+        },
+        "end": {
+          "name": "Einde",
+          "description": "Eindtijd, ISO 8601 of Unix-tijdstempel."
+        },
+        "end_time": {
+          "name": "Eindtijdstip",
+          "description": "Kloktijd. Als die niet na de start ligt, eindigt de opname de volgende dag."
+        },
+        "repeat_weekly": {
+          "name": "Wekelijks herhalen",
+          "description": "Plant hetzelfde vak elke week. Een geannuleerde keer wordt niet opnieuw gemaakt."
+        },
+        "margin_before": {
+          "name": "Marge ervoor",
+          "description": "Minuten vóór het programma. Overschrijft de standaard van de optie voor deze aanroep."
+        },
+        "margin_after": {
+          "name": "Marge erna",
+          "description": "Minuten na het programma. Overschrijft de standaard van de optie voor deze aanroep."
+        },
+        "quality": {
+          "name": "Kwaliteit",
+          "description": "auto, hd, sd of ld. Overschrijft de standaard van de optie voor deze aanroep."
+        },
+        "config_entry_id": {
+          "name": "Integratie-item",
+          "description": "Optionele ID van het Homexa-configuratie-item als er meerdere Freeboxen zijn geconfigureerd."
+        },
+        "device_id": {
+          "name": "Homexa-apparaat",
+          "description": "Optioneel Homexa-apparaat waarmee het integratie-item wordt gekozen."
+        }
+      }
+    },
+    "cancel": {
+      "name": "Een opname annuleren",
+      "description": "Annuleert een geplande opname via id, of via gidssensor en starttijd.",
+      "fields": {
+        "record_id": {
+          "name": "Opname-id",
+          "description": "Freebox-opname-id."
+        },
+        "entity_id": {
+          "name": "Gidssensor",
+          "description": "Homexa TNT-zendersensor, gebruikt als record_id wordt weggelaten."
+        },
+        "slot": {
+          "name": "Gidsvak",
+          "description": "now, next, prime_time of second_part."
+        },
+        "channel_name": {
+          "name": "Zender",
+          "description": "Zendernaam als er geen gidssensor is opgegeven."
+        },
+        "channel_uuid": {
+          "name": "Zenderidentificatie",
+          "description": "Uuid van het Freebox-kanaal."
+        },
+        "start": {
+          "name": "Start",
+          "description": "Programmastart waarmee de opname wordt gevonden als record_id wordt weggelaten."
+        },
+        "config_entry_id": {
+          "name": "Integratie-item",
+          "description": "Optionele ID van het Homexa-configuratie-item als er meerdere Freeboxen zijn geconfigureerd."
+        },
+        "device_id": {
+          "name": "Homexa-apparaat",
+          "description": "Optioneel Homexa-apparaat waarmee het integratie-item wordt gekozen."
+        }
+      }
+    },
+    "pause_record": {
+      "name": "Een opname pauzeren",
+      "description": "Schakelt een geplande opname uit zonder die te verwijderen.",
+      "fields": {
+        "record_id": {
+          "name": "Opname-id",
+          "description": "Freebox-opname-id."
+        },
+        "config_entry_id": {
+          "name": "Integratie-item",
+          "description": "Optionele ID van het Homexa-configuratie-item als er meerdere Freeboxen zijn geconfigureerd."
+        },
+        "device_id": {
+          "name": "Homexa-apparaat",
+          "description": "Optioneel Homexa-apparaat waarmee het integratie-item wordt gekozen."
+        }
+      }
+    },
+    "resume_record": {
+      "name": "Een opname hervatten",
+      "description": "Schakelt een gepauzeerde geplande opname weer in.",
+      "fields": {
+        "record_id": {
+          "name": "Opname-id",
+          "description": "Freebox-opname-id."
+        },
+        "config_entry_id": {
+          "name": "Integratie-item",
+          "description": "Optionele ID van het Homexa-configuratie-item als er meerdere Freeboxen zijn geconfigureerd."
+        },
+        "device_id": {
+          "name": "Homexa-apparaat",
+          "description": "Optioneel Homexa-apparaat waarmee het integratie-item wordt gekozen."
+        }
+      }
+    },
+    "stop_record": {
+      "name": "Een opname stoppen",
+      "description": "Stopt een opname die al bezig is en bewaart wat is opgenomen.",
+      "fields": {
+        "record_id": {
+          "name": "Opname-id",
+          "description": "Freebox-opname-id."
+        },
+        "config_entry_id": {
+          "name": "Integratie-item",
+          "description": "Optionele ID van het Homexa-configuratie-item als er meerdere Freeboxen zijn geconfigureerd."
+        },
+        "device_id": {
+          "name": "Homexa-apparaat",
+          "description": "Optioneel Homexa-apparaat waarmee het integratie-item wordt gekozen."
+        }
+      }
+    },
+    "delete_finished": {
+      "name": "Een voltooide opname verwijderen",
+      "description": "Verwijdert een voltooide opname en het bestand van de schijf van de Freebox.",
+      "fields": {
+        "record_id": {
+          "name": "Opname-id",
+          "description": "Freebox-opname-id."
+        },
+        "config_entry_id": {
+          "name": "Integratie-item",
+          "description": "Optionele ID van het Homexa-configuratie-item als er meerdere Freeboxen zijn geconfigureerd."
+        },
+        "device_id": {
+          "name": "Homexa-apparaat",
+          "description": "Optioneel Homexa-apparaat waarmee het integratie-item wordt gekozen."
+        }
+      }
+    },
+    "pause_repeat": {
+      "name": "Een wekelijkse herhaling pauzeren",
+      "description": "Pauzeert een wekelijkse herhaling en de toekomstige opnamen die al zijn gepland.",
+      "fields": {
+        "repeat_id": {
+          "name": "Herhalings-id",
+          "description": "Identificatie van de wekelijkse herhaling."
+        },
+        "config_entry_id": {
+          "name": "Integratie-item",
+          "description": "Optionele ID van het Homexa-configuratie-item als er meerdere Freeboxen zijn geconfigureerd."
+        },
+        "device_id": {
+          "name": "Homexa-apparaat",
+          "description": "Optioneel Homexa-apparaat waarmee het integratie-item wordt gekozen."
+        }
+      }
+    },
+    "resume_repeat": {
+      "name": "Een wekelijkse herhaling hervatten",
+      "description": "Hervat een gepauzeerde wekelijkse herhaling en de toekomstige opnamen die al zijn gepland.",
+      "fields": {
+        "repeat_id": {
+          "name": "Herhalings-id",
+          "description": "Identificatie van de wekelijkse herhaling."
+        },
+        "config_entry_id": {
+          "name": "Integratie-item",
+          "description": "Optionele ID van het Homexa-configuratie-item als er meerdere Freeboxen zijn geconfigureerd."
+        },
+        "device_id": {
+          "name": "Homexa-apparaat",
+          "description": "Optioneel Homexa-apparaat waarmee het integratie-item wordt gekozen."
+        }
+      }
+    },
+    "stop_repeat": {
+      "name": "Een wekelijkse herhaling stoppen",
+      "description": "Verwijdert een wekelijkse herhaling. Al geplande opnamen kunnen ook worden geannuleerd.",
+      "fields": {
+        "repeat_id": {
+          "name": "Herhalings-id",
+          "description": "Identificatie van de wekelijkse herhaling."
+        },
+        "cancel_scheduled": {
+          "name": "Geplande annuleren",
+          "description": "Annuleert ook toekomstige opnamen die deze herhaling heeft gemaakt."
+        },
+        "keep_record_id": {
+          "name": "Te behouden opname",
+          "description": "ID van de geprogrammeerde opname die niet mag worden geannuleerd."
+        },
+        "config_entry_id": {
+          "name": "Integratie-item",
+          "description": "Optionele ID van het Homexa-configuratie-item als er meerdere Freeboxen zijn geconfigureerd."
+        },
+        "device_id": {
+          "name": "Homexa-apparaat",
+          "description": "Optioneel Homexa-apparaat waarmee het integratie-item wordt gekozen."
+        }
+      }
+    }
+  },
+  "selector": {
+    "device_group": {
+      "options": {
+        "auto": "Automatisch",
+        "server": "Freebox Server",
+        "home": "Freebox slimme woning",
+        "player": "Freebox Player",
+        "tnt": "TNT",
+        "lan_wired": "Bedrade netwerkclients",
+        "lan_wifi": "Wi-Fi-clients"
+      }
+    },
+    "device_type": {
+      "options": {
+        "auto": "Automatisch",
+        "net_servers": "Servers",
+        "net_virtual": "VM's en containers",
+        "net_network": "Netwerkapparatuur",
+        "net_computers": "Computers",
+        "net_phones": "Telefoons en tablets",
+        "net_media": "Tv en media",
+        "net_iot": "Slimme apparaten",
+        "net_consoles": "Consoles",
+        "net_printers": "Printers",
+        "net_cameras": "Camera's",
+        "net_amazon": "Amazon / Alexa",
+        "net_other": "Overige"
+      }
+    },
+    "pvr_quality": {
+      "options": {
+        "auto": "Automatisch",
+        "hd": "HD",
+        "sd": "SD",
+        "ld": "Lage definitie"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "wifi_box": {
+        "name": "Freebox Wi-Fi"
+      },
+      "repeater_online": {
+        "name": "Online"
+      },
+      "raid_degraded": {
+        "name": "RAID-array {raid_id} gedegradeerd"
+      },
+      "port_link": {
+        "name": "Verbinding {port_name}"
+      },
+      "port_link_unnamed": {
+        "name": "Verbinding poort {port_id}"
+      },
+      "dect_ringing": {
+        "name": "Gaat over {handset}"
+      },
+      "dect_off_hook": {
+        "name": "Opgenomen {handset}"
+      },
+      "tamper": {
+        "name": "Sabotage"
+      },
+      "pvr_recording": {
+        "name": "Opname bezig"
+      }
+    },
+    "calendar": {
+      "tv_guide": {
+        "name": "TV-gids"
+      }
+    },
+    "remote": {
+      "remote": {
+        "name": "Afstandsbediening"
+      }
+    },
+    "sensor": {
+      "wifi_repeaters": {
+        "name": "Wi-Fi-repeaters"
+      },
+      "wifi_clients": {
+        "name": "Wi-Fi-clients"
+      },
+      "wifi_clients_box": {
+        "name": "Wi-Fi-clients van de box"
+      },
+      "wifi_client_list": {
+        "name": "Verbonden apparaten"
+      },
+      "wifi_client_list_box": {
+        "name": "Apparaten op het Wi-Fi van de box"
+      },
+      "wifi_clients_total": {
+        "name": "Totaal aantal Wi-Fi-clients"
+      },
+      "lan_group_clients": {
+        "name": "Verbonden clients"
+      },
+      "wifi_signal": {
+        "name": "Wi-Fi-signaal"
+      },
+      "tnt_channel": {
+        "name": "{channel}"
+      },
+      "rate_down": {
+        "name": "Downloadsnelheid"
+      },
+      "rate_up": {
+        "name": "Uploadsnelheid"
+      },
+      "ipv4": {
+        "name": "Extern IP-adres"
+      },
+      "uptime": {
+        "name": "Bedrijfstijd"
+      },
+      "missed": {
+        "name": "Gemiste oproepen"
+      },
+      "calls_log": {
+        "name": "Recente oproepen"
+      },
+      "voicemail_unread": {
+        "name": "Ongelezen voicemailberichten"
+      },
+      "fan_rpm": {
+        "name": "Ventilator {fan_id}"
+      },
+      "port_link_speed": {
+        "name": "Verbindingssnelheid {port_name}"
+      },
+      "port_link_speed_unnamed": {
+        "name": "Verbindingssnelheid poort {port_id}"
+      },
+      "port_rx_rate": {
+        "name": "Ontvangstsnelheid {port_name}"
+      },
+      "port_rx_rate_unnamed": {
+        "name": "Ontvangstsnelheid poort {port_id}"
+      },
+      "port_tx_rate": {
+        "name": "Verzendsnelheid {port_name}"
+      },
+      "port_tx_rate_unnamed": {
+        "name": "Verzendsnelheid poort {port_id}"
+      },
+      "partition_free_space": {
+        "name": "{partition} vrije ruimte"
+      },
+      "wifi_signal_named": {
+        "name": "Wi-Fi-signaal {name}"
+      },
+      "pvr_scheduled": {
+        "name": "Geplande opnamen"
+      },
+      "pvr_next": {
+        "name": "Volgende opname"
+      }
+    },
+    "button": {
+      "reboot": {
+        "name": "Freebox opnieuw opstarten"
+      },
+      "mark_calls_as_read": {
+        "name": "Oproepen als gelezen markeren"
+      },
+      "start_fxs_ring": {
+        "name": "FXS-beltoon starten"
+      },
+      "stop_fxs_ring": {
+        "name": "FXS-beltoon stoppen"
+      },
+      "start_dect_ring": {
+        "name": "DECT-handsets laten overgaan"
+      },
+      "stop_dect_ring": {
+        "name": "DECT-beltoon stoppen"
+      },
+      "remote_key_home": {
+        "name": "Home"
+      },
+      "remote_key_back": {
+        "name": "Terug"
+      },
+      "remote_key_ok": {
+        "name": "OK"
+      },
+      "remote_key_up": {
+        "name": "Omhoog"
+      },
+      "remote_key_down": {
+        "name": "Omlaag"
+      },
+      "remote_key_left": {
+        "name": "Links"
+      },
+      "remote_key_right": {
+        "name": "Rechts"
+      },
+      "remote_key_tv": {
+        "name": "TV"
+      },
+      "remote_key_mute": {
+        "name": "Dempen"
+      },
+      "remote_key_vol_inc": {
+        "name": "Volume +"
+      },
+      "remote_key_vol_dec": {
+        "name": "Volume -"
+      },
+      "remote_key_prgm_inc": {
+        "name": "Kanaal +"
+      },
+      "remote_key_prgm_dec": {
+        "name": "Kanaal -"
+      },
+      "remote_key_play": {
+        "name": "Afspelen"
+      },
+      "remote_key_info": {
+        "name": "Info"
+      },
+      "remote_key_epg": {
+        "name": "TV-gids"
+      },
+      "remote_key_list": {
+        "name": "Lijst"
+      },
+      "remote_key_red": {
+        "name": "Rood"
+      },
+      "remote_key_green": {
+        "name": "Groen"
+      },
+      "remote_key_yellow": {
+        "name": "Geel"
+      },
+      "remote_key_blue": {
+        "name": "Blauw"
+      },
+      "remote_key_0": {
+        "name": "0"
+      },
+      "remote_key_1": {
+        "name": "1"
+      },
+      "remote_key_2": {
+        "name": "2"
+      },
+      "remote_key_3": {
+        "name": "3"
+      },
+      "remote_key_4": {
+        "name": "4"
+      },
+      "remote_key_5": {
+        "name": "5"
+      },
+      "remote_key_6": {
+        "name": "6"
+      },
+      "remote_key_7": {
+        "name": "7"
+      },
+      "remote_key_8": {
+        "name": "8"
+      },
+      "remote_key_9": {
+        "name": "9"
+      },
+      "player_app_youtube": {
+        "name": "YouTube"
+      },
+      "player_app_netflix": {
+        "name": "Netflix"
+      },
+      "player_app_disney": {
+        "name": "Disney+"
+      },
+      "player_app_prime": {
+        "name": "Prime Video"
+      },
+      "player_app_browser": {
+        "name": "Browser"
+      },
+      "player_app_canal": {
+        "name": "Canal+"
+      },
+      "player_app_max": {
+        "name": "Max"
+      },
+      "player_app_appletv": {
+        "name": "Apple TV"
+      }
+    },
+    "switch": {
+      "wifi": {
+        "name": "Wi-Fi"
+      },
+      "invert_switch": {
+        "name": "Positionering omkeren"
+      }
+    }
+  },
+  "exceptions": {
+    "auth_pending": {
+      "message": "Wachten tot de pijl naar rechts op de Freebox wordt ingedrukt (opgeslagen token blijft bewaard)"
+    },
+    "auth_failed": {
+      "message": "Freebox-autorisatie geweigerd of ingetrokken. Autoriseer opnieuw vanuit Freebox OS."
+    },
+    "cannot_connect": {
+      "message": "Kan de Freebox niet bereiken ({host}): {error}"
+    },
+    "no_loaded_entry": {
+      "message": "Kan {service} niet uitvoeren: er is geen Freebox Homexa-item geladen."
+    },
+    "entry_not_loaded": {
+      "message": "Kan {service} niet uitvoeren: de gekozen Freebox is niet geladen."
+    },
+    "multiple_entries": {
+      "message": "{service}: er zijn meerdere Freeboxen geconfigureerd, stel config_entry_id of device_id in."
+    },
+    "no_reminder_profile": {
+      "message": "Geen passend herinneringsprofiel: maak er een in Freebox Homexa → Configureren → Herinneringsprofielen (stel profile_name in als er meerdere zijn)."
+    },
+    "invalid_start_time": {
+      "message": "Ongeldige starttijd: gebruik een ISO 8601-datum met tijdzone."
+    },
+    "reminder_too_late": {
+      "message": "Te laat om deze herinnering te plannen: er is niet genoeg tijd over voordat het programma begint."
+    },
+    "remote_no_player": {
+      "message": "Geen Freebox Player gedetecteerd en geen afstandsbedieningscode geconfigureerd."
+    },
+    "remote_multiple_players": {
+      "message": "Meerdere Freebox Players: stel player_id of device_id in (of een gedeelde afstandsbedieningscode in de opties)."
+    },
+    "remote_code_missing": {
+      "message": "Geen netwerkafstandsbedieningscode voor Player {player}: Freebox Homexa → Configureren (Player: Instellingen → Systeem → Informatie)."
+    },
+    "remote_invalid_key": {
+      "message": "Onbekende afstandsbedieningstoets: {key}."
+    },
+    "remote_invalid_player": {
+      "message": "Ongeldige Player-id: {player}."
+    },
+    "remote_failed": {
+      "message": "Toets {key} kon niet naar de Player worden gestuurd: {error}"
+    },
+    "cannot_fetch_tnt": {
+      "message": "De TNT-gids kon niet worden opgehaald: {error}"
+    },
+    "fxs_ring_permission": {
+      "message": "De Home Assistant-toepassing heeft op de Freebox niet de toestemming Telefonie. Open in Freebox OS Instellingen → Toegangsbeheer → Applicaties → Home Assistant, sta Telefonie toe en laad daarna de integratie opnieuw."
+    },
+    "fxs_ring_unavailable": {
+      "message": "Deze Freebox heeft geen FXS-telefoonpoort, of analoog overgaan is niet beschikbaar. Er is geen beltoon bevestigd."
+    },
+    "fxs_ring_duration": {
+      "message": "De belduur moet tussen {minimum} en {maximum} seconden liggen."
+    },
+    "dect_ring_permission": {
+      "message": "De Home Assistant-toepassing heeft op de Freebox niet de toestemming Telefonie, daarom kunnen de DECT-handsets niet overgaan. Open in Freebox OS Instellingen → Toegangsbeheer → Applicaties → Home Assistant, sta Telefonie toe en laad daarna de integratie opnieuw."
+    },
+    "dect_ring_disabled": {
+      "message": "DECT is uitgeschakeld op deze Freebox, of geen enkel handset kan overgaan. Er is geen beltoon bevestigd."
+    },
+    "dect_ring_duration": {
+      "message": "De DECT-belduur moet tussen {minimum} en {maximum} seconden liggen."
+    },
+    "voicemail_invalid_id": {
+      "message": "Deze voicemail-id is niet geldig."
+    },
+    "voicemail_permission": {
+      "message": "De Home Assistant-toepassing heeft niet de toestemming Telefonie die voor voicemail nodig is. Sta Telefonie toe in Freebox OS en laad daarna de integratie opnieuw."
+    },
+    "voicemail_unsupported": {
+      "message": "Deze Freebox biedt geen voicemail."
+    },
+    "voicemail_audio": {
+      "message": "De audio van de voicemail kon niet worden gelezen."
+    },
+    "voicemail_public_url": {
+      "message": "Afspelen op een externe luidspreker (Alexa, Echo) heeft een openbare HTTPS-URL nodig: Nabu Casa of een externe URL in de netwerkinstellingen van Home Assistant."
+    },
+    "voicemail_player": {
+      "message": "Kies een bestaande mediaspeler."
+    },
+    "voicemail_player_unreachable": {
+      "message": "Die mediaspeler is niet beschikbaar. Controleer of die is verbonden en probeer het opnieuw."
+    },
+    "voicemail_player_refused": {
+      "message": "De mediaspeler heeft de voicemail geweigerd: {code}. Het bericht is niet als gelezen gemarkeerd."
+    },
+    "voicemail_player_disabled": {
+      "message": "Voicemail afspelen op een mediaspeler staat uit in de instellingen van Freebox Homexa."
+    },
+    "voicemail_alexa_direct": {
+      "message": "Deze Alexa-mediaspeler ({platform}) kan geen voicemailadres afspelen. Kies de Music Assistant-entiteit van hetzelfde apparaat. Het bericht is niet als gelezen gemarkeerd."
+    },
+    "voicemail_player_silent": {
+      "message": "De Freebox Player heeft het verzoek aanvaard maar de weergave niet gestart. Het bericht is niet als gelezen gemarkeerd."
+    },
+    "voicemail_write_failed": {
+      "message": "De voicemail kon niet worden bijgewerkt ({code})."
+    },
+    "command_failed": {
+      "message": "De actie kon niet worden voltooid. Controleer de verbinding met de Freebox en de toestemmingen."
+    },
+    "inversion_unavailable": {
+      "message": "De omkeerinstelling is niet beschikbaar. Controleer die schakelaar voordat je de afdekking beweegt."
+    },
+    "remote_empty_command": {
+      "message": "Geef minstens één afstandsbedieningstoets op."
+    },
+    "invalid_action_value": {
+      "message": "De gevraagde waarde is ongeldig."
+    },
+    "invalid_source": {
+      "message": "Deze bron wordt niet ondersteund door de Player."
+    },
+    "player_audio_refused": {
+      "message": "De Freebox Player heeft geweigerd het audiobestand te openen."
+    },
+    "player_audio_silent": {
+      "message": "De Freebox Player heeft het verzoek aanvaard maar de weergave niet gestart."
+    },
+    "player_audio_prepare": {
+      "message": "Het audiobestand kon niet voor de Player worden voorbereid."
+    },
+    "command_unconfirmed": {
+      "message": "Het antwoord van de Player heeft de opdracht niet bevestigd. Controleer de status voordat je het opnieuw probeert."
+    },
+    "reminder_storage_failed": {
+      "message": "Het opslaan van de herinnering kon niet worden bevestigd. Controleer de opslag van Home Assistant voordat je het opnieuw probeert."
+    },
+    "storage_write_failed": {
+      "message": "Het bewaren van de configuratie kon niet worden bevestigd. Controleer de opslag van Home Assistant voordat je het opnieuw probeert."
+    },
+    "reminder_state_unconfirmed": {
+      "message": "De opslag van de herinnering en de timerstatus komen niet overeen. Controleer de opslag van Home Assistant en plan of annuleer deze herinnering daarna uitdrukkelijk."
+    },
+    "pvr_disabled": {
+      "message": "Tv-opnamen staan uit. Schakel Tv-opnamen (PVR) in bij de opties van Freebox Homexa."
+    },
+    "pvr_permission_missing": {
+      "message": "Homexa mag geen tv opnemen. Open in Freebox OS Instellingen, Toegangsbeheer, Applicaties, selecteer Homexa en vink Tv-opnamen (PVR) aan."
+    },
+    "pvr_api_error": {
+      "message": "De Freebox-recorder heeft niet geantwoord ({error}). Free markeert deze API als instabiel. Probeer het later opnieuw."
+    },
+    "pvr_channel_not_found": {
+      "message": "Zender {channel} is niet gevonden op de Freebox. Voeg een handmatige koppeling toe in de PVR-opties als de naam in de gids afwijkt."
+    },
+    "pvr_missing_fields": {
+      "message": "Een zender, een titel, een start en een einde zijn verplicht."
+    },
+    "pvr_end_before_start": {
+      "message": "De eindtijd ligt niet na de start."
+    },
+    "pvr_already_finished": {
+      "message": "Dit programma is al afgelopen."
+    },
+    "pvr_invalid_datetime": {
+      "message": "Tijd {value} is geen geldige datum."
+    },
+    "pvr_entity_not_found": {
+      "message": "Gidssensor {entity_id} is niet gevonden."
+    },
+    "pvr_no_program": {
+      "message": "Sensor {entity_id} heeft geen programma in vak {slot}."
+    },
+    "pvr_record_not_found": {
+      "message": "Geen geplande opname komt overeen met dit programma."
+    },
+    "pvr_record_id_not_found": {
+      "message": "Opname {record_id} is niet gevonden."
+    },
+    "pvr_already_running": {
+      "message": "Deze opname is al gestart. Stop die in plaats van te pauzeren."
+    },
+    "pvr_not_running": {
+      "message": "Deze opname is niet bezig."
+    },
+    "pvr_repeat_not_found": {
+      "message": "Deze wekelijkse herhaling is niet gevonden."
+    }
+  },
+  "issues": {
+    "home_permissions": {
+      "title": "Home-toegang heeft aandacht nodig",
+      "description": "Freebox OS heeft deze integratie de toegang tot Home-apparaten geweigerd. Open in Freebox OS Instellingen > Toegangsbeheer > Applicaties, selecteer Homexa en verleen de toestemming voor Home-toegang. Laad daarna dit integratie-item in Home Assistant opnieuw. Bestaande entiteits-ID's en instellingen blijven behouden. Dit probleem verdwijnt na een geslaagde Home-lezing."
+    },
+    "source_permissions": {
+      "title": "Freebox-toegangstoestemming heeft aandacht nodig",
+      "description": "Freebox OS heeft de toegang tot bron {source} uitdrukkelijk geweigerd. Controleer in Toegangsbeheer > Applicaties > Homexa de verleende toestemmingen van de toepassing en laad daarna dit item opnieuw. Dit probleem verdwijnt pas na een geslaagde lezing van deze bron; bestaande instellingen en identificaties blijven behouden."
+    },
+    "pvr_permission": {
+      "title": "Toestemming voor tv-opnamen ontbreekt",
+      "description": "Homexa mag geen tv opnemen. Open in Freebox OS Instellingen, Toegangsbeheer, Applicaties, selecteer de Homexa-app en vink Tv-opnamen (PVR) aan. Free markeert de PVR-API als instabiel. De rest van Homexa blijft werken. Deze reparatie verdwijnt na een geslaagde lezing."
+    }
+  }
+}

@@ -58,11 +58,25 @@
           "remote_code": "8 digits from the Player: Settings → System → Information. With one Player this field is enough. With several, each id is listed above (remote_code_ID and player_host_ID). Leave empty without a Player, or for Mini 4K / Pop.",
           "player_host": "IP address or hostname of the Player, for example Freebox-Player.home. Leave empty to keep Freebox-Player.local. One Player uses this field. With several, each id is listed above. No http:// and no path."
         }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Freebox",
+        "description": "Change the host or port of this Freebox entry (for example switch from the public *.fbxos.fr URL to mafreebox.freebox.fr or a local IP when remote access is disabled).",
+        "data": {
+          "host": "Host",
+          "port": "Port"
+        },
+        "data_description": {
+          "host": "Hostname or IP address of your Freebox (e.g. mafreebox.freebox.fr).",
+          "port": "HTTPS port. Use 443 on the local network. For a remote domain, use the https_port value published by /api_version."
+        }
       }
     },
     "abort": {
       "already_configured": "Device is already configured",
-      "reauth_successful": "Re-authorization successful"
+      "reauth_successful": "Re-authorization successful",
+      "reconfigure_successful": "Reconfiguration successful",
+      "wrong_account": "This host does not match the Freebox being reconfigured"
     },
     "error": {
       "cannot_connect": "Failed to connect",

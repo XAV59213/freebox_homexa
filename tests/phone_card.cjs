@@ -636,6 +636,15 @@ async function main() {
   editor.hass = { language: "en" };
   assert.equal(form.computeLabel({ name: "media_players" }), "Media players");
   assert.equal(form.computeLabel({ name: "show_calls" }), "Recent calls");
+  editor.hass = { language: "de-DE" };
+  assert.equal(form.computeLabel({ name: "media_players" }), "Mediaplayer");
+  editor.hass = { language: "it" };
+  assert.equal(form.computeLabel({ name: "show_calls" }), "Chiamate recenti");
+  editor.hass = { language: "nl_BE" };
+  assert.equal(form.computeLabel({ name: "show_number" }), "Nummer tonen");
+  editor.hass = { locale: { language: "pt-PT" } };
+  assert.equal(form.computeLabel({ name: "media_players" }), "Media players");
+  editor.hass = { language: "en" };
   form.listeners["value-changed"]({
     detail: {
       value: {

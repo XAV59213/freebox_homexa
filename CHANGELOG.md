@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Traductions allemandes, italiennes et néerlandaises (de, it, nl), avec les mêmes clés que l'anglais. Les cartes Téléphone, TNT et Enregistrements suivent ces langues ; une langue inconnue retombe sur l'anglais.
+
 ## 28.8.115 — 2026-12-11
 
 - Enregistrements TV (PVR), option désactivée par défaut. Programmation depuis le guide TNT Homexa, marges, qualité, répétition hebdomadaire et vue Enregistrements. Adapté de [freebox_pvr](https://github.com/akoonet-homeassistant/freebox_pvr) par Jérôme Roseau (@JeromeRoseau), licence MIT.

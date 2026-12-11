@@ -1,0 +1,1199 @@
+{
+  "config": {
+    "step": {
+      "link": {
+        "description": "Fai clic su «Invia», poi tocca la freccia destra sul router per registrare Freebox Home in Home Assistant.",
+        "title": "Collega il router Freebox"
+      },
+      "reauth_confirm": {
+        "title": "Autorizza di nuovo la Freebox",
+        "description": "Il token della Freebox è scaduto o manca. Seleziona Invia, poi premi la freccia destra sul Freebox Server."
+      },
+      "permission": {
+        "description": "Apri {accounts_url} e concedi il criterio di accesso: \"Gestion de l'alarme et maison connectée\".",
+        "title": "Autorizzazione necessaria"
+      },
+      "user": {
+        "description": "Inserisci i dati della tua Freebox.\nPuoi consultare questo link per ottenere i valori: {api_url}",
+        "title": "Aggiungi una Freebox",
+        "data": {
+          "host": "Host",
+          "port": "Porta"
+        },
+        "data_description": {
+          "host": "Nome host o indirizzo IP del tuo router Freebox.",
+          "port": "Porta HTTPS. Usa 443 nella rete locale. Per un dominio remoto usa il valore https_port pubblicato da /api_version."
+        }
+      },
+      "user_another": {
+        "description": "Inserisci i dati della tua Freebox.\nPuoi consultare questo link per ottenere i valori: {api_url}",
+        "title": "Aggiungi un'altra Freebox",
+        "data": {
+          "host": "Host",
+          "port": "Porta"
+        },
+        "data_description": {
+          "host": "Nome host o indirizzo IP del tuo router Freebox.",
+          "port": "Porta HTTPS. Usa 443 nella rete locale. Per un dominio remoto usa il valore https_port pubblicato da /api_version."
+        }
+      },
+      "lan_options": {
+        "title": "Client LAN",
+        "description": "Scegli questo **prima** che Home Assistant elenchi i dispositivi. Freebox Server, ripetitori e dispositivi Home (allarme, PIR, telecamere, tapparelle) vengono sempre creati.\n\n« Crea dispositivi per i client di rete » è disattivato per impostazione predefinita (regola di Home Assistant: un tracker dispositivo non crea dispositivi); attivalo per inserire ogni client sotto Client di rete cablati / Client Wi-Fi.\nDeseleziona « Traccia i client LAN » se la presenza è già gestita da un'altra integrazione.\n\nPlayer rilevati: {players}\n{player_codes}",
+        "data": {
+          "track_lan_clients": "Traccia i client LAN (tracker dispositivo)",
+          "create_wifi_sensors": "Crea sensori RSSI Wi-Fi",
+          "create_lan_devices": "Crea dispositivi per i client di rete",
+          "home_poll_interval": "Intervallo di interrogazione Home (secondi)",
+          "remote_code": "Codice telecomando del Player",
+          "player_host": "Indirizzo del Player",
+          "event_include_number": "Includi il numero di telefono negli eventi"
+        },
+        "data_description": {
+          "track_lan_clients": "Telefoni, PC e host IoT visti dalla Freebox.",
+          "event_include_number": "Disattivato per impostazione predefinita. Gli eventi indicano allora Inconnu se il chiamante non è un contatto e omettono il numero.",
+          "create_wifi_sensors": "Intensità del segnale in dBm quando il client è in Wi-Fi.",
+          "create_lan_devices": "Disattivato (predefinito): tracker e RSSI restano entità autonome, collegate al dispositivo di un'altra integrazione se ne esiste uno. Attivato: un dispositivo per client, inserito nel gruppo.",
+          "home_poll_interval": "Ogni quanto interrogare PIR, contatti, allarme e tapparelle. 5 s si avvicina all'integrazione ufficiale se quella è disattivata.",
+          "remote_code": "8 cifre dal Player: Impostazioni → Sistema → Informazioni. Con un solo Player questo campo basta. Con più Player ogni id è elencato sopra (remote_code_ID e player_host_ID). Lascia vuoto senza Player, o per Mini 4K / Pop.",
+          "player_host": "Indirizzo IP o nome host del Player, per esempio Freebox-Player.home. Lascia vuoto per mantenere Freebox-Player.local. Un solo Player usa questo campo. Con più Player ogni id è elencato sopra. Niente http:// e nessun percorso."
+        }
+      },
+      "reconfigure": {
+        "title": "Riconfigura la Freebox",
+        "description": "Cambia host o porta di questa voce Freebox (per esempio passa dall'URL pubblico *.fbxos.fr a mafreebox.freebox.fr o a un IP locale quando l'accesso remoto è disattivato).",
+        "data": {
+          "host": "Host",
+          "port": "Porta"
+        },
+        "data_description": {
+          "host": "Nome host o indirizzo IP della tua Freebox (ad es. mafreebox.freebox.fr).",
+          "port": "Porta HTTPS. Usa 443 nella rete locale. Per un dominio remoto usa il valore https_port pubblicato da /api_version."
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Dispositivo già configurato",
+      "reauth_successful": "Nuova autorizzazione riuscita",
+      "reconfigure_successful": "Riconfigurazione riuscita",
+      "wrong_account": "Questo host non corrisponde alla Freebox in fase di riconfigurazione"
+    },
+    "error": {
+      "cannot_connect": "Impossibile connettersi",
+      "wrong_https_port": "Connessione HTTPS non riuscita: questa porta non parla TLS (WRONG_VERSION_NUMBER). Nella rete locale usa la porta 443. Per un dominio remoto usa il valore https_port pubblicato da /api_version.",
+      "register_failed": "Registrazione non riuscita, riprova",
+      "unknown": "Errore imprevisto",
+      "invalid_token": "Token non valido o scaduto. È stato eliminato automaticamente. Premi il tasto freccia destra sulla Freebox per autorizzare di nuovo Home Assistant.",
+      "invalid_player_host": "Indirizzo del Player non valido. Inserisci un indirizzo IP o un nome host, senza http:// e senza percorso."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "menu_options": {
+          "general": "Impostazioni generali",
+          "groups": "Gruppi di dispositivi",
+          "types": "Tipi di client di rete",
+          "repeaters": "Unisci un ripetitore duplicato",
+          "tnt": "Guida TNT",
+          "profiles": "Profili promemoria",
+          "pvr": "Registrazioni TV (PVR)"
+        },
+        "title": "Opzioni di Freebox Homexa"
+      },
+      "general": {
+        "title": "Opzioni di Freebox Homexa",
+        "description": "I client LAN sono telefoni, PC e host IoT visti dalla Freebox. Freebox Server, ripetitori e dispositivi Home non sono interessati. Da Home Assistant 2026.8 i dispositivi non vengono più uniti tra integrazioni.\n\nPlayer rilevati: {players}\n{player_codes}",
+        "data": {
+          "track_lan_clients": "Traccia i client LAN (tracker dispositivo)",
+          "create_wifi_sensors": "Crea sensori RSSI Wi-Fi",
+          "create_lan_devices": "Crea dispositivi per i client di rete",
+          "home_poll_interval": "Intervallo di interrogazione Home (secondi)",
+          "remote_code": "Codice telecomando del Player",
+          "player_host": "Indirizzo del Player",
+          "event_include_number": "Includi il numero di telefono negli eventi",
+          "voicemail_player_enabled": "Riproduci il messaggio vocale su un lettore multimediale"
+        },
+        "data_description": {
+          "track_lan_clients": "Disattiva se la presenza è già gestita da un'altra integrazione.",
+          "event_include_number": "Disattivato per impostazione predefinita. Gli eventi di chiamata persa e di nuovo messaggio vocale usano il nome del contatto, oppure Inconnu, e non includono il numero.",
+          "voicemail_player_enabled": "Attivato per impostazione predefinita. Disattivalo per nascondere il pulsante del Player nella scheda Telefono e rifiutare play_voicemail. L'ascolto sul telefono resta disponibile.",
+          "create_wifi_sensors": "L'RSSI viene aggiunto quando un client è visto in Wi-Fi, anche dopo la prima configurazione.",
+          "create_lan_devices": "Attivato: ogni client è inserito sotto Rete › Amazon, Telefoni, Computer, TV e media, Dispositivi smart, Console, Stampanti o Altro. Disattivato: tracker e RSSI restano entità autonome e i dispositivi client esistenti vengono rimossi al ricaricamento.",
+          "home_poll_interval": "PIR, contatti, allarme e tapparelle. Disattiva l'integrazione Freebox ufficiale prima di usare 5 s.",
+          "remote_code": "8 cifre. Sul Player: Impostazioni → Sistema → Informazioni. Serve per accensione, TV e cifre. Un solo Player usa questo campo. Più Player: le righe sopra indicano ogni remote_code_ID e player_host_ID. Mini 4K / Pop usano spesso Android TV Remote.",
+          "player_host": "Indirizzo IP o nome host, per esempio Freebox-Player.home. Vuoto: il telecomando di rete resta su Freebox-Player.local. Un solo Player usa questo campo. Più Player: le righe sopra indicano ogni player_host_ID, che sostituisce l'indirizzo condiviso. Niente http:// e nessun percorso."
+        }
+      },
+      "tnt": {
+        "title": "Guida TNT",
+        "description": "Scegli i canali seguiti. I sensori dei canali non selezionati vengono rimossi. La chiave API TMDB personale è facoltativa: senza di essa non vengono scaricate le locandine (nessuna chiave condivisa è inclusa).",
+        "data": {
+          "tnt_channels_france": "Canali francesi (TNT + extra)",
+          "tnt_channels_belgique": "Canali belgi (RTBF)",
+          "tnt_tmdb_api_key": "Chiave API TMDB personale (facoltativa)"
+        }
+      },
+      "profiles": {
+        "title": "Profili promemoria",
+        "description": "Profili configurati: {profiles}. Un profilo raggruppa il nome di una persona e i propri dispositivi da notificare.",
+        "data": {
+          "action": "Azione"
+        }
+      },
+      "add_profile": {
+        "title": "Profilo promemoria",
+        "description": "Dai un nome al profilo (ad es. Fred) e scegli i suoi dispositivi.",
+        "data": {
+          "name": "Nome del profilo",
+          "notify_target": "Dispositivo da notificare (facoltativo)",
+          "media_player_targets": "Diffusori/TV per l'annuncio vocale (facoltativo)",
+          "tts_engine": "Sintesi vocale (facoltativa)",
+          "announce_volume": "Volume dell'annuncio (facoltativo)"
+        }
+      },
+      "groups": {
+        "title": "Gruppi di dispositivi",
+        "description": "{count} dispositivi Homexa. «Automatico» mantiene il gruppo calcolato (tra parentesi); scegli un gruppo per forzarlo. Applicato al ricaricamento (automatico dopo il salvataggio)."
+      },
+      "types": {
+        "title": "Tipi di client di rete",
+        "description": "{count} client di rete. In «Client di rete cablati» e «Client Wi-Fi» (Wi-Fi della box) ogni client è posto in un sottogruppo di tipo: Server, VM e container, Apparecchiature di rete, Computer… «Automatico» mantiene il tipo calcolato (tra parentesi); scegli un tipo per forzarlo. I client Wi-Fi di un ripetitore restano direttamente sotto il ripetitore. Applicato al ricaricamento (automatico dopo il salvataggio)."
+      },
+      "repeaters": {
+        "title": "Unisci un ripetitore duplicato",
+        "description": "{count} dispositivi ripetitore. Se un ripetitore fisico compare due volte, scegli il dispositivo duplicato e il ripetitore in cui unirlo (quello con il MAC principale 20:66:CF:… mostrato nell'app Freebox). Entità, area e nome restano sulla destinazione. Applicato al ricaricamento (automatico dopo il salvataggio).\n\nUnioni manuali attuali:\n{merges}",
+        "data": {
+          "duplicate": "Dispositivo duplicato",
+          "target": "Unisci nel ripetitore",
+          "clear": "Annulla tutte le unioni manuali"
+        }
+      },
+      "pvr": {
+        "title": "Registrazioni TV (PVR)",
+        "description": "Disattivato per impostazione predefinita: non viene creata alcuna entità di registrazione. Attivalo per programmare registrazioni con la Freebox già autorizzata da Homexa. Se il diritto manca, una riparazione spiega come selezionare Registrazioni TV (PVR) per l'app Homexa in Freebox OS, Impostazioni, Gestione degli accessi, Applicazioni. Free indica l'API PVR come instabile: un errore non ferma il resto di Homexa.",
+        "data": {
+          "pvr_enabled": "Registrazioni TV (PVR)",
+          "pvr_margin_before": "Margine prima (minuti)",
+          "pvr_margin_after": "Margine dopo (minuti)",
+          "pvr_quality": "Qualità",
+          "pvr_adjust_repeats": "Aggiorna le ripetizioni settimanali dalla guida",
+          "pvr_notify": "Telefoni da notificare se il programma cambia",
+          "pvr_channel_aliases": "Associazioni manuali dei canali"
+        },
+        "data_description": {
+          "pvr_enabled": "Disattivato per impostazione predefinita. Finché resta disattivato non viene creato nulla di nuovo.",
+          "pvr_margin_before": "Minuti predefiniti aggiunti prima di un programma. Una chiamata di servizio può sostituirli.",
+          "pvr_margin_after": "Minuti predefiniti aggiunti dopo un programma. Una chiamata di servizio può sostituirli.",
+          "pvr_quality": "auto, HD, SD o LD. Una chiamata di servizio può sostituirlo.",
+          "pvr_adjust_repeats": "Attivato per impostazione predefinita. Il giorno della messa in onda lo stesso titolo aggiorna sottotitolo e orario. Un titolo diverso invia una notifica.",
+          "pvr_notify": "Notifiche sul telefono facoltative con le azioni Annulla e Conserva. Viene sempre creata una notifica persistente.",
+          "pvr_channel_aliases": "Un'associazione per riga: nome della guida = nome Freebox. Gli accenti, il segno più e un suffisso HD sono già ignorati."
+        }
+      }
+    },
+    "error": {
+      "no_channels": "Seleziona almeno un canale.",
+      "no_name": "Inserisci un nome per questo profilo.",
+      "duplicate_name": "Esiste già un profilo con questo nome.",
+      "device_conflict": "Lo stesso dispositivo non può essere sia destinazione della notifica sia diffusore dell'annuncio (verrebbe annunciato due volte).",
+      "repeater_same": "Scegli due dispositivi diversi: il duplicato e il ripetitore di destinazione.",
+      "invalid_player_host": "Indirizzo del Player non valido. Inserisci un indirizzo IP o un nome host, senza http:// e senza percorso."
+    },
+    "abort": {
+      "no_devices": "Nessun dispositivo Homexa caricato: ricarica l'integrazione e riprova."
+    }
+  },
+  "services": {
+    "reboot": {
+      "name": "Riavvia",
+      "description": "Riavvia la Freebox.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Voce dell'integrazione",
+          "description": "ID facoltativo della voce di configurazione Homexa. Seleziona la Freebox se esistono più voci; device_id è un'alternativa."
+        },
+        "device_id": {
+          "name": "Dispositivo Homexa",
+          "description": "Dispositivo Homexa usato per selezionare la voce dell'integrazione."
+        }
+      }
+    },
+    "reload": {
+      "name": "Ricarica",
+      "description": "Ricarica Freebox Homexa, riconnette e riscopre i dispositivi.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Voce dell'integrazione",
+          "description": "ID facoltativo della voce di configurazione Homexa. Seleziona la Freebox se esistono più voci; device_id è un'alternativa."
+        },
+        "device_id": {
+          "name": "Dispositivo Homexa",
+          "description": "Dispositivo Homexa usato per selezionare la voce dell'integrazione."
+        }
+      }
+    },
+    "remote": {
+      "name": "Invia comando del telecomando",
+      "description": "Invia i tasti del telecomando al Freebox Player, come l'entità Telecomando del Player (codice del telecomando di rete dalle opzioni).",
+      "fields": {
+        "code": {
+          "name": "Tasti",
+          "description": "Un tasto o più tasti separati da virgole (ad es. power, oppure 1,2 per il canale 12). Tasti validi: power, ok, up, down, left, right, back, home, 0-9, vol_inc, vol_dec, mute, prgm_inc, prgm_dec, play, …"
+        },
+        "player_id": {
+          "name": "Player",
+          "description": "ID del Freebox Player (1, 2…). Facoltativo con un solo Player."
+        },
+        "device_id": {
+          "name": "Dispositivo Player",
+          "description": "Dispositivo Player Homexa da controllare (alternativa a player_id)."
+        },
+        "config_entry_id": {
+          "name": "Voce dell'integrazione",
+          "description": "ID facoltativo della voce di configurazione Homexa. Seleziona la Freebox se esistono più voci; device_id è un'alternativa."
+        }
+      }
+    },
+    "start_fxs_ring": {
+      "name": "Avvia squillo FXS",
+      "description": "Fa squillare il telefono collegato alla porta FXS della Freebox. Richiede l'autorizzazione Telefonia. Con una durata l'arresto è sempre richiesto, anche in caso di errore, annullamento o scaricamento.",
+      "fields": {
+        "duration": {
+          "name": "Durata",
+          "description": "Durata dello squillo in secondi, da 1 a 300. Omettila per continuare a squillare fino all'arresto. Se impostata, l'arresto è sempre richiesto."
+        },
+        "config_entry_id": {
+          "name": "Voce dell'integrazione",
+          "description": "ID facoltativo della voce di configurazione Homexa. Seleziona la Freebox se esistono più voci; device_id è un'alternativa."
+        },
+        "device_id": {
+          "name": "Dispositivo Homexa",
+          "description": "Dispositivo Homexa usato per selezionare la voce dell'integrazione."
+        }
+      }
+    },
+    "stop_fxs_ring": {
+      "name": "Arresta squillo FXS",
+      "description": "Arresta lo squillo del telefono FXS. Richiede l'autorizzazione Telefonia. Non legge il registro chiamate né i nomi dei chiamanti.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Voce dell'integrazione",
+          "description": "ID facoltativo della voce di configurazione Homexa. Seleziona la Freebox se esistono più voci; device_id è un'alternativa."
+        },
+        "device_id": {
+          "name": "Dispositivo Homexa",
+          "description": "Dispositivo Homexa usato per selezionare la voce dell'integrazione."
+        }
+      }
+    },
+    "start_dect_ring": {
+      "name": "Fai squillare i cordless DECT",
+      "description": "Fa squillare i cordless DECT della Freebox. Richiede l'autorizzazione Telefonia. La durata predefinita è 30 secondi (da 1 a 300). L'arresto è sempre richiesto, anche in caso di errore, annullamento o scaricamento.",
+      "fields": {
+        "duration": {
+          "name": "Durata",
+          "description": "Durata dello squillo in secondi, da 1 a 300. Predefinita a 30 se omessa. L'arresto è sempre richiesto."
+        },
+        "config_entry_id": {
+          "name": "Voce dell'integrazione",
+          "description": "ID facoltativo della voce di configurazione Homexa. Seleziona la Freebox se esistono più voci; device_id è un'alternativa."
+        },
+        "device_id": {
+          "name": "Dispositivo Homexa",
+          "description": "Dispositivo Homexa usato per selezionare la voce dell'integrazione."
+        }
+      }
+    },
+    "stop_dect_ring": {
+      "name": "Arresta squillo DECT",
+      "description": "Arresta lo squillo dei cordless DECT. Richiede l'autorizzazione Telefonia. Non legge il registro chiamate, i nomi né i numeri.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Voce dell'integrazione",
+          "description": "ID facoltativo della voce di configurazione Homexa. Seleziona la Freebox se esistono più voci; device_id è un'alternativa."
+        },
+        "device_id": {
+          "name": "Dispositivo Homexa",
+          "description": "Dispositivo Homexa usato per selezionare la voce dell'integrazione."
+        }
+      }
+    },
+    "mark_voicemail_read": {
+      "name": "Segna il messaggio vocale come letto",
+      "description": "Segna un messaggio vocale Freebox come letto. Richiede l'autorizzazione Telefonia. L'id del messaggio non contiene mai un numero di telefono nei registri.",
+      "fields": {
+        "id": {
+          "name": "Messaggio",
+          "description": "Token opaco del messaggio dalla scheda, dall'evento o dalla sorgente multimediale. Il nome file della Freebox non è accettato."
+        },
+        "config_entry_id": {
+          "name": "Voce dell'integrazione",
+          "description": "ID facoltativo della voce di configurazione Homexa. Seleziona la Freebox se esistono più voci; device_id è un'alternativa."
+        },
+        "device_id": {
+          "name": "Dispositivo Homexa",
+          "description": "Dispositivo Homexa usato per selezionare la voce dell'integrazione."
+        }
+      }
+    },
+    "delete_voicemail": {
+      "name": "Elimina messaggio vocale",
+      "description": "Elimina un messaggio vocale Freebox. Richiede l'autorizzazione Telefonia.",
+      "fields": {
+        "id": {
+          "name": "Messaggio",
+          "description": "Token opaco del messaggio dalla scheda, dall'evento o dalla sorgente multimediale. Il nome file della Freebox non è accettato."
+        },
+        "config_entry_id": {
+          "name": "Voce dell'integrazione",
+          "description": "ID facoltativo della voce di configurazione Homexa. Seleziona la Freebox se esistono più voci; device_id è un'alternativa."
+        },
+        "device_id": {
+          "name": "Dispositivo Homexa",
+          "description": "Dispositivo Homexa usato per selezionare la voce dell'integrazione."
+        }
+      }
+    },
+    "play_voicemail": {
+      "name": "Riproduci messaggio vocale",
+      "description": "Riproduce un messaggio vocale su un lettore multimediale e poi lo segna come letto. La riproduzione su Alexa o Echo è al meglio delle possibilità e richiede un URL HTTPS pubblico (Nabu Casa o un URL esterno).",
+      "fields": {
+        "id": {
+          "name": "Messaggio",
+          "description": "Token opaco del messaggio dalla scheda, dall'evento o dalla sorgente multimediale. Il nome file della Freebox non è accettato."
+        },
+        "entity_id": {
+          "name": "Lettore multimediale",
+          "description": "Entità media_player che deve riprodurre il messaggio (per esempio un Echo)."
+        },
+        "config_entry_id": {
+          "name": "Voce dell'integrazione",
+          "description": "ID facoltativo della voce di configurazione Homexa. Seleziona la Freebox se esistono più voci; device_id è un'alternativa."
+        },
+        "device_id": {
+          "name": "Dispositivo Homexa",
+          "description": "Dispositivo Homexa usato per selezionare la voce dell'integrazione."
+        }
+      }
+    },
+    "schedule_reminder": {
+      "name": "Programma promemoria TNT",
+      "description": "Programma un promemoria (notifica e/o annuncio vocale) prima dell'inizio di un programma.",
+      "fields": {
+        "channel_name": {
+          "name": "Nome del canale",
+          "description": "Nome del canale visualizzato."
+        },
+        "program_title": {
+          "name": "Titolo del programma",
+          "description": "Titolo del programma."
+        },
+        "start_time": {
+          "name": "Ora di inizio",
+          "description": "Ora di inizio del programma in formato ISO 8601 con fuso orario."
+        },
+        "minutes_before": {
+          "name": "Minuti prima",
+          "description": "Anticipo rispetto all'inizio (5, 10 o 15 min)."
+        },
+        "profile_name": {
+          "name": "Nome del profilo",
+          "description": "Nome del profilo promemoria (facoltativo se esiste un solo profilo)."
+        }
+      }
+    },
+    "cancel_reminder": {
+      "name": "Annulla promemoria TNT",
+      "description": "Annulla un promemoria già programmato.",
+      "fields": {
+        "channel_name": {
+          "name": "Nome del canale",
+          "description": "Nome del canale visualizzato."
+        },
+        "program_title": {
+          "name": "Titolo del programma",
+          "description": "Titolo del programma."
+        },
+        "start_time": {
+          "name": "Ora di inizio",
+          "description": "Ora di inizio del programma in formato ISO 8601 con fuso orario."
+        },
+        "minutes_before": {
+          "name": "Minuti prima",
+          "description": "Anticipo rispetto all'inizio (5, 10 o 15 min)."
+        },
+        "profile_name": {
+          "name": "Nome del profilo",
+          "description": "Nome del profilo promemoria (facoltativo se esiste un solo profilo)."
+        }
+      }
+    },
+    "get_reminder_status": {
+      "name": "Stato del promemoria TNT",
+      "description": "Restituisce gli anticipi (minuti) per cui è programmato un promemoria su questo programma.",
+      "fields": {
+        "channel_name": {
+          "name": "Nome del canale",
+          "description": "Nome del canale visualizzato."
+        },
+        "program_title": {
+          "name": "Titolo del programma",
+          "description": "Titolo del programma."
+        },
+        "start_time": {
+          "name": "Ora di inizio",
+          "description": "Ora di inizio del programma in formato ISO 8601 con fuso orario."
+        },
+        "profile_name": {
+          "name": "Nome del profilo",
+          "description": "Nome del profilo promemoria (facoltativo se esiste un solo profilo)."
+        }
+      }
+    },
+    "record": {
+      "name": "Registra un programma TV",
+      "description": "Programma una registrazione TV Freebox da una fascia della guida TNT Homexa oppure da canale, titolo e orari.",
+      "fields": {
+        "entity_id": {
+          "name": "Sensore della guida",
+          "description": "Sensore del canale TNT Homexa. Si usa con la fascia."
+        },
+        "slot": {
+          "name": "Fascia della guida",
+          "description": "now, next, prime_time o second_part. now è il programma attualmente in onda."
+        },
+        "channel_name": {
+          "name": "Canale",
+          "description": "Nome del canale se non è indicato un sensore della guida."
+        },
+        "channel_uuid": {
+          "name": "Identificatore del canale",
+          "description": "Uuid del canale Freebox. Se impostato, salta il confronto dei nomi."
+        },
+        "title": {
+          "name": "Titolo",
+          "description": "Titolo del programma per una registrazione manuale."
+        },
+        "subtitle": {
+          "name": "Sottotitolo",
+          "description": "Puntata o sottotitolo memorizzati sulla Freebox."
+        },
+        "start": {
+          "name": "Inizio",
+          "description": "Ora di inizio, ISO 8601 o timestamp Unix."
+        },
+        "end": {
+          "name": "Fine",
+          "description": "Ora di fine, ISO 8601 o timestamp Unix."
+        },
+        "end_time": {
+          "name": "Ora di fine nella giornata",
+          "description": "Orario. Se non è successivo all'inizio, la registrazione finisce il giorno dopo."
+        },
+        "repeat_weekly": {
+          "name": "Ripeti ogni settimana",
+          "description": "Programma la stessa fascia ogni settimana. Un'occorrenza annullata non viene ricreata."
+        },
+        "margin_before": {
+          "name": "Margine prima",
+          "description": "Minuti aggiunti prima del programma. Sostituisce il valore predefinito dell'opzione per questa chiamata."
+        },
+        "margin_after": {
+          "name": "Margine dopo",
+          "description": "Minuti aggiunti dopo il programma. Sostituisce il valore predefinito dell'opzione per questa chiamata."
+        },
+        "quality": {
+          "name": "Qualità",
+          "description": "auto, hd, sd o ld. Sostituisce il valore predefinito dell'opzione per questa chiamata."
+        },
+        "config_entry_id": {
+          "name": "Voce dell'integrazione",
+          "description": "ID facoltativo della voce di configurazione Homexa se sono configurate più Freebox."
+        },
+        "device_id": {
+          "name": "Dispositivo Homexa",
+          "description": "Dispositivo Homexa facoltativo usato per selezionare la voce dell'integrazione."
+        }
+      }
+    },
+    "cancel": {
+      "name": "Annulla una registrazione",
+      "description": "Annulla una registrazione programmata per id, oppure con il sensore della guida e l'ora di inizio.",
+      "fields": {
+        "record_id": {
+          "name": "ID registrazione",
+          "description": "ID della registrazione Freebox."
+        },
+        "entity_id": {
+          "name": "Sensore della guida",
+          "description": "Sensore del canale TNT Homexa, usato se record_id è omesso."
+        },
+        "slot": {
+          "name": "Fascia della guida",
+          "description": "now, next, prime_time o second_part."
+        },
+        "channel_name": {
+          "name": "Canale",
+          "description": "Nome del canale se non è indicato un sensore della guida."
+        },
+        "channel_uuid": {
+          "name": "Identificatore del canale",
+          "description": "Uuid del canale Freebox."
+        },
+        "start": {
+          "name": "Inizio",
+          "description": "Inizio del programma usato per trovare la registrazione se record_id è omesso."
+        },
+        "config_entry_id": {
+          "name": "Voce dell'integrazione",
+          "description": "ID facoltativo della voce di configurazione Homexa se sono configurate più Freebox."
+        },
+        "device_id": {
+          "name": "Dispositivo Homexa",
+          "description": "Dispositivo Homexa facoltativo usato per selezionare la voce dell'integrazione."
+        }
+      }
+    },
+    "pause_record": {
+      "name": "Metti in pausa una registrazione",
+      "description": "Disattiva una registrazione programmata senza eliminarla.",
+      "fields": {
+        "record_id": {
+          "name": "ID registrazione",
+          "description": "ID della registrazione Freebox."
+        },
+        "config_entry_id": {
+          "name": "Voce dell'integrazione",
+          "description": "ID facoltativo della voce di configurazione Homexa se sono configurate più Freebox."
+        },
+        "device_id": {
+          "name": "Dispositivo Homexa",
+          "description": "Dispositivo Homexa facoltativo usato per selezionare la voce dell'integrazione."
+        }
+      }
+    },
+    "resume_record": {
+      "name": "Riprendi una registrazione",
+      "description": "Riattiva una registrazione programmata che era in pausa.",
+      "fields": {
+        "record_id": {
+          "name": "ID registrazione",
+          "description": "ID della registrazione Freebox."
+        },
+        "config_entry_id": {
+          "name": "Voce dell'integrazione",
+          "description": "ID facoltativo della voce di configurazione Homexa se sono configurate più Freebox."
+        },
+        "device_id": {
+          "name": "Dispositivo Homexa",
+          "description": "Dispositivo Homexa facoltativo usato per selezionare la voce dell'integrazione."
+        }
+      }
+    },
+    "stop_record": {
+      "name": "Arresta una registrazione",
+      "description": "Arresta una registrazione già in corso e conserva quanto è stato registrato.",
+      "fields": {
+        "record_id": {
+          "name": "ID registrazione",
+          "description": "ID della registrazione Freebox."
+        },
+        "config_entry_id": {
+          "name": "Voce dell'integrazione",
+          "description": "ID facoltativo della voce di configurazione Homexa se sono configurate più Freebox."
+        },
+        "device_id": {
+          "name": "Dispositivo Homexa",
+          "description": "Dispositivo Homexa facoltativo usato per selezionare la voce dell'integrazione."
+        }
+      }
+    },
+    "delete_finished": {
+      "name": "Elimina una registrazione terminata",
+      "description": "Elimina una registrazione terminata e il suo file dal disco della Freebox.",
+      "fields": {
+        "record_id": {
+          "name": "ID registrazione",
+          "description": "ID della registrazione Freebox."
+        },
+        "config_entry_id": {
+          "name": "Voce dell'integrazione",
+          "description": "ID facoltativo della voce di configurazione Homexa se sono configurate più Freebox."
+        },
+        "device_id": {
+          "name": "Dispositivo Homexa",
+          "description": "Dispositivo Homexa facoltativo usato per selezionare la voce dell'integrazione."
+        }
+      }
+    },
+    "pause_repeat": {
+      "name": "Metti in pausa una ripetizione settimanale",
+      "description": "Mette in pausa una ripetizione settimanale e le registrazioni future già programmate.",
+      "fields": {
+        "repeat_id": {
+          "name": "ID ripetizione",
+          "description": "Identificatore della ripetizione settimanale."
+        },
+        "config_entry_id": {
+          "name": "Voce dell'integrazione",
+          "description": "ID facoltativo della voce di configurazione Homexa se sono configurate più Freebox."
+        },
+        "device_id": {
+          "name": "Dispositivo Homexa",
+          "description": "Dispositivo Homexa facoltativo usato per selezionare la voce dell'integrazione."
+        }
+      }
+    },
+    "resume_repeat": {
+      "name": "Riprendi una ripetizione settimanale",
+      "description": "Riprende una ripetizione settimanale in pausa e le registrazioni future già programmate.",
+      "fields": {
+        "repeat_id": {
+          "name": "ID ripetizione",
+          "description": "Identificatore della ripetizione settimanale."
+        },
+        "config_entry_id": {
+          "name": "Voce dell'integrazione",
+          "description": "ID facoltativo della voce di configurazione Homexa se sono configurate più Freebox."
+        },
+        "device_id": {
+          "name": "Dispositivo Homexa",
+          "description": "Dispositivo Homexa facoltativo usato per selezionare la voce dell'integrazione."
+        }
+      }
+    },
+    "stop_repeat": {
+      "name": "Arresta una ripetizione settimanale",
+      "description": "Rimuove una ripetizione settimanale. Anche le registrazioni già programmate possono essere annullate.",
+      "fields": {
+        "repeat_id": {
+          "name": "ID ripetizione",
+          "description": "Identificatore della ripetizione settimanale."
+        },
+        "cancel_scheduled": {
+          "name": "Annulla le programmate",
+          "description": "Annulla anche le registrazioni future create da questa ripetizione."
+        },
+        "keep_record_id": {
+          "name": "Registrazione da conservare",
+          "description": "ID della registrazione programmata che non deve essere annullata."
+        },
+        "config_entry_id": {
+          "name": "Voce dell'integrazione",
+          "description": "ID facoltativo della voce di configurazione Homexa se sono configurate più Freebox."
+        },
+        "device_id": {
+          "name": "Dispositivo Homexa",
+          "description": "Dispositivo Homexa facoltativo usato per selezionare la voce dell'integrazione."
+        }
+      }
+    }
+  },
+  "selector": {
+    "device_group": {
+      "options": {
+        "auto": "Automatico",
+        "server": "Freebox Server",
+        "home": "Freebox casa connessa",
+        "player": "Freebox Player",
+        "tnt": "TNT",
+        "lan_wired": "Client di rete cablati",
+        "lan_wifi": "Client Wi-Fi"
+      }
+    },
+    "device_type": {
+      "options": {
+        "auto": "Automatico",
+        "net_servers": "Server",
+        "net_virtual": "VM e container",
+        "net_network": "Apparecchiature di rete",
+        "net_computers": "Computer",
+        "net_phones": "Telefoni e tablet",
+        "net_media": "TV e media",
+        "net_iot": "Dispositivi smart",
+        "net_consoles": "Console",
+        "net_printers": "Stampanti",
+        "net_cameras": "Telecamere",
+        "net_amazon": "Amazon / Alexa",
+        "net_other": "Altro"
+      }
+    },
+    "pvr_quality": {
+      "options": {
+        "auto": "Automatico",
+        "hd": "HD",
+        "sd": "SD",
+        "ld": "Bassa definizione"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "wifi_box": {
+        "name": "Wi-Fi Freebox"
+      },
+      "repeater_online": {
+        "name": "Online"
+      },
+      "raid_degraded": {
+        "name": "Array RAID {raid_id} degradato"
+      },
+      "port_link": {
+        "name": "Collegamento {port_name}"
+      },
+      "port_link_unnamed": {
+        "name": "Collegamento porta {port_id}"
+      },
+      "dect_ringing": {
+        "name": "Squilla {handset}"
+      },
+      "dect_off_hook": {
+        "name": "Sganciato {handset}"
+      },
+      "tamper": {
+        "name": "Manomissione"
+      },
+      "pvr_recording": {
+        "name": "Registrazione in corso"
+      }
+    },
+    "calendar": {
+      "tv_guide": {
+        "name": "Guida TV"
+      }
+    },
+    "remote": {
+      "remote": {
+        "name": "Telecomando"
+      }
+    },
+    "sensor": {
+      "wifi_repeaters": {
+        "name": "Ripetitori Wi-Fi"
+      },
+      "wifi_clients": {
+        "name": "Client Wi-Fi"
+      },
+      "wifi_clients_box": {
+        "name": "Client Wi-Fi della box"
+      },
+      "wifi_client_list": {
+        "name": "Dispositivi connessi"
+      },
+      "wifi_client_list_box": {
+        "name": "Dispositivi sul Wi-Fi della box"
+      },
+      "wifi_clients_total": {
+        "name": "Client Wi-Fi totali"
+      },
+      "lan_group_clients": {
+        "name": "Client connessi"
+      },
+      "wifi_signal": {
+        "name": "Segnale Wi-Fi"
+      },
+      "tnt_channel": {
+        "name": "{channel}"
+      },
+      "rate_down": {
+        "name": "Velocità di download"
+      },
+      "rate_up": {
+        "name": "Velocità di upload"
+      },
+      "ipv4": {
+        "name": "IP esterna"
+      },
+      "uptime": {
+        "name": "Tempo di attività"
+      },
+      "missed": {
+        "name": "Chiamate perse"
+      },
+      "calls_log": {
+        "name": "Chiamate recenti"
+      },
+      "voicemail_unread": {
+        "name": "Messaggi vocali non letti"
+      },
+      "fan_rpm": {
+        "name": "Ventilatore {fan_id}"
+      },
+      "port_link_speed": {
+        "name": "Velocità collegamento {port_name}"
+      },
+      "port_link_speed_unnamed": {
+        "name": "Velocità collegamento porta {port_id}"
+      },
+      "port_rx_rate": {
+        "name": "Velocità in ricezione {port_name}"
+      },
+      "port_rx_rate_unnamed": {
+        "name": "Velocità in ricezione porta {port_id}"
+      },
+      "port_tx_rate": {
+        "name": "Velocità in trasmissione {port_name}"
+      },
+      "port_tx_rate_unnamed": {
+        "name": "Velocità in trasmissione porta {port_id}"
+      },
+      "partition_free_space": {
+        "name": "{partition} spazio libero"
+      },
+      "wifi_signal_named": {
+        "name": "Segnale Wi-Fi {name}"
+      },
+      "pvr_scheduled": {
+        "name": "Registrazioni programmate"
+      },
+      "pvr_next": {
+        "name": "Prossima registrazione"
+      }
+    },
+    "button": {
+      "reboot": {
+        "name": "Riavvia la Freebox"
+      },
+      "mark_calls_as_read": {
+        "name": "Segna le chiamate come lette"
+      },
+      "start_fxs_ring": {
+        "name": "Avvia squillo FXS"
+      },
+      "stop_fxs_ring": {
+        "name": "Arresta squillo FXS"
+      },
+      "start_dect_ring": {
+        "name": "Fai squillare i cordless DECT"
+      },
+      "stop_dect_ring": {
+        "name": "Arresta squillo DECT"
+      },
+      "remote_key_home": {
+        "name": "Home"
+      },
+      "remote_key_back": {
+        "name": "Indietro"
+      },
+      "remote_key_ok": {
+        "name": "OK"
+      },
+      "remote_key_up": {
+        "name": "Su"
+      },
+      "remote_key_down": {
+        "name": "Giù"
+      },
+      "remote_key_left": {
+        "name": "Sinistra"
+      },
+      "remote_key_right": {
+        "name": "Destra"
+      },
+      "remote_key_tv": {
+        "name": "TV"
+      },
+      "remote_key_mute": {
+        "name": "Muto"
+      },
+      "remote_key_vol_inc": {
+        "name": "Volume +"
+      },
+      "remote_key_vol_dec": {
+        "name": "Volume -"
+      },
+      "remote_key_prgm_inc": {
+        "name": "Canale +"
+      },
+      "remote_key_prgm_dec": {
+        "name": "Canale -"
+      },
+      "remote_key_play": {
+        "name": "Riproduci"
+      },
+      "remote_key_info": {
+        "name": "Info"
+      },
+      "remote_key_epg": {
+        "name": "Guida TV"
+      },
+      "remote_key_list": {
+        "name": "Elenco"
+      },
+      "remote_key_red": {
+        "name": "Rosso"
+      },
+      "remote_key_green": {
+        "name": "Verde"
+      },
+      "remote_key_yellow": {
+        "name": "Giallo"
+      },
+      "remote_key_blue": {
+        "name": "Blu"
+      },
+      "remote_key_0": {
+        "name": "0"
+      },
+      "remote_key_1": {
+        "name": "1"
+      },
+      "remote_key_2": {
+        "name": "2"
+      },
+      "remote_key_3": {
+        "name": "3"
+      },
+      "remote_key_4": {
+        "name": "4"
+      },
+      "remote_key_5": {
+        "name": "5"
+      },
+      "remote_key_6": {
+        "name": "6"
+      },
+      "remote_key_7": {
+        "name": "7"
+      },
+      "remote_key_8": {
+        "name": "8"
+      },
+      "remote_key_9": {
+        "name": "9"
+      },
+      "player_app_youtube": {
+        "name": "YouTube"
+      },
+      "player_app_netflix": {
+        "name": "Netflix"
+      },
+      "player_app_disney": {
+        "name": "Disney+"
+      },
+      "player_app_prime": {
+        "name": "Prime Video"
+      },
+      "player_app_browser": {
+        "name": "Browser"
+      },
+      "player_app_canal": {
+        "name": "Canal+"
+      },
+      "player_app_max": {
+        "name": "Max"
+      },
+      "player_app_appletv": {
+        "name": "Apple TV"
+      }
+    },
+    "switch": {
+      "wifi": {
+        "name": "Wi-Fi"
+      },
+      "invert_switch": {
+        "name": "Inverti posizionamento"
+      }
+    }
+  },
+  "exceptions": {
+    "auth_pending": {
+      "message": "In attesa della pressione della freccia destra sulla Freebox (token salvato conservato)"
+    },
+    "auth_failed": {
+      "message": "Autorizzazione Freebox negata o revocata. Autorizza di nuovo da Freebox OS."
+    },
+    "cannot_connect": {
+      "message": "Impossibile raggiungere la Freebox ({host}): {error}"
+    },
+    "no_loaded_entry": {
+      "message": "Impossibile eseguire {service}: nessuna voce Freebox Homexa è caricata."
+    },
+    "entry_not_loaded": {
+      "message": "Impossibile eseguire {service}: la Freebox scelta non è caricata."
+    },
+    "multiple_entries": {
+      "message": "{service}: sono configurate più Freebox, imposta config_entry_id o device_id."
+    },
+    "no_reminder_profile": {
+      "message": "Nessun profilo promemoria corrispondente: creane uno in Freebox Homexa → Configura → Profili promemoria (imposta profile_name se ce n'è più di uno)."
+    },
+    "invalid_start_time": {
+      "message": "Ora di inizio non valida: usa una data ISO 8601 con fuso orario."
+    },
+    "reminder_too_late": {
+      "message": "Troppo tardi per programmare questo promemoria: non resta abbastanza tempo prima dell'inizio del programma."
+    },
+    "remote_no_player": {
+      "message": "Nessun Freebox Player rilevato e nessun codice telecomando configurato."
+    },
+    "remote_multiple_players": {
+      "message": "Più Freebox Player: imposta player_id o device_id (oppure un codice telecomando condiviso nelle opzioni)."
+    },
+    "remote_code_missing": {
+      "message": "Nessun codice del telecomando di rete per il Player {player}: Freebox Homexa → Configura (Player: Impostazioni → Sistema → Informazioni)."
+    },
+    "remote_invalid_key": {
+      "message": "Tasto del telecomando sconosciuto: {key}."
+    },
+    "remote_invalid_player": {
+      "message": "ID Player non valido: {player}."
+    },
+    "remote_failed": {
+      "message": "Il tasto {key} non è stato inviato al Player: {error}"
+    },
+    "cannot_fetch_tnt": {
+      "message": "Impossibile recuperare la guida TNT: {error}"
+    },
+    "fxs_ring_permission": {
+      "message": "L'applicazione Home Assistant non ha l'autorizzazione Telefonia sulla Freebox. In Freebox OS apri Impostazioni → Gestione degli accessi → Applicazioni → Home Assistant, consenti Telefonia, poi ricarica l'integrazione."
+    },
+    "fxs_ring_unavailable": {
+      "message": "Questa Freebox non ha una porta telefonica FXS, oppure lo squillo analogico non è disponibile. Nessuno squillo è stato confermato."
+    },
+    "fxs_ring_duration": {
+      "message": "La durata dello squillo deve essere compresa tra {minimum} e {maximum} secondi."
+    },
+    "dect_ring_permission": {
+      "message": "L'applicazione Home Assistant non ha l'autorizzazione Telefonia sulla Freebox, quindi i cordless DECT non possono squillare. In Freebox OS apri Impostazioni → Gestione degli accessi → Applicazioni → Home Assistant, consenti Telefonia, poi ricarica l'integrazione."
+    },
+    "dect_ring_disabled": {
+      "message": "Il DECT è disattivato su questa Freebox, oppure nessun cordless può squillare. Nessuno squillo è stato confermato."
+    },
+    "dect_ring_duration": {
+      "message": "La durata dello squillo DECT deve essere compresa tra {minimum} e {maximum} secondi."
+    },
+    "voicemail_invalid_id": {
+      "message": "Questo id del messaggio vocale non è valido."
+    },
+    "voicemail_permission": {
+      "message": "L'applicazione Home Assistant non ha l'autorizzazione Telefonia necessaria per la segreteria. Consenti Telefonia in Freebox OS, poi ricarica l'integrazione."
+    },
+    "voicemail_unsupported": {
+      "message": "Questa Freebox non fornisce la segreteria telefonica."
+    },
+    "voicemail_audio": {
+      "message": "L'audio del messaggio vocale non è stato letto."
+    },
+    "voicemail_public_url": {
+      "message": "La riproduzione su un diffusore remoto (Alexa, Echo) richiede un URL HTTPS pubblico: Nabu Casa o un URL esterno nelle impostazioni di rete di Home Assistant."
+    },
+    "voicemail_player": {
+      "message": "Scegli un lettore multimediale esistente."
+    },
+    "voicemail_player_unreachable": {
+      "message": "Quel lettore multimediale non è disponibile. Controlla che sia connesso, poi riprova."
+    },
+    "voicemail_player_refused": {
+      "message": "Il lettore multimediale ha rifiutato il messaggio vocale: {code}. Il messaggio non è stato segnato come letto."
+    },
+    "voicemail_player_disabled": {
+      "message": "La riproduzione della segreteria su un lettore multimediale è disattivata nelle impostazioni di Freebox Homexa."
+    },
+    "voicemail_alexa_direct": {
+      "message": "Questo lettore Alexa ({platform}) non può riprodurre un indirizzo della segreteria. Scegli l'entità Music Assistant dello stesso dispositivo. Il messaggio non è stato segnato come letto."
+    },
+    "voicemail_player_silent": {
+      "message": "Il Freebox Player ha accettato la richiesta ma non ha avviato la riproduzione. Il messaggio non è stato segnato come letto."
+    },
+    "voicemail_write_failed": {
+      "message": "Il messaggio vocale non è stato aggiornato ({code})."
+    },
+    "command_failed": {
+      "message": "L'azione non è stata completata. Controlla la connessione alla Freebox e le autorizzazioni."
+    },
+    "inversion_unavailable": {
+      "message": "L'impostazione di inversione non è disponibile. Controlla quell'interruttore prima di muovere la copertura."
+    },
+    "remote_empty_command": {
+      "message": "Indica almeno un tasto del telecomando."
+    },
+    "invalid_action_value": {
+      "message": "Il valore richiesto non è valido."
+    },
+    "invalid_source": {
+      "message": "Questa sorgente non è supportata dal Player."
+    },
+    "player_audio_refused": {
+      "message": "Il Freebox Player ha rifiutato di aprire il file audio."
+    },
+    "player_audio_silent": {
+      "message": "Il Freebox Player ha accettato la richiesta ma non ha avviato la riproduzione."
+    },
+    "player_audio_prepare": {
+      "message": "Il file audio non è stato preparato per il Player."
+    },
+    "command_unconfirmed": {
+      "message": "La risposta del Player non ha confermato il comando. Controlla il suo stato prima di riprovare."
+    },
+    "reminder_storage_failed": {
+      "message": "Il salvataggio del promemoria non è stato confermato. Controlla l'archivio di Home Assistant prima di riprovare."
+    },
+    "storage_write_failed": {
+      "message": "Il salvataggio della configurazione non è stato confermato. Controlla l'archivio di Home Assistant prima di riprovare."
+    },
+    "reminder_state_unconfirmed": {
+      "message": "L'archivio del promemoria e lo stato del timer non coincidono. Controlla l'archivio di Home Assistant, poi programma o annulla esplicitamente questo promemoria."
+    },
+    "pvr_disabled": {
+      "message": "Le registrazioni TV sono disattivate. Attiva Registrazioni TV (PVR) nelle opzioni di Freebox Homexa."
+    },
+    "pvr_permission_missing": {
+      "message": "Homexa non può registrare la TV. In Freebox OS apri Impostazioni, Gestione degli accessi, Applicazioni, seleziona Homexa e seleziona Registrazioni TV (PVR)."
+    },
+    "pvr_api_error": {
+      "message": "Il registratore della Freebox non ha risposto ({error}). Free indica questa API come instabile. Riprova più tardi."
+    },
+    "pvr_channel_not_found": {
+      "message": "Il canale {channel} non è stato trovato sulla Freebox. Aggiungi un'associazione manuale nelle opzioni PVR se il nome nella guida è diverso."
+    },
+    "pvr_missing_fields": {
+      "message": "Servono un canale, un titolo, un inizio e una fine."
+    },
+    "pvr_end_before_start": {
+      "message": "L'ora di fine non è successiva all'inizio."
+    },
+    "pvr_already_finished": {
+      "message": "Questo programma è già terminato."
+    },
+    "pvr_invalid_datetime": {
+      "message": "L'orario {value} non è una data valida."
+    },
+    "pvr_entity_not_found": {
+      "message": "Il sensore della guida {entity_id} non è stato trovato."
+    },
+    "pvr_no_program": {
+      "message": "Il sensore {entity_id} non ha un programma nella fascia {slot}."
+    },
+    "pvr_record_not_found": {
+      "message": "Nessuna registrazione programmata corrisponde a questo programma."
+    },
+    "pvr_record_id_not_found": {
+      "message": "La registrazione {record_id} non è stata trovata."
+    },
+    "pvr_already_running": {
+      "message": "Questa registrazione è già iniziata. Arrestala invece di metterla in pausa."
+    },
+    "pvr_not_running": {
+      "message": "Questa registrazione non è in corso."
+    },
+    "pvr_repeat_not_found": {
+      "message": "Questa ripetizione settimanale non è stata trovata."
+    }
+  },
+  "issues": {
+    "home_permissions": {
+      "title": "L'accesso Home richiede attenzione",
+      "description": "Freebox OS ha negato a questa integrazione l'accesso ai dispositivi Home. In Freebox OS apri Impostazioni > Gestione degli accessi > Applicazioni, seleziona Homexa e concedi l'autorizzazione di accesso Home. Poi ricarica questa voce dell'integrazione in Home Assistant. Gli ID delle entità e le impostazioni esistenti sono conservati. Questo problema scompare dopo una lettura Home riuscita."
+    },
+    "source_permissions": {
+      "title": "L'autorizzazione di accesso Freebox richiede attenzione",
+      "description": "Freebox OS ha negato esplicitamente l'accesso alla sorgente {source}. In Gestione degli accessi > Applicazioni > Homexa controlla le autorizzazioni concesse all'applicazione, poi ricarica questa voce. Questo problema scompare solo dopo una lettura riuscita di questa sorgente; impostazioni e identificatori esistenti sono conservati."
+    },
+    "pvr_permission": {
+      "title": "Manca l'autorizzazione alle registrazioni TV",
+      "description": "Homexa non può registrare la TV. In Freebox OS apri Impostazioni, Gestione degli accessi, Applicazioni, seleziona l'app Homexa e seleziona Registrazioni TV (PVR). Free indica l'API PVR come instabile. Il resto di Homexa continua a funzionare. Questa riparazione scompare dopo una lettura riuscita."
+    }
+  }
+}

@@ -4,6 +4,7 @@
  * Modifications : nom d'élément homexa-tnt-card (pas de collision avec la carte
  * d'origine), websocket freebox_homexa/tnt_*, services freebox_homexa.*,
  * uniquement les capteurs TNT de Freebox Homexa (attribut homexa_tnt).
+ * Enregistrement Freebox : Adapted from akoonet-homeassistant/freebox_pvr by Jérôme Roseau (@JeromeRoseau), MIT License.
  * Servie par l'intégration elle-même, sans CDN ni ressource externe.
  *
  * Utilisation : type: custom:homexa-tnt-card
@@ -204,7 +205,16 @@ const FREEBOX_CHANNEL_NUMBERS = {
     ".film-medal-badge { position: absolute; top: 6px; left: 6px; font-size: 1.4em; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.6)); }",
     ".film-info { min-width: 0; margin-top: 6px; }",
     ".film-title { font-weight: 700; font-size: 0.92em; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }",
-    ".film-meta { font-size: 0.75em; opacity: 0.75; margin-top: 3px; }"
+    ".film-meta { font-size: 0.75em; opacity: 0.75; margin-top: 3px; }",
+    ".fbx-pvr-row { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--divider-color, #444); }",
+    ".fbx-pvr-row[hidden] { display: none; }",
+    ".fbx-pvr-ligne { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }",
+    ".fbx-pvr-btn { border: none; font: inherit; font-size: .8em; font-weight: 600; padding: 6px 12px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }",
+    ".fbx-pvr-btn.rouge { background: #e53935; color: #fff; }",
+    ".fbx-pvr-btn.second { background: transparent; color: var(--primary-text-color); border: 1px solid var(--divider-color, #555); }",
+    ".fbx-pvr-btn.danger { background: #b71c1c; color: #fff; }",
+    ".fbx-pvr-info { font-size: .8em; opacity: .85; }",
+    ".recordings-root { padding: 0 4px 8px; }"
   ].join("\n");
 
     // Options de carte : "media_player" (entité Freebox Player) et/ou
@@ -227,7 +237,8 @@ var SLOT_DEFS = [
     ["carousel", "Carrousel", "show_carousel"],
     ["favorites", "Favoris", "show_favorites"],
     ["guide", "Guide TV", "show_guide_tv"],
-    ["topfilms", "Top films", "show_top_films"]
+    ["topfilms", "Top films", "show_top_films"],
+    ["recordings", "Enregistrements", "show_recordings"]
   ];
 
   var CHEVRON_LEFT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>';
@@ -514,6 +525,9 @@ var SLOT_DEFS = [
         var favs = this._config.favorite_channels;
         return this._config[configKey] !== false && !!(favs && favs.length);
       }
+      if (configKey === "show_recordings") {
+        return this._config[configKey] !== false && !!this._pvrSensorState();
+      }
       return this._config[configKey] !== false;
     }
 
@@ -587,6 +601,11 @@ var SLOT_DEFS = [
       filmsRoot.hidden = true;
       card.appendChild(filmsRoot);
 
+      var recordingsRoot = document.createElement("div");
+      recordingsRoot.className = "recordings-root";
+      recordingsRoot.hidden = true;
+      card.appendChild(recordingsRoot);
+
       var overlay = document.createElement("div");
       overlay.className = "overlay";
       overlay.hidden = true;
@@ -601,6 +620,7 @@ var SLOT_DEFS = [
         "<div class=\"modal-desc\"></div>" +
         "<a class=\"modal-tmdb-link\" hidden target=\"_blank\" rel=\"noopener noreferrer\">Voir la fiche TMDB</a>" +
         "<button type=\"button\" class=\"modal-zap-btn\" hidden>Regarder sur cette chaîne</button>" +
+        "<div class=\"fbx-pvr-row\" hidden></div>" +
         "<div class=\"modal-notify-row\" hidden>" +
         "<span class=\"modal-notify-label\">Me notifier avant :</span>" +
         "<select class=\"modal-notify-profile\" hidden></select>" +
@@ -626,6 +646,8 @@ var SLOT_DEFS = [
         body: body,
         guideRoot: guideRoot,
         filmsRoot: filmsRoot,
+        recordingsRoot: recordingsRoot,
+        modalPvrRow: overlay.querySelector(".fbx-pvr-row"),
         overlay: overlay,
         modalIcon: overlay.querySelector(".modal-icon"),
         modalTitle: overlay.querySelector(".modal-title"),
@@ -716,6 +738,12 @@ var SLOT_DEFS = [
       }
 
       this._renderBody();
+      if (this._els && this._els.overlay && !this._els.overlay.hidden && this._modalProgram) {
+        var focused = document.activeElement;
+        if (!this._els.modalPvrRow || !this._els.modalPvrRow.contains(focused)) {
+          this._renderPvrPanel();
+        }
+      }
     }
 
     _computeDataSig() {
@@ -732,11 +760,14 @@ var SLOT_DEFS = [
       els.body.hidden = this._view !== "carousel" && this._view !== "favorites";
       els.guideRoot.hidden = this._view !== "guide";
       els.filmsRoot.hidden = this._view !== "topfilms";
+      if (els.recordingsRoot) els.recordingsRoot.hidden = this._view !== "recordings";
 
       if (this._view === "guide") {
         this._ensureGuideBuilt();
       } else if (this._view === "topfilms") {
         this._ensureFilmsBuilt();
+      } else if (this._view === "recordings") {
+        this._renderRecordings();
       } else {
         this._renderCarousel();
       }
@@ -1816,6 +1847,187 @@ if (progDate) metaParts.push(progDate);
       els.modalNotifyStatus.textContent = "";
 
       els.overlay.hidden = false;
+      var pvrKey = (channelLabel || "") + "|" + (prog.start || "") + "|" + (prog.title || "");
+      if (this._pvrKey !== pvrKey) {
+        this._pvrKey = pvrKey;
+        this._pvrDraft = {};
+      }
+      this._modalProgram = prog;
+      this._modalChannel = channelLabel;
+      this._renderPvrPanel();
+    }
+
+    _pvrSensorState() {
+      var hass = this._hass;
+      if (!hass || !hass.states) return null;
+      var ids = Object.keys(hass.states);
+      for (var i = 0; i < ids.length; i++) {
+        var state = hass.states[ids[i]];
+        if (ids[i].indexOf("sensor.") === 0 && state.attributes && state.attributes.homexa_pvr === "scheduled") {
+          return state;
+        }
+      }
+      return null;
+    }
+
+    _pvrTexts() {
+      var code = (this._hass && this._hass.locale && this._hass.locale.language) || (this._hass && this._hass.language) || "fr";
+      if (String(code).indexOf("fr") === 0) {
+        return {
+          enregistrer: "Enregistrer sur la Freebox", programme: "Enregistrement programmé",
+          en_cours: "Enregistrement en cours", en_pause: "Enregistrement en pause",
+          annuler: "Annuler l'enregistrement", pause: "Mettre en pause", reprendre: "Reprendre",
+          stop: "Arrêter l'enregistrement", chaque: "Chaque semaine", fin: "Fin",
+          lendemain: "le lendemain", marges: "Marges", avant: "avant", apres: "après",
+          envoi: "Envoi à la Freebox…", ok: "Enregistrement programmé.", deja: "Déjà programmé.",
+          annule: "Enregistrement annulé.", introuvable: "Chaîne introuvable sur la Freebox"
+        };
+      }
+      return {
+        enregistrer: "Record on the Freebox", programme: "Recording scheduled",
+        en_cours: "Recording in progress", en_pause: "Recording paused",
+        annuler: "Cancel the recording", pause: "Pause", reprendre: "Resume",
+        stop: "Stop the recording", chaque: "Every week", fin: "End",
+        lendemain: "next day", marges: "Margins", avant: "before", apres: "after",
+        envoi: "Sending to the Freebox…", ok: "Recording scheduled.", deja: "Already scheduled.",
+        annule: "Recording cancelled.", introuvable: "Channel not found on the Freebox"
+      };
+    }
+
+    _pvrMatch(state, channel, prog) {
+      var records = (state.attributes && state.attributes.records) || [];
+      var mapping = (state.attributes && state.attributes.guide_channels) || {};
+      var debut = Date.parse(prog.start);
+      var fin = Date.parse(prog.stop || prog.end);
+      if (isNaN(debut)) return null;
+      debut = Math.floor(debut / 1000);
+      fin = isNaN(fin) ? null : Math.floor(fin / 1000);
+      var uuid = Object.prototype.hasOwnProperty.call(mapping, channel) ? mapping[channel] : undefined;
+      var rec = null;
+      if (uuid) {
+        rec = records.find(function (item) {
+          if (item.channel_uuid !== uuid) return false;
+          var rs = item.start_ts || Math.floor(Date.parse(item.start) / 1000);
+          var re = item.end_ts || Math.floor(Date.parse(item.end) / 1000);
+          if (fin && fin > debut) return (Math.min(re, fin) - Math.max(rs, debut)) * 2 >= fin - debut;
+          return rs <= debut + 60 && re > debut;
+        }) || null;
+      }
+      return { uuid: uuid, rec: rec, debut: debut, fin: fin, marges: (state.attributes && state.attributes.margins) || { before: 5, after: 10 } };
+    }
+
+    _renderPvrPanel() {
+      var row = this._els && this._els.modalPvrRow;
+      var prog = this._modalProgram;
+      var channel = this._modalChannel;
+      if (!row) return;
+      var state = this._pvrSensorState();
+      if (!state || !prog || !prog.title || !prog.start) {
+        row.hidden = true;
+        row.innerHTML = "";
+        return;
+      }
+      var info = this._pvrMatch(state, channel, prog);
+      if (!info || (info.fin && info.fin * 1000 <= Date.now())) {
+        row.hidden = true;
+        row.innerHTML = "";
+        return;
+      }
+      var texts = this._pvrTexts();
+      var self = this;
+      row.hidden = false;
+      if (info.uuid === null) {
+        row.innerHTML = "<span class=\"fbx-pvr-info\">" + texts.introuvable + "</span>";
+        return;
+      }
+      if (info.rec) {
+        var enCours = info.rec.state === "starting" || info.rec.state === "running";
+        var enPause = info.rec.state === "disabled";
+        var label = enCours ? texts.en_cours : (enPause ? texts.en_pause : texts.programme);
+        var actions = enCours
+          ? "<button type=\"button\" class=\"fbx-pvr-btn danger\" data-pvr=\"stop\">" + texts.stop + "</button>"
+          : (enPause
+            ? "<button type=\"button\" class=\"fbx-pvr-btn second\" data-pvr=\"resume\">" + texts.reprendre + "</button>"
+            : "<button type=\"button\" class=\"fbx-pvr-btn second\" data-pvr=\"pause\">" + texts.pause + "</button>") +
+            "<button type=\"button\" class=\"fbx-pvr-btn danger\" data-pvr=\"cancel\">" + texts.annuler + "</button>";
+        row.innerHTML = "<div class=\"fbx-pvr-ligne\"><span class=\"fbx-pvr-info\">" + label + "</span></div><div class=\"fbx-pvr-ligne\">" + actions + "</div>";
+      } else {
+        var draft = this._pvrDraft || (this._pvrDraft = {});
+        if (draft.hebdo === undefined) draft.hebdo = false;
+        row.innerHTML = "<div class=\"fbx-pvr-ligne\"><label class=\"fbx-pvr-info\"><input type=\"checkbox\" class=\"fbx-pvr-hebdo\"" + (draft.hebdo ? " checked" : "") + "> " + texts.chaque + "</label></div>" +
+          "<div class=\"fbx-pvr-ligne\"><button type=\"button\" class=\"fbx-pvr-btn rouge\" data-pvr=\"record\">" + texts.enregistrer + "</button></div>" +
+          (draft.message ? "<div class=\"fbx-pvr-info\">" + String(draft.message).replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }) + "</div>" : "");
+      }
+      row.querySelectorAll("[data-pvr]").forEach(function (button) {
+        button.addEventListener("click", function (event) {
+          event.stopPropagation();
+          self._pvrAction(button.getAttribute("data-pvr"), info);
+        });
+      });
+      var hebdo = row.querySelector(".fbx-pvr-hebdo");
+      if (hebdo) {
+        hebdo.addEventListener("change", function () {
+          self._pvrDraft.hebdo = hebdo.checked;
+        });
+      }
+    }
+
+    _pvrAction(action, info) {
+      var self = this;
+      var texts = this._pvrTexts();
+      var prog = this._modalProgram;
+      var draft = this._pvrDraft || {};
+      draft.message = texts.envoi;
+      this._renderPvrPanel();
+      var service = "record";
+      var data = {};
+      if (action === "record") {
+        data = {
+          channel_name: this._modalChannel,
+          title: prog.title,
+          start: prog.start,
+          end: prog.stop || prog.end,
+          repeat_weekly: !!draft.hebdo
+        };
+        if (prog.subtitle) data.subtitle = prog.subtitle;
+      } else if (action === "cancel") {
+        service = "cancel";
+        data = { record_id: info.rec.id };
+      } else if (action === "pause") {
+        service = "pause_record";
+        data = { record_id: info.rec.id };
+      } else if (action === "resume") {
+        service = "resume_record";
+        data = { record_id: info.rec.id };
+      } else if (action === "stop") {
+        service = "stop_record";
+        data = { record_id: info.rec.id };
+      }
+      this._hass.callService("freebox_homexa", service, data, undefined, true, true).then(function (resp) {
+        var response = resp && resp.response;
+        draft.message = action === "record" && response && response.already_programmed ? texts.deja : (action === "cancel" ? texts.annule : texts.ok);
+        self._renderPvrPanel();
+      }).catch(function (err) {
+        draft.message = (err && err.message) || texts.introuvable;
+        self._renderPvrPanel();
+      });
+    }
+
+    _renderRecordings() {
+      var root = this._els.recordingsRoot;
+      if (!root || !this._hass) return;
+      if (!customElements.get("homexa-pvr-card")) {
+        root.textContent = "Enregistrements…";
+        return;
+      }
+      if (!this._pvrCard) {
+        var card = document.createElement("homexa-pvr-card");
+        card.setConfig({ integre: true, carousel: false, columns: this._config.columns || 2 });
+        root.textContent = "";
+        root.appendChild(card);
+        this._pvrCard = card;
+      }
+      this._pvrCard.hass = this._hass;
     }
 
     _closeModal() {
@@ -2185,6 +2397,7 @@ if (progDate) metaParts.push(progDate);
       }
       addToggle("show_guide_tv", "Afficher le Guide TV");
       addToggle("show_top_films", "Afficher le Top films");
+      addToggle("show_recordings", "Afficher « Enregistrements »");
 
       if (self._hass) {
         var hass = self._hass;

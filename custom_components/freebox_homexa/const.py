@@ -27,6 +27,15 @@ SERVICE_STOP_DECT_RING = "stop_dect_ring"
 SERVICE_MARK_VOICEMAIL_READ = "mark_voicemail_read"
 SERVICE_DELETE_VOICEMAIL = "delete_voicemail"
 SERVICE_PLAY_VOICEMAIL = "play_voicemail"
+SERVICE_RECORD = "record"
+SERVICE_CANCEL = "cancel"
+SERVICE_PAUSE_RECORD = "pause_record"
+SERVICE_RESUME_RECORD = "resume_record"
+SERVICE_STOP_RECORD = "stop_record"
+SERVICE_DELETE_FINISHED = "delete_finished"
+SERVICE_PAUSE_REPEAT = "pause_repeat"
+SERVICE_RESUME_REPEAT = "resume_repeat"
+SERVICE_STOP_REPEAT = "stop_repeat"
 
 VALUE_NOT_SET = -1
 DEFAULT_DEVICE_NAME = "Unknown device"
@@ -39,6 +48,7 @@ STATIC_CARD_PATH = f"{URL_BASE}/{CARD_FILENAME}"
 CALLS_CARD_FILENAME = "homexa-calls-card.js"
 PHONE_CARD_FILENAME = "homexa-phone-card.js"
 SERVER_CARD_FILENAME = "freebox-server-card.js"
+PVR_CARD_FILENAME = "homexa-pvr-card.js"
 
 # Options (Paramètres → Intégration → Configurer)
 CONF_TRACK_LAN_CLIENTS = "track_lan_clients"

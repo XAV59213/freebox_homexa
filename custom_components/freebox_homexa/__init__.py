@@ -212,6 +212,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: FreeboxConfigEntry) -> b
             except Exception:
                 _LOGGER.error("Nettoyage des plateformes impossible après échec du setup")
         async_unload_bundled_tnt(hass, entry)
+        from .pvr_setup import async_unload_pvr
+
+        with suppress(Exception):
+            await async_unload_pvr(hass, entry)
         # Attempt only the public SDK API. Its documented cleanup limitations
         # still apply; a cleanup error must not replace the original setup error.
         with suppress(Exception):
@@ -319,6 +323,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: FreeboxConfigEntry) -> b
         await async_setup_reminders(hass)
     except Exception:  # noqa: BLE001
         _LOGGER.exception("Rappels TNT indisponibles (le reste de l'intégration n'est pas affecté)")
+    try:
+        from .pvr_setup import async_setup_pvr
+
+        await async_setup_pvr(hass, entry, router)
+    except Exception as err:  # noqa: BLE001 — le PVR ne doit pas empêcher le reste de démarrer
+        _LOGGER.warning("Enregistrements TV indisponibles (%s)", type(err).__name__)
 
     forward_started = True
     from .binary_sensor import migrate_raid_unique_ids
@@ -391,6 +401,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: FreeboxConfigEntry) -> 
             router.resume_reads_after_failed_unload()
         return False
     async_unload_bundled_tnt(hass, entry)
+    from .pvr_setup import async_unload_pvr
+
+    await async_unload_pvr(hass, entry)
     if router is not None:
         await router.close()
     # Services enregistrés une fois dans async_setup : conservés (ils renvoient une
@@ -401,9 +414,11 @@ async def async_unload_entry(hass: HomeAssistant, entry: FreeboxConfigEntry) -> 
 
 async def async_remove_entry(hass: HomeAssistant, entry: FreeboxConfigEntry) -> None:
     """Delete only this entry's issue on permanent removal, not on unload."""
+    from .pvr_setup import async_remove_pvr
     from .repairs import async_clear_entry_permission_issues
 
     async_clear_entry_permission_issues(hass, entry.entry_id)
+    await async_remove_pvr(hass, entry)
 
 
 async def async_remove_config_entry_device(

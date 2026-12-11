@@ -98,6 +98,11 @@ async def async_setup_entry(
         [router.signal_sensor_update, router.signal_home_device_new, router.signal_home_device_update],
         candidates, async_add_entities)
     async_setup_dect_sensors(hass, entry, router, async_add_entities)
+    from .pvr_entities import pvr_binary_sensors
+
+    pvr_entities = pvr_binary_sensors(router)
+    if pvr_entities:
+        async_add_entities(pvr_entities, True)
 
     tracked_aps: set[str] = set()
 

@@ -433,6 +433,8 @@ class FreeboxRouter:
         self.home_granted = True
         self.home_devices: dict[str, Any] = {}
         self.listeners: list[object] = []
+        # Coordinateur PVR : None tant que l'option « Enregistrements TV (PVR) » est décochée.
+        self.pvr: object | None = None
         self.poll_tasks: set[asyncio.Task[None]] = set()
         self.read_tasks: set[asyncio.Task[object]] = set()
         self._close_lock = asyncio.Lock()

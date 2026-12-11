@@ -371,3 +371,370 @@ get_reminder_status:
       example: Fred
       selector:
         text: null
+
+record:
+  name: Record a TV program
+  description: Schedule a Freebox TV recording from a Homexa TNT guide slot or from manual channel, title and times.
+  fields:
+    entity_id:
+      name: Guide sensor
+      description: Homexa TNT channel sensor. Used with slot.
+      required: false
+      selector:
+        entity:
+          integration: freebox_homexa
+          domain: sensor
+    slot:
+      name: Guide slot
+      description: now, next, prime_time or second_part. now is the program currently on air.
+      default: now
+      selector:
+        select:
+          options:
+            - now
+            - next
+            - prime_time
+            - second_part
+    channel_name:
+      name: Channel
+      description: Channel name when no guide sensor is given.
+      required: false
+      selector:
+        text:
+    channel_uuid:
+      name: Channel identifier
+      description: Freebox channel uuid. Skips name matching when set.
+      required: false
+      selector:
+        text:
+    title:
+      name: Title
+      description: Program title for a manual recording.
+      required: false
+      selector:
+        text:
+    subtitle:
+      name: Subtitle
+      description: Episode or subtitle stored on the Freebox.
+      required: false
+      selector:
+        text:
+    start:
+      name: Start
+      description: Start time, ISO 8601 or Unix timestamp.
+      required: false
+      selector:
+        datetime:
+    end:
+      name: End
+      description: End time, ISO 8601 or Unix timestamp.
+      required: false
+      selector:
+        datetime:
+    end_time:
+      name: End time of day
+      description: Clock time. If it is not after the start, the recording ends the next day.
+      required: false
+      selector:
+        time:
+    repeat_weekly:
+      name: Repeat weekly
+      description: Schedule the same slot every week. A cancelled occurrence is not created again.
+      default: false
+      selector:
+        boolean:
+    margin_before:
+      name: Margin before
+      description: Minutes added before the program. Overrides the option default for this call.
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 60
+          unit_of_measurement: min
+          mode: box
+    margin_after:
+      name: Margin after
+      description: Minutes added after the program. Overrides the option default for this call.
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 120
+          unit_of_measurement: min
+          mode: box
+    quality:
+      name: Quality
+      description: auto, hd, sd or ld. Overrides the option default for this call.
+      required: false
+      selector:
+        select:
+          options:
+            - auto
+            - hd
+            - sd
+            - ld
+    config_entry_id:
+      name: Integration entry
+      description: Optional Homexa config entry ID when several Freeboxes are configured.
+      required: false
+      selector:
+        text:
+    device_id:
+      name: Homexa device
+      description: Optional Homexa device used to select the integration entry.
+      required: false
+      selector:
+        device:
+          integration: freebox_homexa
+cancel:
+  name: Cancel a recording
+  description: Cancel a scheduled recording by id, or by guide sensor and start time.
+  fields:
+    record_id:
+      name: Recording id
+      description: Freebox programmed recording id.
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 1000000
+          mode: box
+    entity_id:
+      name: Guide sensor
+      description: Homexa TNT channel sensor, used with slot and start when record_id is omitted.
+      required: false
+      selector:
+        entity:
+          integration: freebox_homexa
+          domain: sensor
+    slot:
+      name: Guide slot
+      description: now, next, prime_time or second_part.
+      default: now
+      selector:
+        select:
+          options:
+            - now
+            - next
+            - prime_time
+            - second_part
+    channel_name:
+      name: Channel
+      description: Channel name when no guide sensor is given.
+      required: false
+      selector:
+        text:
+    channel_uuid:
+      name: Channel identifier
+      description: Freebox channel uuid.
+      required: false
+      selector:
+        text:
+    start:
+      name: Start
+      description: Program start used to find the recording when record_id is omitted.
+      required: false
+      selector:
+        datetime:
+    config_entry_id:
+      name: Integration entry
+      description: Optional Homexa config entry ID when several Freeboxes are configured.
+      required: false
+      selector:
+        text:
+    device_id:
+      name: Homexa device
+      description: Optional Homexa device used to select the integration entry.
+      required: false
+      selector:
+        device:
+          integration: freebox_homexa
+pause_record:
+  name: Pause a recording
+  description: Disable a scheduled recording without deleting it.
+  fields:
+    record_id:
+      name: Recording id
+      description: Freebox programmed recording id.
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 1000000
+          mode: box
+    config_entry_id:
+      name: Integration entry
+      description: Optional Homexa config entry ID when several Freeboxes are configured.
+      required: false
+      selector:
+        text:
+    device_id:
+      name: Homexa device
+      description: Optional Homexa device used to select the integration entry.
+      required: false
+      selector:
+        device:
+          integration: freebox_homexa
+resume_record:
+  name: Resume a recording
+  description: Enable a paused scheduled recording again.
+  fields:
+    record_id:
+      name: Recording id
+      description: Freebox programmed recording id.
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 1000000
+          mode: box
+    config_entry_id:
+      name: Integration entry
+      description: Optional Homexa config entry ID when several Freeboxes are configured.
+      required: false
+      selector:
+        text:
+    device_id:
+      name: Homexa device
+      description: Optional Homexa device used to select the integration entry.
+      required: false
+      selector:
+        device:
+          integration: freebox_homexa
+stop_record:
+  name: Stop a recording
+  description: Stop a recording that is already in progress and keep what was recorded.
+  fields:
+    record_id:
+      name: Recording id
+      description: Freebox programmed recording id.
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 1000000
+          mode: box
+    config_entry_id:
+      name: Integration entry
+      description: Optional Homexa config entry ID when several Freeboxes are configured.
+      required: false
+      selector:
+        text:
+    device_id:
+      name: Homexa device
+      description: Optional Homexa device used to select the integration entry.
+      required: false
+      selector:
+        device:
+          integration: freebox_homexa
+delete_finished:
+  name: Delete a finished recording
+  description: Delete a finished recording and its file from the Freebox disk.
+  fields:
+    record_id:
+      name: Recording id
+      description: Freebox finished recording id.
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 1000000
+          mode: box
+    config_entry_id:
+      name: Integration entry
+      description: Optional Homexa config entry ID when several Freeboxes are configured.
+      required: false
+      selector:
+        text:
+    device_id:
+      name: Homexa device
+      description: Optional Homexa device used to select the integration entry.
+      required: false
+      selector:
+        device:
+          integration: freebox_homexa
+pause_repeat:
+  name: Pause a weekly repeat
+  description: Pause a weekly repeat and the future recordings it already scheduled.
+  fields:
+    repeat_id:
+      name: Repeat id
+      description: Identifier of the weekly repeat.
+      required: true
+      selector:
+        text:
+    config_entry_id:
+      name: Integration entry
+      description: Optional Homexa config entry ID when several Freeboxes are configured.
+      required: false
+      selector:
+        text:
+    device_id:
+      name: Homexa device
+      description: Optional Homexa device used to select the integration entry.
+      required: false
+      selector:
+        device:
+          integration: freebox_homexa
+resume_repeat:
+  name: Resume a weekly repeat
+  description: Resume a paused weekly repeat and the future recordings it already scheduled.
+  fields:
+    repeat_id:
+      name: Repeat id
+      description: Identifier of the weekly repeat.
+      required: true
+      selector:
+        text:
+    config_entry_id:
+      name: Integration entry
+      description: Optional Homexa config entry ID when several Freeboxes are configured.
+      required: false
+      selector:
+        text:
+    device_id:
+      name: Homexa device
+      description: Optional Homexa device used to select the integration entry.
+      required: false
+      selector:
+        device:
+          integration: freebox_homexa
+stop_repeat:
+  name: Stop a weekly repeat
+  description: Remove a weekly repeat. Already scheduled recordings can be cancelled too.
+  fields:
+    repeat_id:
+      name: Repeat id
+      description: Identifier of the weekly repeat.
+      required: true
+      selector:
+        text:
+    cancel_scheduled:
+      name: Cancel scheduled
+      description: Also cancel future recordings created by this repeat.
+      default: false
+      selector:
+        boolean:
+    keep_record_id:
+      name: Recording to keep
+      description: Programmed recording id that must not be cancelled.
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 1000000
+          mode: box
+    config_entry_id:
+      name: Integration entry
+      description: Optional Homexa config entry ID when several Freeboxes are configured.
+      required: false
+      selector:
+        text:
+    device_id:
+      name: Homexa device
+      description: Optional Homexa device used to select the integration entry.
+      required: false
+      selector:
+        device:
+          integration: freebox_homexa

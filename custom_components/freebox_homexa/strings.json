@@ -96,7 +96,8 @@
           "types": "Network client types",
           "repeaters": "Merge a duplicate repeater",
           "tnt": "TNT guide",
-          "profiles": "Reminder profiles"
+          "profiles": "Reminder profiles",
+          "pvr": "TV recordings (PVR)"
         },
         "title": "Freebox Homexa options"
       },
@@ -166,6 +167,28 @@
           "duplicate": "Duplicate device",
           "target": "Merge into repeater",
           "clear": "Cancel all manual merges"
+        }
+      },
+      "pvr": {
+        "title": "TV recordings (PVR)",
+        "description": "Off by default: no recording entity is created. Turn it on to schedule recordings with the Freebox already authorized by Homexa. If the right is missing, a repair explains how to tick TV recordings (PVR) for the Homexa app in Freebox OS, Settings, Access management, Applications. Free marks the PVR API as unstable: an error does not stop the rest of Homexa.",
+        "data": {
+          "pvr_enabled": "TV recordings (PVR)",
+          "pvr_margin_before": "Margin before (minutes)",
+          "pvr_margin_after": "Margin after (minutes)",
+          "pvr_quality": "Quality",
+          "pvr_adjust_repeats": "Adjust weekly repeats from the guide",
+          "pvr_notify": "Phones to notify if the program changes",
+          "pvr_channel_aliases": "Manual channel mappings"
+        },
+        "data_description": {
+          "pvr_enabled": "Off by default. Nothing new is created while this stays off.",
+          "pvr_margin_before": "Default minutes added before a program. A service call can override it.",
+          "pvr_margin_after": "Default minutes added after a program. A service call can override it.",
+          "pvr_quality": "auto, HD, SD or LD. A service call can override it.",
+          "pvr_adjust_repeats": "On by default. On broadcast day, the same title updates the subtitle and time. A different title sends a notification.",
+          "pvr_notify": "Optional mobile notifications with Cancel and Keep actions. A persistent notification is always created.",
+          "pvr_channel_aliases": "One mapping per line: Guide name = Freebox name. Accents, the plus sign and an HD suffix are already ignored."
         }
       }
     },
@@ -427,6 +450,244 @@
           "description": "Reminder profile name (optional if only one profile exists)."
         }
       }
+    },
+    "record": {
+      "name": "Record a TV program",
+      "description": "Schedule a Freebox TV recording from a Homexa TNT guide slot or from a channel, title and times.",
+      "fields": {
+        "entity_id": {
+          "name": "Guide sensor",
+          "description": "Homexa TNT channel sensor. Used with slot."
+        },
+        "slot": {
+          "name": "Guide slot",
+          "description": "now, next, prime_time or second_part. now is the program currently on air."
+        },
+        "channel_name": {
+          "name": "Channel",
+          "description": "Channel name when no guide sensor is given."
+        },
+        "channel_uuid": {
+          "name": "Channel identifier",
+          "description": "Freebox channel uuid. Skips name matching when set."
+        },
+        "title": {
+          "name": "Title",
+          "description": "Program title for a manual recording."
+        },
+        "subtitle": {
+          "name": "Subtitle",
+          "description": "Episode or subtitle stored on the Freebox."
+        },
+        "start": {
+          "name": "Start",
+          "description": "Start time, ISO 8601 or Unix timestamp."
+        },
+        "end": {
+          "name": "End",
+          "description": "End time, ISO 8601 or Unix timestamp."
+        },
+        "end_time": {
+          "name": "End time of day",
+          "description": "Clock time. If it is not after the start, the recording ends the next day."
+        },
+        "repeat_weekly": {
+          "name": "Repeat weekly",
+          "description": "Schedule the same slot every week. A cancelled occurrence is not created again."
+        },
+        "margin_before": {
+          "name": "Margin before",
+          "description": "Minutes added before the program. Overrides the option default for this call."
+        },
+        "margin_after": {
+          "name": "Margin after",
+          "description": "Minutes added after the program. Overrides the option default for this call."
+        },
+        "quality": {
+          "name": "Quality",
+          "description": "auto, hd, sd or ld. Overrides the option default for this call."
+        },
+        "config_entry_id": {
+          "name": "Integration entry",
+          "description": "Optional Homexa config entry ID when several Freeboxes are configured."
+        },
+        "device_id": {
+          "name": "Homexa device",
+          "description": "Optional Homexa device used to select the integration entry."
+        }
+      }
+    },
+    "cancel": {
+      "name": "Cancel a recording",
+      "description": "Cancel a scheduled recording by id, or by guide sensor and start time.",
+      "fields": {
+        "record_id": {
+          "name": "Recording id",
+          "description": "Freebox recording id."
+        },
+        "entity_id": {
+          "name": "Guide sensor",
+          "description": "Homexa TNT channel sensor, used when record_id is omitted."
+        },
+        "slot": {
+          "name": "Guide slot",
+          "description": "now, next, prime_time or second_part."
+        },
+        "channel_name": {
+          "name": "Channel",
+          "description": "Channel name when no guide sensor is given."
+        },
+        "channel_uuid": {
+          "name": "Channel identifier",
+          "description": "Freebox channel uuid."
+        },
+        "start": {
+          "name": "Start",
+          "description": "Program start used to find the recording when record_id is omitted."
+        },
+        "config_entry_id": {
+          "name": "Integration entry",
+          "description": "Optional Homexa config entry ID when several Freeboxes are configured."
+        },
+        "device_id": {
+          "name": "Homexa device",
+          "description": "Optional Homexa device used to select the integration entry."
+        }
+      }
+    },
+    "pause_record": {
+      "name": "Pause a recording",
+      "description": "Disable a scheduled recording without deleting it.",
+      "fields": {
+        "record_id": {
+          "name": "Recording id",
+          "description": "Freebox recording id."
+        },
+        "config_entry_id": {
+          "name": "Integration entry",
+          "description": "Optional Homexa config entry ID when several Freeboxes are configured."
+        },
+        "device_id": {
+          "name": "Homexa device",
+          "description": "Optional Homexa device used to select the integration entry."
+        }
+      }
+    },
+    "resume_record": {
+      "name": "Resume a recording",
+      "description": "Enable a paused scheduled recording again.",
+      "fields": {
+        "record_id": {
+          "name": "Recording id",
+          "description": "Freebox recording id."
+        },
+        "config_entry_id": {
+          "name": "Integration entry",
+          "description": "Optional Homexa config entry ID when several Freeboxes are configured."
+        },
+        "device_id": {
+          "name": "Homexa device",
+          "description": "Optional Homexa device used to select the integration entry."
+        }
+      }
+    },
+    "stop_record": {
+      "name": "Stop a recording",
+      "description": "Stop a recording that is already in progress and keep what was recorded.",
+      "fields": {
+        "record_id": {
+          "name": "Recording id",
+          "description": "Freebox recording id."
+        },
+        "config_entry_id": {
+          "name": "Integration entry",
+          "description": "Optional Homexa config entry ID when several Freeboxes are configured."
+        },
+        "device_id": {
+          "name": "Homexa device",
+          "description": "Optional Homexa device used to select the integration entry."
+        }
+      }
+    },
+    "delete_finished": {
+      "name": "Delete a finished recording",
+      "description": "Delete a finished recording and its file from the Freebox disk.",
+      "fields": {
+        "record_id": {
+          "name": "Recording id",
+          "description": "Freebox recording id."
+        },
+        "config_entry_id": {
+          "name": "Integration entry",
+          "description": "Optional Homexa config entry ID when several Freeboxes are configured."
+        },
+        "device_id": {
+          "name": "Homexa device",
+          "description": "Optional Homexa device used to select the integration entry."
+        }
+      }
+    },
+    "pause_repeat": {
+      "name": "Pause a weekly repeat",
+      "description": "Pause a weekly repeat and the future recordings it already scheduled.",
+      "fields": {
+        "repeat_id": {
+          "name": "Repeat id",
+          "description": "Identifier of the weekly repeat."
+        },
+        "config_entry_id": {
+          "name": "Integration entry",
+          "description": "Optional Homexa config entry ID when several Freeboxes are configured."
+        },
+        "device_id": {
+          "name": "Homexa device",
+          "description": "Optional Homexa device used to select the integration entry."
+        }
+      }
+    },
+    "resume_repeat": {
+      "name": "Resume a weekly repeat",
+      "description": "Resume a paused weekly repeat and the future recordings it already scheduled.",
+      "fields": {
+        "repeat_id": {
+          "name": "Repeat id",
+          "description": "Identifier of the weekly repeat."
+        },
+        "config_entry_id": {
+          "name": "Integration entry",
+          "description": "Optional Homexa config entry ID when several Freeboxes are configured."
+        },
+        "device_id": {
+          "name": "Homexa device",
+          "description": "Optional Homexa device used to select the integration entry."
+        }
+      }
+    },
+    "stop_repeat": {
+      "name": "Stop a weekly repeat",
+      "description": "Remove a weekly repeat. Already scheduled recordings can be cancelled too.",
+      "fields": {
+        "repeat_id": {
+          "name": "Repeat id",
+          "description": "Identifier of the weekly repeat."
+        },
+        "cancel_scheduled": {
+          "name": "Cancel scheduled",
+          "description": "Also cancel future recordings created by this repeat."
+        },
+        "keep_record_id": {
+          "name": "Recording to keep",
+          "description": "Programmed recording id that must not be cancelled."
+        },
+        "config_entry_id": {
+          "name": "Integration entry",
+          "description": "Optional Homexa config entry ID when several Freeboxes are configured."
+        },
+        "device_id": {
+          "name": "Homexa device",
+          "description": "Optional Homexa device used to select the integration entry."
+        }
+      }
     }
   },
   "selector": {
@@ -457,6 +718,14 @@
         "net_amazon": "Amazon / Alexa",
         "net_other": "Other"
       }
+    },
+    "pvr_quality": {
+      "options": {
+        "auto": "Automatic",
+        "hd": "HD",
+        "sd": "SD",
+        "ld": "Low definition"
+      }
     }
   },
   "entity": {
@@ -484,6 +753,9 @@
       },
       "tamper": {
         "name": "Tamper"
+      },
+      "pvr_recording": {
+        "name": "Recording in progress"
       }
     },
     "calendar": {
@@ -571,6 +843,12 @@
       },
       "wifi_signal_named": {
         "name": "{name} Wi-Fi signal"
+      },
+      "pvr_scheduled": {
+        "name": "Scheduled recordings"
+      },
+      "pvr_next": {
+        "name": "Next recording"
       }
     },
     "button": {
@@ -857,6 +1135,51 @@
     },
     "reminder_state_unconfirmed": {
       "message": "L’état du rappel n’est pas confirmé entre le stockage et le minuteur. Vérifiez le stockage Home Assistant puis programmez ou annulez explicitement ce rappel."
+    },
+    "pvr_disabled": {
+      "message": "TV recordings are turned off. Enable TV recordings (PVR) in the Freebox Homexa options."
+    },
+    "pvr_permission_missing": {
+      "message": "Homexa is not allowed to record TV. In Freebox OS, open Settings, Access management, Applications, select Homexa and tick TV recordings (PVR)."
+    },
+    "pvr_api_error": {
+      "message": "The Freebox recorder did not answer ({error}). Free marks this API as unstable. Try again later."
+    },
+    "pvr_channel_not_found": {
+      "message": "Channel {channel} was not found on the Freebox. Add a manual mapping in the PVR options if the guide name differs."
+    },
+    "pvr_missing_fields": {
+      "message": "A channel, a title, a start and an end are required."
+    },
+    "pvr_end_before_start": {
+      "message": "The end time is not after the start."
+    },
+    "pvr_already_finished": {
+      "message": "This program has already ended."
+    },
+    "pvr_invalid_datetime": {
+      "message": "Time {value} is not a valid date."
+    },
+    "pvr_entity_not_found": {
+      "message": "Guide sensor {entity_id} was not found."
+    },
+    "pvr_no_program": {
+      "message": "Sensor {entity_id} has no program in slot {slot}."
+    },
+    "pvr_record_not_found": {
+      "message": "No scheduled recording matches this program."
+    },
+    "pvr_record_id_not_found": {
+      "message": "Recording {record_id} was not found."
+    },
+    "pvr_already_running": {
+      "message": "This recording has already started. Stop it instead of pausing it."
+    },
+    "pvr_not_running": {
+      "message": "This recording is not in progress."
+    },
+    "pvr_repeat_not_found": {
+      "message": "This weekly repeat was not found."
     }
   },
   "issues": {
@@ -867,6 +1190,10 @@
     "source_permissions": {
       "title": "Freebox access permission needs attention",
       "description": "Freebox OS explicitly denied access to source {source}. In Access management > Applications > Homexa, check the application's granted permissions, then reload this entry. This issue clears only after a successful read of this source; existing settings and identifiers are preserved."
+    },
+    "pvr_permission": {
+      "title": "TV recording permission missing",
+      "description": "Homexa is not allowed to record TV. In Freebox OS, open Settings, Access management, Applications, select the Homexa app and tick TV recordings (PVR). Free marks the PVR API as unstable. The rest of Homexa keeps working. This repair disappears after a successful read."
     }
   }
 }

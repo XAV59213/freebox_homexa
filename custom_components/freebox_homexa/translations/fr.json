@@ -96,7 +96,8 @@
           "types": "Types des clients réseau",
           "repeaters": "Fusionner un répéteur en double",
           "tnt": "Guide TNT",
-          "profiles": "Profils de rappel"
+          "profiles": "Profils de rappel",
+          "pvr": "Enregistrements TV (PVR)"
         },
         "title": "Options Freebox Homexa"
       },
@@ -166,6 +167,28 @@
           "duplicate": "Appareil en double",
           "target": "Fusionner dans le répéteur",
           "clear": "Annuler toutes les fusions manuelles"
+        }
+      },
+      "pvr": {
+        "title": "Enregistrements TV (PVR)",
+        "description": "Désactivé par défaut : aucune entité d’enregistrement n’est créée. Activez pour programmer des enregistrements avec la Freebox déjà autorisée par Homexa. Si le droit manque, une réparation explique de cocher Enregistrements TV (PVR) pour l’application Homexa dans Freebox OS, Paramètres, Gestion des accès, Applications. Free signale l’API PVR comme instable : une erreur n’arrête pas le reste de Homexa.",
+        "data": {
+          "pvr_enabled": "Enregistrements TV (PVR)",
+          "pvr_margin_before": "Marge avant (minutes)",
+          "pvr_margin_after": "Marge après (minutes)",
+          "pvr_quality": "Qualité",
+          "pvr_adjust_repeats": "Ajuster les répétitions d’après le guide",
+          "pvr_notify": "Téléphones à prévenir si le programme change",
+          "pvr_channel_aliases": "Correspondances manuelles de chaînes"
+        },
+        "data_description": {
+          "pvr_enabled": "Désactivé par défaut. Rien de nouveau n’est créé tant que cette case reste décochée.",
+          "pvr_margin_before": "Minutes ajoutées avant un programme. Un appel de service peut les remplacer.",
+          "pvr_margin_after": "Minutes ajoutées après un programme. Un appel de service peut les remplacer.",
+          "pvr_quality": "auto, HD, SD ou LD. Un appel de service peut remplacer ce choix.",
+          "pvr_adjust_repeats": "Activé par défaut. Le jour de la diffusion, le même titre met à jour le sous-titre et l’horaire. Un titre différent envoie une notification.",
+          "pvr_notify": "Notifications mobiles facultatives avec les actions Annuler et Garder. Une notification persistante est toujours créée.",
+          "pvr_channel_aliases": "Une correspondance par ligne : Nom du guide = Nom Freebox. Les accents, le signe + et le suffixe HD sont déjà ignorés."
         }
       }
     },
@@ -427,6 +450,244 @@
           "description": "Nom du profil de rappel (facultatif s'il n'y en a qu'un)."
         }
       }
+    },
+    "record": {
+      "name": "Enregistrer un programme",
+      "description": "Programme un enregistrement Freebox depuis un créneau du guide TNT Homexa, ou avec une chaîne, un titre et des horaires.",
+      "fields": {
+        "entity_id": {
+          "name": "Capteur du guide",
+          "description": "Capteur de chaîne TNT Homexa. Utilisé avec le créneau."
+        },
+        "slot": {
+          "name": "Créneau",
+          "description": "now, next, prime_time ou second_part. now est le programme en cours."
+        },
+        "channel_name": {
+          "name": "Chaîne",
+          "description": "Nom de la chaîne si aucun capteur du guide n’est donné."
+        },
+        "channel_uuid": {
+          "name": "Identifiant de chaîne",
+          "description": "Uuid Freebox. Ignore la recherche par nom s’il est renseigné."
+        },
+        "title": {
+          "name": "Titre",
+          "description": "Titre du programme pour un enregistrement manuel."
+        },
+        "subtitle": {
+          "name": "Sous-titre",
+          "description": "Épisode ou sous-titre enregistré sur la Freebox."
+        },
+        "start": {
+          "name": "Début",
+          "description": "Heure de début, ISO 8601 ou timestamp Unix."
+        },
+        "end": {
+          "name": "Fin",
+          "description": "Heure de fin, ISO 8601 ou timestamp Unix."
+        },
+        "end_time": {
+          "name": "Heure de fin",
+          "description": "Heure affichée. Si elle n’est pas après le début, l’enregistrement finit le lendemain."
+        },
+        "repeat_weekly": {
+          "name": "Chaque semaine",
+          "description": "Reprogramme le même créneau chaque semaine. Une occurrence annulée n’est pas recréée."
+        },
+        "margin_before": {
+          "name": "Marge avant",
+          "description": "Minutes ajoutées avant le programme. Remplace le défaut de l’option pour cet appel."
+        },
+        "margin_after": {
+          "name": "Marge après",
+          "description": "Minutes ajoutées après le programme. Remplace le défaut de l’option pour cet appel."
+        },
+        "quality": {
+          "name": "Qualité",
+          "description": "auto, hd, sd ou ld. Remplace le défaut de l’option pour cet appel."
+        },
+        "config_entry_id": {
+          "name": "Entrée de l’intégration",
+          "description": "Identifiant facultatif de l’entrée Homexa quand plusieurs Freebox sont configurées."
+        },
+        "device_id": {
+          "name": "Appareil Homexa",
+          "description": "Appareil Homexa permettant de choisir l’entrée de l’intégration."
+        }
+      }
+    },
+    "cancel": {
+      "name": "Annuler un enregistrement",
+      "description": "Annule un enregistrement programmé par son identifiant, ou par le capteur du guide et l’heure de début.",
+      "fields": {
+        "record_id": {
+          "name": "Identifiant",
+          "description": "Identifiant de l’enregistrement sur la Freebox."
+        },
+        "entity_id": {
+          "name": "Capteur du guide",
+          "description": "Capteur TNT Homexa, utilisé si l’identifiant est absent."
+        },
+        "slot": {
+          "name": "Créneau",
+          "description": "now, next, prime_time ou second_part."
+        },
+        "channel_name": {
+          "name": "Chaîne",
+          "description": "Nom de la chaîne si aucun capteur du guide n’est donné."
+        },
+        "channel_uuid": {
+          "name": "Identifiant de chaîne",
+          "description": "Uuid Freebox."
+        },
+        "start": {
+          "name": "Début",
+          "description": "Début du programme pour retrouver l’enregistrement si l’identifiant est absent."
+        },
+        "config_entry_id": {
+          "name": "Entrée de l’intégration",
+          "description": "Identifiant facultatif de l’entrée Homexa quand plusieurs Freebox sont configurées."
+        },
+        "device_id": {
+          "name": "Appareil Homexa",
+          "description": "Appareil Homexa permettant de choisir l’entrée de l’intégration."
+        }
+      }
+    },
+    "pause_record": {
+      "name": "Mettre en pause",
+      "description": "Désactive un enregistrement programmé sans le supprimer.",
+      "fields": {
+        "record_id": {
+          "name": "Identifiant",
+          "description": "Identifiant de l’enregistrement sur la Freebox."
+        },
+        "config_entry_id": {
+          "name": "Entrée de l’intégration",
+          "description": "Identifiant facultatif de l’entrée Homexa quand plusieurs Freebox sont configurées."
+        },
+        "device_id": {
+          "name": "Appareil Homexa",
+          "description": "Appareil Homexa permettant de choisir l’entrée de l’intégration."
+        }
+      }
+    },
+    "resume_record": {
+      "name": "Reprendre un enregistrement",
+      "description": "Réactive un enregistrement programmé mis en pause.",
+      "fields": {
+        "record_id": {
+          "name": "Identifiant",
+          "description": "Identifiant de l’enregistrement sur la Freebox."
+        },
+        "config_entry_id": {
+          "name": "Entrée de l’intégration",
+          "description": "Identifiant facultatif de l’entrée Homexa quand plusieurs Freebox sont configurées."
+        },
+        "device_id": {
+          "name": "Appareil Homexa",
+          "description": "Appareil Homexa permettant de choisir l’entrée de l’intégration."
+        }
+      }
+    },
+    "stop_record": {
+      "name": "Arrêter l’enregistrement",
+      "description": "Arrête un enregistrement déjà en cours et conserve la partie enregistrée.",
+      "fields": {
+        "record_id": {
+          "name": "Identifiant",
+          "description": "Identifiant de l’enregistrement sur la Freebox."
+        },
+        "config_entry_id": {
+          "name": "Entrée de l’intégration",
+          "description": "Identifiant facultatif de l’entrée Homexa quand plusieurs Freebox sont configurées."
+        },
+        "device_id": {
+          "name": "Appareil Homexa",
+          "description": "Appareil Homexa permettant de choisir l’entrée de l’intégration."
+        }
+      }
+    },
+    "delete_finished": {
+      "name": "Supprimer un enregistrement terminé",
+      "description": "Supprime un enregistrement terminé et son fichier sur le disque de la Freebox.",
+      "fields": {
+        "record_id": {
+          "name": "Identifiant",
+          "description": "Identifiant de l’enregistrement sur la Freebox."
+        },
+        "config_entry_id": {
+          "name": "Entrée de l’intégration",
+          "description": "Identifiant facultatif de l’entrée Homexa quand plusieurs Freebox sont configurées."
+        },
+        "device_id": {
+          "name": "Appareil Homexa",
+          "description": "Appareil Homexa permettant de choisir l’entrée de l’intégration."
+        }
+      }
+    },
+    "pause_repeat": {
+      "name": "Mettre une répétition en pause",
+      "description": "Met en pause une répétition hebdomadaire et les enregistrements futurs déjà programmés.",
+      "fields": {
+        "repeat_id": {
+          "name": "Identifiant de répétition",
+          "description": "Identifiant de la répétition hebdomadaire."
+        },
+        "config_entry_id": {
+          "name": "Entrée de l’intégration",
+          "description": "Identifiant facultatif de l’entrée Homexa quand plusieurs Freebox sont configurées."
+        },
+        "device_id": {
+          "name": "Appareil Homexa",
+          "description": "Appareil Homexa permettant de choisir l’entrée de l’intégration."
+        }
+      }
+    },
+    "resume_repeat": {
+      "name": "Reprendre une répétition",
+      "description": "Reprend une répétition hebdomadaire en pause et les enregistrements futurs déjà programmés.",
+      "fields": {
+        "repeat_id": {
+          "name": "Identifiant de répétition",
+          "description": "Identifiant de la répétition hebdomadaire."
+        },
+        "config_entry_id": {
+          "name": "Entrée de l’intégration",
+          "description": "Identifiant facultatif de l’entrée Homexa quand plusieurs Freebox sont configurées."
+        },
+        "device_id": {
+          "name": "Appareil Homexa",
+          "description": "Appareil Homexa permettant de choisir l’entrée de l’intégration."
+        }
+      }
+    },
+    "stop_repeat": {
+      "name": "Arrêter une répétition",
+      "description": "Retire une répétition hebdomadaire. Les enregistrements déjà programmés peuvent aussi être annulés.",
+      "fields": {
+        "repeat_id": {
+          "name": "Identifiant de répétition",
+          "description": "Identifiant de la répétition hebdomadaire."
+        },
+        "cancel_scheduled": {
+          "name": "Annuler les programmés",
+          "description": "Annule aussi les enregistrements futurs créés par cette répétition."
+        },
+        "keep_record_id": {
+          "name": "Enregistrement à garder",
+          "description": "Identifiant programmé qui ne doit pas être annulé."
+        },
+        "config_entry_id": {
+          "name": "Entrée de l’intégration",
+          "description": "Identifiant facultatif de l’entrée Homexa quand plusieurs Freebox sont configurées."
+        },
+        "device_id": {
+          "name": "Appareil Homexa",
+          "description": "Appareil Homexa permettant de choisir l’entrée de l’intégration."
+        }
+      }
     }
   },
   "selector": {
@@ -457,6 +718,14 @@
         "net_amazon": "Amazon / Alexa",
         "net_other": "Autres"
       }
+    },
+    "pvr_quality": {
+      "options": {
+        "auto": "Automatique",
+        "hd": "HD",
+        "sd": "SD",
+        "ld": "Basse définition"
+      }
     }
   },
   "entity": {
@@ -484,6 +753,9 @@
       },
       "tamper": {
         "name": "Autoprotection"
+      },
+      "pvr_recording": {
+        "name": "Enregistrement en cours"
       }
     },
     "calendar": {
@@ -571,6 +843,12 @@
       },
       "wifi_signal_named": {
         "name": "{name} Signal Wi-Fi"
+      },
+      "pvr_scheduled": {
+        "name": "Enregistrements programmés"
+      },
+      "pvr_next": {
+        "name": "Prochain enregistrement"
       }
     },
     "button": {
@@ -857,6 +1135,51 @@
     },
     "reminder_state_unconfirmed": {
       "message": "L’état du rappel n’est pas confirmé entre le stockage et le minuteur. Vérifiez le stockage Home Assistant puis programmez ou annulez explicitement ce rappel."
+    },
+    "pvr_disabled": {
+      "message": "Les enregistrements TV sont désactivés. Cochez Enregistrements TV (PVR) dans les options de Freebox Homexa."
+    },
+    "pvr_permission_missing": {
+      "message": "Homexa n’a pas le droit d’enregistrer la TV. Dans Freebox OS, ouvrez Paramètres, Gestion des accès, Applications, sélectionnez Homexa et cochez Enregistrements TV (PVR)."
+    },
+    "pvr_api_error": {
+      "message": "L’enregistreur Freebox n’a pas répondu ({error}). Free signale cette API comme instable. Réessayez plus tard."
+    },
+    "pvr_channel_not_found": {
+      "message": "La chaîne {channel} est introuvable sur la Freebox. Ajoutez une correspondance manuelle dans les options PVR si le nom du guide diffère."
+    },
+    "pvr_missing_fields": {
+      "message": "Une chaîne, un titre, un début et une fin sont nécessaires."
+    },
+    "pvr_end_before_start": {
+      "message": "L’heure de fin n’est pas après le début."
+    },
+    "pvr_already_finished": {
+      "message": "Ce programme est déjà terminé."
+    },
+    "pvr_invalid_datetime": {
+      "message": "L’horaire {value} n’est pas une date valide."
+    },
+    "pvr_entity_not_found": {
+      "message": "Le capteur du guide {entity_id} est introuvable."
+    },
+    "pvr_no_program": {
+      "message": "Le capteur {entity_id} n’a pas de programme sur le créneau {slot}."
+    },
+    "pvr_record_not_found": {
+      "message": "Aucun enregistrement programmé ne correspond à ce programme."
+    },
+    "pvr_record_id_not_found": {
+      "message": "L’enregistrement {record_id} est introuvable."
+    },
+    "pvr_already_running": {
+      "message": "Cet enregistrement a déjà commencé. Arrêtez-le plutôt que de le mettre en pause."
+    },
+    "pvr_not_running": {
+      "message": "Cet enregistrement n’est pas en cours."
+    },
+    "pvr_repeat_not_found": {
+      "message": "Cette répétition hebdomadaire est introuvable."
     }
   },
   "issues": {
@@ -867,6 +1190,10 @@
     "source_permissions": {
       "title": "Droit d’accès Freebox à rétablir",
       "description": "Freebox OS refuse explicitement l’accès à la source {source}. Dans Gestion des accès > Applications > Homexa, vérifiez les droits accordés à l’application puis rechargez cette entrée. Cette alerte disparaît seulement après une lecture réussie de cette source ; les réglages et identifiants sont conservés."
+    },
+    "pvr_permission": {
+      "title": "Droit Enregistrements TV (PVR) manquant",
+      "description": "Homexa n’a pas le droit d’enregistrer la TV. Dans Freebox OS, ouvrez Paramètres, Gestion des accès, Applications, sélectionnez l’application Homexa et cochez Enregistrements TV (PVR). Free signale l’API PVR comme instable. Le reste de Homexa continue de fonctionner. Cette réparation disparaît après une lecture réussie."
     }
   }
 }

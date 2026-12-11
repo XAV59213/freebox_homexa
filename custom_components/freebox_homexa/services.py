@@ -11,7 +11,7 @@ from copy import deepcopy
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
-from homeassistant.core import HomeAssistant, ServiceCall, callback
+from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr
 
@@ -22,8 +22,17 @@ from .const import (
     SERVICE_REMOTE,
     SERVICE_DELETE_VOICEMAIL,
     SERVICE_MARK_VOICEMAIL_READ,
+    SERVICE_CANCEL,
+    SERVICE_DELETE_FINISHED,
+    SERVICE_PAUSE_RECORD,
+    SERVICE_PAUSE_REPEAT,
     SERVICE_PLAY_VOICEMAIL,
+    SERVICE_RECORD,
+    SERVICE_RESUME_RECORD,
+    SERVICE_RESUME_REPEAT,
     SERVICE_START_DECT_RING,
+    SERVICE_STOP_RECORD,
+    SERVICE_STOP_REPEAT,
     SERVICE_START_FXS_RING,
     SERVICE_STOP_DECT_RING,
     SERVICE_STOP_FXS_RING,
@@ -332,3 +341,64 @@ def async_setup_services(hass: HomeAssistant) -> None:
     ):
         if not hass.services.has_service(DOMAIN, service):
             hass.services.async_register(DOMAIN, service, handler)
+
+    from .pvr_services import (
+        PVR_SCHEMAS,
+        async_pvr_cancel as perform_pvr_cancel,
+        async_pvr_delete_finished as perform_pvr_delete_finished,
+        async_pvr_pause_record as perform_pvr_pause_record,
+        async_pvr_pause_repeat as perform_pvr_pause_repeat,
+        async_pvr_record as perform_pvr_record,
+        async_pvr_resume_record as perform_pvr_resume_record,
+        async_pvr_resume_repeat as perform_pvr_resume_repeat,
+        async_pvr_stop_record as perform_pvr_stop_record,
+        async_pvr_stop_repeat as perform_pvr_stop_repeat,
+        coordinator_from_hass,
+    )
+
+    async def async_pvr_record(call: ServiceCall) -> dict[str, object]:
+        return await perform_pvr_record(hass, coordinator_from_hass(hass, call), call)
+
+    async def async_pvr_cancel(call: ServiceCall) -> dict[str, object]:
+        return await perform_pvr_cancel(hass, coordinator_from_hass(hass, call), call)
+
+    async def async_pvr_pause_record(call: ServiceCall) -> dict[str, object]:
+        return await perform_pvr_pause_record(coordinator_from_hass(hass, call), call)
+
+    async def async_pvr_resume_record(call: ServiceCall) -> dict[str, object]:
+        return await perform_pvr_resume_record(coordinator_from_hass(hass, call), call)
+
+    async def async_pvr_stop_record(call: ServiceCall) -> dict[str, object]:
+        return await perform_pvr_stop_record(coordinator_from_hass(hass, call), call)
+
+    async def async_pvr_delete_finished(call: ServiceCall) -> dict[str, object]:
+        return await perform_pvr_delete_finished(coordinator_from_hass(hass, call), call)
+
+    async def async_pvr_pause_repeat(call: ServiceCall) -> dict[str, object]:
+        return await perform_pvr_pause_repeat(coordinator_from_hass(hass, call), call)
+
+    async def async_pvr_resume_repeat(call: ServiceCall) -> dict[str, object]:
+        return await perform_pvr_resume_repeat(coordinator_from_hass(hass, call), call)
+
+    async def async_pvr_stop_repeat(call: ServiceCall) -> dict[str, object]:
+        return await perform_pvr_stop_repeat(coordinator_from_hass(hass, call), call)
+
+    for service, handler in (
+        (SERVICE_RECORD, async_pvr_record),
+        (SERVICE_CANCEL, async_pvr_cancel),
+        (SERVICE_PAUSE_RECORD, async_pvr_pause_record),
+        (SERVICE_RESUME_RECORD, async_pvr_resume_record),
+        (SERVICE_STOP_RECORD, async_pvr_stop_record),
+        (SERVICE_DELETE_FINISHED, async_pvr_delete_finished),
+        (SERVICE_PAUSE_REPEAT, async_pvr_pause_repeat),
+        (SERVICE_RESUME_REPEAT, async_pvr_resume_repeat),
+        (SERVICE_STOP_REPEAT, async_pvr_stop_repeat),
+    ):
+        if not hass.services.has_service(DOMAIN, service):
+            hass.services.async_register(
+                DOMAIN,
+                service,
+                handler,
+                schema=PVR_SCHEMAS[service],
+                supports_response=SupportsResponse.OPTIONAL,
+            )

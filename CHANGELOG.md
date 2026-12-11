@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 28.8.116 — 2026-12-11
 
 - Traductions allemandes, italiennes et néerlandaises (de, it, nl), avec les mêmes clés que l'anglais. Les cartes Téléphone, TNT et Enregistrements suivent ces langues ; une langue inconnue retombe sur l'anglais.
 

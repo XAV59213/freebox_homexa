@@ -1871,9 +1871,10 @@ if (progDate) metaParts.push(progDate);
     }
 
     _pvrTexts() {
-      var code = (this._hass && this._hass.locale && this._hass.locale.language) || (this._hass && this._hass.language) || "fr";
-      if (String(code).indexOf("fr") === 0) {
-        return {
+      var raw = (this._hass && this._hass.locale && this._hass.locale.language) || (this._hass && this._hass.language) || "fr";
+      var code = String(raw).toLowerCase().split(/[-_]/)[0];
+      var texts = {
+        fr: {
           enregistrer: "Enregistrer sur la Freebox", programme: "Enregistrement programmé",
           en_cours: "Enregistrement en cours", en_pause: "Enregistrement en pause",
           annuler: "Annuler l'enregistrement", pause: "Mettre en pause", reprendre: "Reprendre",
@@ -1881,17 +1882,45 @@ if (progDate) metaParts.push(progDate);
           lendemain: "le lendemain", marges: "Marges", avant: "avant", apres: "après",
           envoi: "Envoi à la Freebox…", ok: "Enregistrement programmé.", deja: "Déjà programmé.",
           annule: "Enregistrement annulé.", introuvable: "Chaîne introuvable sur la Freebox"
-        };
-      }
-      return {
-        enregistrer: "Record on the Freebox", programme: "Recording scheduled",
-        en_cours: "Recording in progress", en_pause: "Recording paused",
-        annuler: "Cancel the recording", pause: "Pause", reprendre: "Resume",
-        stop: "Stop the recording", chaque: "Every week", fin: "End",
-        lendemain: "next day", marges: "Margins", avant: "before", apres: "after",
-        envoi: "Sending to the Freebox…", ok: "Recording scheduled.", deja: "Already scheduled.",
-        annule: "Recording cancelled.", introuvable: "Channel not found on the Freebox"
+        },
+        en: {
+          enregistrer: "Record on the Freebox", programme: "Recording scheduled",
+          en_cours: "Recording in progress", en_pause: "Recording paused",
+          annuler: "Cancel the recording", pause: "Pause", reprendre: "Resume",
+          stop: "Stop the recording", chaque: "Every week", fin: "End",
+          lendemain: "next day", marges: "Margins", avant: "before", apres: "after",
+          envoi: "Sending to the Freebox…", ok: "Recording scheduled.", deja: "Already scheduled.",
+          annule: "Recording cancelled.", introuvable: "Channel not found on the Freebox"
+        },
+        de: {
+          enregistrer: "Auf der Freebox aufnehmen", programme: "Aufnahme geplant",
+          en_cours: "Aufnahme läuft", en_pause: "Aufnahme pausiert",
+          annuler: "Aufnahme abbrechen", pause: "Anhalten", reprendre: "Fortsetzen",
+          stop: "Aufnahme stoppen", chaque: "Jede Woche", fin: "Ende",
+          lendemain: "am nächsten Tag", marges: "Zeitpuffer", avant: "davor", apres: "danach",
+          envoi: "Senden an die Freebox…", ok: "Aufnahme geplant.", deja: "Bereits geplant.",
+          annule: "Aufnahme abgebrochen.", introuvable: "Sender auf der Freebox nicht gefunden"
+        },
+        it: {
+          enregistrer: "Registra sulla Freebox", programme: "Registrazione programmata",
+          en_cours: "Registrazione in corso", en_pause: "Registrazione in pausa",
+          annuler: "Annulla la registrazione", pause: "Pausa", reprendre: "Riprendi",
+          stop: "Arresta la registrazione", chaque: "Ogni settimana", fin: "Fine",
+          lendemain: "il giorno dopo", marges: "Margini", avant: "prima", apres: "dopo",
+          envoi: "Invio alla Freebox…", ok: "Registrazione programmata.", deja: "Già programmata.",
+          annule: "Registrazione annullata.", introuvable: "Canale non trovato sulla Freebox"
+        },
+        nl: {
+          enregistrer: "Opnemen op de Freebox", programme: "Opname gepland",
+          en_cours: "Opname bezig", en_pause: "Opname gepauzeerd",
+          annuler: "Opname annuleren", pause: "Pauzeren", reprendre: "Hervatten",
+          stop: "Opname stoppen", chaque: "Elke week", fin: "Einde",
+          lendemain: "de volgende dag", marges: "Marges", avant: "ervoor", apres: "erna",
+          envoi: "Verzenden naar de Freebox…", ok: "Opname gepland.", deja: "Al gepland.",
+          annule: "Opname geannuleerd.", introuvable: "Zender niet gevonden op de Freebox"
+        }
       };
+      return texts[code] || texts.en;
     }
 
     _pvrMatch(state, channel, prog) {

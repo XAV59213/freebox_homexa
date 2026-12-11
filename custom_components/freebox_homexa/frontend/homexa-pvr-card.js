@@ -103,12 +103,124 @@
         stop_repeat: "Repeat stopped: {t}"
       },
       erreur: "Freebox recording: {e}"
+    },
+    de: {
+      titre: "Aufnahmen",
+      aucune: "TV-Aufnahmen sind aus, oder es wurde kein Homexa-Sensor gefunden.",
+      aucun: "Keine geplante Aufnahme.",
+      aucun_termine: "Keine beendete Aufnahme.",
+      avenir: "Laufend und demnächst",
+      repetitions: "Wöchentliche Wiederholungen",
+      termines: "Beendet",
+      conflit: "Konflikt",
+      en_pause: "Pausiert",
+      confirmer: "Bestätigen?",
+      rien: "Keine Aufnahme.",
+      precedent: "Vorherige",
+      suivant: "Nächste",
+      tout: "Alle anzeigen ({n})",
+      duree: "{n} Min.",
+      go: "{n} GB",
+      mo: "{n} MB",
+      jours: ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"],
+      etats: {
+        waiting_start_time: "Geplant", starting: "Startet", running: "Aufnahme",
+        finished: "Beendet", failed: "Fehlgeschlagen", start_error: "Fehlgeschlagen", running_error: "Fehlgeschlagen", disabled: "Pausiert"
+      },
+      act: {
+        pause_record: "Anhalten", resume_record: "Fortsetzen", cancel: "Aufnahme abbrechen",
+        stop_record: "Aufnahme stoppen", delete_finished: "Löschen",
+        pause_repeat: "Wiederholung anhalten", resume_repeat: "Wiederholung fortsetzen",
+        stop_repeat: "Wiederholung stoppen"
+      },
+      ok: {
+        pause_record: "Pausiert: {t}", resume_record: "Fortgesetzt: {t}", cancel: "Aufnahme abgebrochen: {t}",
+        stop_record: "Aufnahme gestoppt: {t}", delete_finished: "Aufnahme gelöscht: {t}",
+        pause_repeat: "Wiederholung pausiert: {t}", resume_repeat: "Wiederholung fortgesetzt: {t}",
+        stop_repeat: "Wiederholung gestoppt: {t}"
+      },
+      erreur: "Freebox-Aufnahme: {e}"
+    },
+    it: {
+      titre: "Registrazioni",
+      aucune: "Le registrazioni TV sono disattivate, oppure non è stato trovato alcun sensore Homexa.",
+      aucun: "Nessuna registrazione programmata.",
+      aucun_termine: "Nessuna registrazione terminata.",
+      avenir: "In corso e in arrivo",
+      repetitions: "Ripetizioni settimanali",
+      termines: "Terminate",
+      conflit: "Conflitto",
+      en_pause: "In pausa",
+      confirmer: "Confermi?",
+      rien: "Nessuna registrazione.",
+      precedent: "Precedente",
+      suivant: "Successiva",
+      tout: "Mostra tutto ({n})",
+      duree: "{n} min",
+      go: "{n} GB",
+      mo: "{n} MB",
+      jours: ["domenica", "lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato"],
+      etats: {
+        waiting_start_time: "Programmata", starting: "Avvio", running: "Registrazione",
+        finished: "Terminata", failed: "Non riuscita", start_error: "Non riuscita", running_error: "Non riuscita", disabled: "In pausa"
+      },
+      act: {
+        pause_record: "Pausa", resume_record: "Riprendi", cancel: "Annulla la registrazione",
+        stop_record: "Arresta la registrazione", delete_finished: "Elimina",
+        pause_repeat: "Metti in pausa la ripetizione", resume_repeat: "Riprendi la ripetizione",
+        stop_repeat: "Arresta la ripetizione"
+      },
+      ok: {
+        pause_record: "In pausa: {t}", resume_record: "Ripresa: {t}", cancel: "Registrazione annullata: {t}",
+        stop_record: "Registrazione arrestata: {t}", delete_finished: "Registrazione eliminata: {t}",
+        pause_repeat: "Ripetizione in pausa: {t}", resume_repeat: "Ripetizione ripresa: {t}",
+        stop_repeat: "Ripetizione arrestata: {t}"
+      },
+      erreur: "Registrazione Freebox: {e}"
+    },
+    nl: {
+      titre: "Opnamen",
+      aucune: "Tv-opnamen staan uit, of er is geen Homexa-sensor gevonden.",
+      aucun: "Geen geplande opname.",
+      aucun_termine: "Geen voltooide opname.",
+      avenir: "Bezig en binnenkort",
+      repetitions: "Wekelijkse herhalingen",
+      termines: "Voltooid",
+      conflit: "Conflict",
+      en_pause: "Gepauzeerd",
+      confirmer: "Bevestigen?",
+      rien: "Geen opname.",
+      precedent: "Vorige",
+      suivant: "Volgende",
+      tout: "Alles tonen ({n})",
+      duree: "{n} min",
+      go: "{n} GB",
+      mo: "{n} MB",
+      jours: ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"],
+      etats: {
+        waiting_start_time: "Gepland", starting: "Starten", running: "Opname",
+        finished: "Voltooid", failed: "Mislukt", start_error: "Mislukt", running_error: "Mislukt", disabled: "Gepauzeerd"
+      },
+      act: {
+        pause_record: "Pauzeren", resume_record: "Hervatten", cancel: "Opname annuleren",
+        stop_record: "Opname stoppen", delete_finished: "Verwijderen",
+        pause_repeat: "Herhaling pauzeren", resume_repeat: "Herhaling hervatten",
+        stop_repeat: "Herhaling stoppen"
+      },
+      ok: {
+        pause_record: "Gepauzeerd: {t}", resume_record: "Hervat: {t}", cancel: "Opname geannuleerd: {t}",
+        stop_record: "Opname gestopt: {t}", delete_finished: "Opname verwijderd: {t}",
+        pause_repeat: "Herhaling gepauzeerd: {t}", resume_repeat: "Herhaling hervat: {t}",
+        stop_repeat: "Herhaling gestopt: {t}"
+      },
+      erreur: "Freebox-opname: {e}"
     }
   };
 
   function langue(hass) {
-    var code = (hass && hass.locale && hass.locale.language) || (hass && hass.language) || "fr";
-    return String(code).indexOf("fr") === 0 ? "fr" : "en";
+    var raw = (hass && hass.locale && hass.locale.language) || (hass && hass.language) || "fr";
+    var code = String(raw).toLowerCase().split(/[-_]/)[0];
+    return TEXTES[code] ? code : "en";
   }
 
   function esc(value) {

@@ -25,6 +25,8 @@ Intégration **Home Assistant** pour la Freebox Server, Freebox Home, les répé
 
 **Version actuelle :** [28.8.115](https://github.com/XAV59213/freebox_homexa/releases/tag/28.8.115) · Home Assistant **2026.8.0+**
 
+**Langues :** français (FR), anglais (EN), allemand (DE), italien (IT) et néerlandais (NL).
+
 Wiki : [Documentation](https://github.com/XAV59213/freebox_homexa/wiki)
 
 > Projet indépendant, non affilié à Free.

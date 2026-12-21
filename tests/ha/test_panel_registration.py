@@ -125,6 +125,12 @@ def test_panel_script_exposes_ma_freebox_tab() -> None:
     assert "fbxgw7" in source
     assert "fbxgw8" in source
     assert "fbxgw9" in source
+    assert "/freebox_homexa/img/delta_server.webp" in source
+    assert "/freebox_homexa/img/delta_player.webp" in source
+    assert "/freebox_homexa/img/pop_s.webp" in source
+    img = Path(__file__).resolve().parents[2] / "custom_components/freebox_homexa/frontend/img"
+    for name in ("delta_server.webp", "delta_player.webp", "pop_s.webp"):
+        assert (img / name).is_file()
 
 
 async def test_options_flow_includes_panel_defaults(hass: HomeAssistant) -> None:

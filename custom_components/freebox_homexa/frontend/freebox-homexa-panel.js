@@ -48,6 +48,7 @@
       familyPop: "Freebox Pop", familyPopS: "Freebox Pop S", familyUltra: "Freebox Ultra", familyUltraEssentiel: "Freebox Ultra Essentiel", familyGeneric: "Freebox Server",
       noteV7: "Freebox Server v7 · Player Devialet", noteV6: "Freebox Server v6", noteMini: "Freebox Server Mini 4K", noteOne: "Freebox Server One", noteV8: "Freebox Server v8", noteV9: "Freebox Server v9",
       mediaFtth: "Fibre", mediaXdsl: "xDSL", mediaBackup: "4G backup", exploded: "Exploded view",
+      heroServer: "Server", heroPlayer: "Player Devialet", playerState: "Player", playerVolume: "Volume",
       sortName: "Name", sortLink: "Connection", sortSeen: "Last seen", filterAll: "All", filter24: "Wi-Fi 2.4", filter5: "Wi-Fi 5", filterEth: "Ethernet", filterRep: "Repeater",
       dect: "DECT", dectRing: "Ring handsets", dectStop: "Stop ring", batteries: "Batteries", lanPorts: "LAN ports", alertsTitle: "Alerts",
       lastSeen: "Last seen", signal: "Signal", vendor: "Vendor", mac: "MAC", closeSheet: "Close", moreInfo: "Details",
@@ -95,6 +96,7 @@
       familyPop: "Freebox Pop", familyPopS: "Freebox Pop S", familyUltra: "Freebox Ultra", familyUltraEssentiel: "Freebox Ultra Essentiel", familyGeneric: "Freebox Server",
       noteV7: "Freebox Server v7 · Player Devialet", noteV6: "Freebox Server v6", noteMini: "Freebox Server Mini 4K", noteOne: "Freebox Server One", noteV8: "Freebox Server v8", noteV9: "Freebox Server v9",
       mediaFtth: "Fibre", mediaXdsl: "xDSL", mediaBackup: "Secours 4G", exploded: "Vue éclatée",
+      heroServer: "Server", heroPlayer: "Player Devialet", playerState: "Player", playerVolume: "Volume",
       sortName: "Nom", sortLink: "Connexion", sortSeen: "Vu récemment", filterAll: "Tous", filter24: "Wi-Fi 2.4", filter5: "Wi-Fi 5", filterEth: "Ethernet", filterRep: "Répéteur",
       dect: "DECT", dectRing: "Sonner les combinés", dectStop: "Arrêter", batteries: "Piles", lanPorts: "Ports LAN", alertsTitle: "Alertes",
       lastSeen: "Vu", signal: "Signal", vendor: "Fabricant", mac: "MAC", closeSheet: "Fermer", moreInfo: "Détails",
@@ -142,6 +144,7 @@
       familyPop: "Freebox Pop", familyPopS: "Freebox Pop S", familyUltra: "Freebox Ultra", familyUltraEssentiel: "Freebox Ultra Essentiel", familyGeneric: "Freebox Server",
       noteV7: "Freebox Server v7 · Player Devialet", noteV6: "Freebox Server v6", noteMini: "Freebox Server Mini 4K", noteOne: "Freebox Server One", noteV8: "Freebox Server v8", noteV9: "Freebox Server v9",
       mediaFtth: "Glasfaser", mediaXdsl: "xDSL", mediaBackup: "4G-Backup", exploded: "Explosionsansicht",
+      heroServer: "Server", heroPlayer: "Player Devialet", playerState: "Player", playerVolume: "Lautstärke",
       sortName: "Name", sortLink: "Verbindung", sortSeen: "Zuletzt", filterAll: "Alle", filter24: "WLAN 2.4", filter5: "WLAN 5", filterEth: "Ethernet", filterRep: "Repeater",
       dect: "DECT", dectRing: "Mobilteile rufen", dectStop: "Stopp", batteries: "Batterien", lanPorts: "LAN-Ports", alertsTitle: "Warnungen",
       lastSeen: "Zuletzt", signal: "Signal", vendor: "Hersteller", mac: "MAC", closeSheet: "Schließen", moreInfo: "Details",
@@ -189,6 +192,7 @@
       familyPop: "Freebox Pop", familyPopS: "Freebox Pop S", familyUltra: "Freebox Ultra", familyUltraEssentiel: "Freebox Ultra Essentiel", familyGeneric: "Freebox Server",
       noteV7: "Freebox Server v7 · Player Devialet", noteV6: "Freebox Server v6", noteMini: "Freebox Server Mini 4K", noteOne: "Freebox Server One", noteV8: "Freebox Server v8", noteV9: "Freebox Server v9",
       mediaFtth: "Fibra", mediaXdsl: "xDSL", mediaBackup: "Backup 4G", exploded: "Vista esplosa",
+      heroServer: "Server", heroPlayer: "Player Devialet", playerState: "Player", playerVolume: "Volume",
       sortName: "Nome", sortLink: "Connessione", sortSeen: "Visto", filterAll: "Tutti", filter24: "Wi-Fi 2.4", filter5: "Wi-Fi 5", filterEth: "Ethernet", filterRep: "Ripetitore",
       dect: "DECT", dectRing: "Far squillare", dectStop: "Ferma", batteries: "Batterie", lanPorts: "Porte LAN", alertsTitle: "Avvisi",
       lastSeen: "Visto", signal: "Segnale", vendor: "Produttore", mac: "MAC", closeSheet: "Chiudi", moreInfo: "Dettagli",
@@ -236,6 +240,7 @@
       familyPop: "Freebox Pop", familyPopS: "Freebox Pop S", familyUltra: "Freebox Ultra", familyUltraEssentiel: "Freebox Ultra Essentiel", familyGeneric: "Freebox Server",
       noteV7: "Freebox Server v7 · Player Devialet", noteV6: "Freebox Server v6", noteMini: "Freebox Server Mini 4K", noteOne: "Freebox Server One", noteV8: "Freebox Server v8", noteV9: "Freebox Server v9",
       mediaFtth: "Glasvezel", mediaXdsl: "xDSL", mediaBackup: "4G-backup", exploded: "Explosietekening",
+      heroServer: "Server", heroPlayer: "Player Devialet", playerState: "Player", playerVolume: "Volume",
       sortName: "Naam", sortLink: "Verbinding", sortSeen: "Gezien", filterAll: "Alles", filter24: "Wi-Fi 2.4", filter5: "Wi-Fi 5", filterEth: "Ethernet", filterRep: "Repeater",
       dect: "DECT", dectRing: "Handsets bellen", dectStop: "Stop", batteries: "Batterijen", lanPorts: "LAN-poorten", alertsTitle: "Meldingen",
       lastSeen: "Gezien", signal: "Signaal", vendor: "Fabrikant", mac: "MAC", closeSheet: "Sluiten", moreInfo: "Details",
@@ -803,6 +808,39 @@
     }).join("");
   }
 
+  function heroPhoto(family, heroView) {
+    if (family === "delta" && heroView === "player") return "/freebox_homexa/img/delta_player.webp";
+    if (family === "delta") return "/freebox_homexa/img/delta_server.webp";
+    // Illustration Pop S d'après l'idée d'Alexandre Feraud (groupe Home Assistant - France).
+    if (family === "pop_s") return "/freebox_homexa/img/pop_s.webp";
+    return "";
+  }
+  function heroAnchors(family, heroView) {
+    if (family === "delta" && heroView === "player") {
+      return {
+        player: { x: 50, y: 62, cx: 4, cy: 58 },
+        volume: { x: 62, y: 58, cx: 72, cy: 48 },
+      };
+    }
+    if (family === "pop_s") {
+      return {
+        sys: { x: 50, y: 20, cx: 62, cy: 4 },
+        fan: { x: 36, y: 46, cx: 2, cy: 34 },
+        cpu: { x: 58, y: 46, cx: 68, cy: 34 },
+        wifi: { x: 30, y: 60, cx: 2, cy: 54 },
+        media: { x: 38, y: 66, cx: 2, cy: 74 },
+        eth: { x: 56, y: 66, cx: 62, cy: 78 },
+      };
+    }
+    return {
+      wifi: { x: 50, y: 16, cx: 3, cy: 8 },
+      cpu: { x: 48, y: 40, cx: 72, cy: 28 },
+      fan: { x: 63, y: 48, cx: 3, cy: 42 },
+      eth: { x: 36, y: 70, cx: 70, cy: 64 },
+      media: { x: 58, y: 66, cx: 3, cy: 70 },
+      sys: { x: 48, y: 84, cx: 68, cy: 84 },
+    };
+  }
   function cpuSensor(hass, ids) {
     return ids.find((id) => /cpu/i.test(displayName(hass, id)) || /cpu/i.test(id)) || ids[0] || "";
   }
@@ -858,18 +896,29 @@
       const ok = known(uptimeState);
       tiles.push({ key: "sys", title: t(hass, "tileSystem"), tone: statusTone(ok), detail: ok ? t(hass, "statusNormal") : t(hass, "unavailable") });
     }
-    const anchors = {
-      wifi: { x: 118, y: 42, d: "M78,78 L118,42" },
-      cpu: { x: 168, y: 156, d: "M312,148 L168,156" },
-      fan: { x: 132, y: 292, d: "M78,318 L132,292" },
-      eth: { x: 168, y: 460, d: "M292,456 L168,460" },
-      media: { x: 274, y: 462, d: "M92,512 L274,462" },
-      sys: { x: 220, y: 446, d: "M292,524 L220,446" },
-    };
-    const leaders = callouts.map((item) => anchors[item.key]).filter(Boolean);
+    const heroView = family === "delta" && view.heroView === "player" ? "player" : "server";
+    const photo = heroPhoto(family, heroView);
+    const playerId = data.players[0] || "";
+    const playerState = stateOf(hass, playerId);
+    const playerCallouts = [];
+    if (heroView === "player" && playerId && playerState && known(playerState)) {
+      playerCallouts.push({ key: "player", label: t(hass, "playerState"), value: stateLabel(hass, playerState), id: playerId });
+      const volume = playerState.attributes && typeof playerState.attributes.volume_level === "number" ? Math.round(playerState.attributes.volume_level * 100) : null;
+      if (volume !== null) playerCallouts.push({ key: "volume", label: t(hass, "playerVolume"), value: `${volume} %`, id: playerId });
+    }
+    const shown = heroView === "player" ? playerCallouts : callouts;
+    const map = heroAnchors(family, heroView);
+    const leaders = shown.map((item) => map[item.key]).filter(Boolean);
+    const toggle = family === "delta" ? `<div class="hero-toggle" role="tablist"><button class="chip ${heroView === "server" ? "active" : ""}" data-hero="server">${esc(t(hass, "heroServer"))}</button><button class="chip ${heroView === "player" ? "active" : ""}" data-hero="player">${esc(t(hass, "heroPlayer"))}</button></div>` : "";
+    const stage = photo
+      ? `<div class="box-stage photo"><img class="box-photo" src="${esc(photo)}" alt="" loading="lazy" /><svg class="leaders" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${leaders.map((item) => `<path d="M${item.cx},${item.cy} L${item.x},${item.y}" fill="none" stroke="rgba(226,232,240,.8)" stroke-width="0.35"></path><circle cx="${item.x}" cy="${item.y}" r="0.7" fill="#f8fafc"></circle>`).join("")}</svg>${shown.map((item) => {
+        const spot = map[item.key] || { cx: 8, cy: 8 };
+        return `<button class="callout callout-${item.key}" style="left:${spot.cx}%;top:${spot.cy}%" data-more="${esc(item.id)}"><small>${esc(item.label)}</small><strong>${esc(item.value)}</strong></button>`;
+      }).join("")}</div>`
+      : `<div class="box-stage">${explodedSvg(family, callouts.map((item) => ({ x: 160, y: 160, d: "M80,80 L160,160" })))}${callouts.map((item) => `<button class="callout callout-${item.key}" data-more="${esc(item.id)}"><small>${esc(item.label)}</small><strong>${esc(item.value)}</strong></button>`).join("")}</div>`;
     return `<section class="box-hero">
-      <div class="box-hero-head"><div><p class="box-kicker">${esc(t(hass, "box"))} · ${esc(t(hass, "exploded"))}</p><h2>${esc(familyLabel(hass, family))}</h2>${note ? `<p class="box-note">${esc(note)}</p>` : ""}</div><span class="live-pill ${data.connected ? "on" : "off"}"><i></i>${esc(data.connected ? t(hass, "chipOnline") : t(hass, "chipOffline"))}</span></div>
-      <div class="box-stage">${explodedSvg(family, leaders)}${callouts.map((item) => `<button class="callout callout-${item.key}" data-more="${esc(item.id)}"><small>${esc(item.label)}</small><strong>${esc(item.value)}</strong></button>`).join("")}</div>
+      <div class="box-hero-head"><div><p class="box-kicker">${esc(t(hass, "box"))} · ${esc(t(hass, "exploded"))}</p><h2>${esc(familyLabel(hass, family))}</h2>${note ? `<p class="box-note">${esc(note)}</p>` : ""}${toggle}</div><span class="live-pill ${data.connected ? "on" : "off"}"><i></i>${esc(data.connected ? t(hass, "chipOnline") : t(hass, "chipOffline"))}</span></div>
+      ${stage}
     </section>
     ${data.temperatures.length ? `<section class="card"><div class="card-title">${badge("mdi:thermometer")} ${esc(t(hass, "temperatures"))} <span class="chip">${esc(t(hass, "history24"))}</span></div>${temps}</section>` : ""}
     ${tiles.length ? `<section class="status-row">${tiles.map((tile) => `<article class="status-tile ${tile.tone}"><small>${esc(tile.title)}</small><strong>${esc(tile.tone === "ok" ? t(hass, "statusNormal") : t(hass, "statusAnomaly"))}</strong>${tile.detail && tile.detail !== t(hass, "statusNormal") && tile.detail !== t(hass, "statusAnomaly") ? `<span>${esc(tile.detail)}</span>` : ""}</article>`).join("")}</section>` : ""}`;
@@ -1212,6 +1261,12 @@
     .narrow .box-stage { min-height:560px; display:block; }
     .narrow .callout { position:absolute; max-width:96px; min-width:78px; padding:5px 6px; }
     .narrow .box-svg { width:100%; }
+    .hero-toggle { display:flex; gap:6px; margin-top:8px; }
+    .box-stage.photo { min-height:0; position:relative; overflow:visible; }
+    .box-photo { width:100%; height:auto; object-fit:contain; display:block; border-radius:16px; background:#07111f; }
+    .leaders { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+    .box-stage.photo .callout { top:auto; right:auto; bottom:auto; left:auto; max-width:104px; height:auto; }
+    .narrow .box-stage.photo { min-height:0; }
     .narrow .box-hero { padding:12px; }
     .narrow .box-hero h2 { font-size:20px; }
     .narrow .status-row { grid-template-columns:1fr 1fr; }
@@ -1222,7 +1277,7 @@
     constructor() {
       super();
       this._hass = null; this._narrow = false; this._panel = null; this._entryId = "";
-      this._page = "overview"; this._query = ""; this._showOffline = false; this._confirm = ""; this._confirmEntity = "";
+      this._page = "overview"; this._heroView = "server"; this._query = ""; this._showOffline = false; this._confirm = ""; this._confirmEntity = "";
       this._historyDown = []; this._historyUp = []; this._calls = []; this._callsError = false; this._loading = true;
       this._historyKey = ""; this._callsKey = ""; this._tempHistory = {}; this._tempKey = "";
       this.attachShadow({ mode: "open" });
@@ -1258,6 +1313,7 @@
       if (!btn) return;
       if (btn.dataset.action === "menu") { this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true })); return; }
       if (btn.dataset.page) { this._page = btn.dataset.page; this._sheetId = ""; this._render(); this._refreshRemote(); return; }
+      if (btn.dataset.hero) { this._heroView = btn.dataset.hero === "player" ? "player" : "server"; this._render(); return; }
       if (btn.dataset.link !== undefined) { this._linkFilter = btn.dataset.link; this._render(); return; }
       if (btn.dataset.sort) { this._sortKey = btn.dataset.sort; this._render(); return; }
       if (btn.dataset.sheet) { this._sheetId = btn.dataset.sheet; this._render(); return; }
@@ -1441,7 +1497,7 @@
         calls: this._calls, callsError: this._callsError, confirm: this._confirm, loading: this._loading,
         audioId: this._audioId, audioUrl: this._audioUrl,
         playerId: this._playerId, sortKey: this._sortKey, linkFilter: this._linkFilter, sheetId: this._sheetId,
-        tempHistory: this._tempHistory,
+        tempHistory: this._tempHistory, heroView: this._heroView,
       });
       this._bindChart();
       this._ensureCards();

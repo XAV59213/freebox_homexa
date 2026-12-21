@@ -277,7 +277,15 @@ assert.match(deltaPage, /temp-spark/);
 assert.match(deltaPage, /Normal/);
 assert.match(deltaPage, /data-page="box"/);
 assert.equal((deltaPage.match(/data-page="/g) || []).length, 8);
-assert.match(deltaPage, /class="box-svg"/);
+assert.match(deltaPage, /\/freebox_homexa\/img\/delta_server\.webp/);
+assert.match(deltaPage, /loading="lazy"/);
+assert.match(deltaPage, /data-hero="player"/);
+assert.match(deltaPage, /Player Devialet/);
+assert.doesNotMatch(deltaPage, /class="box-svg"/);
+const playerPage = Panel.renderPanelHtml(deltaHass, deltaData, { title: "Freebox Homexa", page: "box", heroView: "player" });
+assert.match(playerPage, /\/freebox_homexa\/img\/delta_player\.webp/);
+assert.match(playerPage, /35 %/);
+assert.doesNotMatch(playerPage, /1739 rpm|1[\s\u00a0\u202f]?739 rpm/);
 assert.doesNotMatch(deltaPage, /Anomalie/);
 
 const sparse = boxFixture("Freebox v7 (r1)", { modelId: "fbxgw7-r1" });
@@ -295,10 +303,16 @@ assert.doesNotMatch(unknownPage, /Freebox Delta/);
 
 const popS = Panel.renderPanelHtml(boxFixture("Freebox Pop S"), Panel.discoverPanelData(boxFixture("Freebox Pop S"), "entry-demo"), { title: "Freebox Homexa", page: "box" });
 assert.match(popS, /Freebox Pop S/);
+assert.match(popS, /\/freebox_homexa\/img\/pop_s\.webp/);
+assert.match(source, /Illustration Pop S d'après l'idée d'Alexandre Feraud/);
 const ultra = Panel.renderPanelHtml(boxFixture("Freebox v9 (r1)"), Panel.discoverPanelData(boxFixture("Freebox v9 (r1)"), "entry-demo"), { title: "Freebox Homexa", page: "box" });
 assert.match(ultra, /Freebox Ultra/);
 const revolution = Panel.renderPanelHtml(boxFixture("Freebox Révolution"), Panel.discoverPanelData(boxFixture("Freebox Révolution"), "entry-demo"), { title: "Freebox Homexa", page: "box" });
 assert.match(revolution, /Freebox Révolution/);
+assert.match(revolution, /class="box-svg"/);
+["delta_server.webp", "delta_player.webp", "pop_s.webp"].forEach((name) => {
+  assert.ok(fs.existsSync(path.join(__dirname, "../custom_components/freebox_homexa/frontend/img", name)), name);
+});
 
 assert.match(source, /loadHistory\(this\._hass, id, 24\)/);
 assert.match(source, /\.narrow \.status-row/);

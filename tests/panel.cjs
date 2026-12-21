@@ -81,6 +81,12 @@ function hassFixture(language) {
     "camera.salon2": { state: "unavailable", attributes: { friendly_name: "Caméra salon" } },
     "binary_sensor.repeater": { state: "on", attributes: { friendly_name: "Répéteur salon En ligne", clients: 3 } },
     "button.reboot": { state: "unknown", attributes: { friendly_name: "Redémarrer" } },
+    "binary_sensor.dect_hook": { state: "off", attributes: { friendly_name: "Combiné 1", handset_id: "1" } },
+    "binary_sensor.dect_ring": { state: "off", attributes: { friendly_name: "Combiné 1 sonne", handset_id: "1" } },
+    "button.dect_on": { state: "unknown", attributes: { friendly_name: "Sonner DECT" } },
+    "button.dect_off": { state: "unknown", attributes: { friendly_name: "Arrêter DECT" } },
+    "button.fxs_on": { state: "unknown", attributes: { friendly_name: "Sonner FXS" } },
+    "button.fxs_off": { state: "unknown", attributes: { friendly_name: "Arrêter FXS" } },
     "sensor.pvr": { state: "1", attributes: { friendly_name: "Enregistrements", homexa_pvr: "scheduled", records: [{ name: "Journal", channel_name: "France 2" }] } },
   };
   const entities = {};
@@ -89,6 +95,9 @@ function hassFixture(language) {
     "sensor.freebox_uptime": "uptime", "sensor.missed": "missed", "sensor.calls": "calls_log",
     "sensor.voicemail": "voicemail_unread", "switch.freebox_wifi": "wifi", "binary_sensor.wifi_box": "wifi_box",
     "binary_sensor.repeater": "repeater_online", "binary_sensor.door": "dws", "button.reboot": "reboot",
+    "binary_sensor.dect_hook": "dect_off_hook", "binary_sensor.dect_ring": "dect_ringing",
+    "button.dect_on": "start_dect_ring", "button.dect_off": "stop_dect_ring",
+    "button.fxs_on": "start_fxs_ring", "button.fxs_off": "stop_fxs_ring",
   };
   Object.keys(states).forEach((id) => {
     entities[id] = { platform: "freebox_homexa", config_entry_id: entry, translation_key: keys[id] || "" };
@@ -143,6 +152,14 @@ const phone = Panel.renderPanelHtml(hass, data, {
   calls: [{ name: "Atelier", type: "missed", new: true, number: "0612345678", datetime: "2026-12-21T08:10:00Z", duration: 42 }],
 });
 assert.match(phone, /Manqué/);
+assert.doesNotMatch(phone, /data-phone-host/);
+assert.match(phone, /Sur le Player/);
+assert.match(phone, /Sur mon téléphone/);
+assert.match(phone, /Supprimer/);
+assert.match(phone, /Combiné 1 · Raccroché/);
+assert.match(phone, /Sonner FXS/);
+assert.doesNotMatch(phone, /Décroché \?/);
+assert.doesNotMatch(phone, /Ajoutez un lecteur/);
 assert.match(phone, /Atelier/);
 assert.match(phone, /06 12 34 56 78/);
 assert.doesNotMatch(phone, /\+33/);
@@ -158,11 +175,14 @@ assert.match(home, /Caméra Salon/);
 assert.equal((home.match(/Caméra [Ss]alon/g) || []).length, 1);
 
 const network = Panel.renderPanelHtml(hass, data, { title: "Freebox Homexa", page: "network" });
+assert.match(network, /data-server-host/);
+assert.doesNotMatch(network, /Freebox Server/);
 assert.match(network, /Répéteur salon/);
 assert.doesNotMatch(network, /Répéteur salon En ligne/);
 
 const tv = Panel.renderPanelHtml(hass, data, { title: "Freebox Homexa", page: "tv" });
 assert.match(tv, /data-tnt-host/);
+assert.match(tv, /embed-card/);
 assert.match(tv, /Freebox Player/);
 assert.match(tv, /35 %/);
 assert.match(tv, />YT</);

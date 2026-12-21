@@ -46,6 +46,8 @@
       dect: "DECT", dectRing: "Ring handsets", dectStop: "Stop ring", batteries: "Batteries", lanPorts: "LAN ports", alertsTitle: "Alerts",
       lastSeen: "Last seen", signal: "Signal", vendor: "Vendor", mac: "MAC", closeSheet: "Close", moreInfo: "Details",
       wifiStateOn: "Wi-Fi on", wifiStateOff: "Wi-Fi off", lowBattery: "Low battery", diskLow: "Disk almost full",
+      handset: "Handset", onHook: "On hook", offHook: "Off hook", hookUnknown: "Hook unknown", ringing: "Ringing",
+      listenPhone: "On my phone", listenPlayer: "On the Player", markVmRead: "Read", deleteVm: "Delete", phoneActions: "Phone",
       chipOnline: "Online", chipOffline: "Disconnected", voicemailUnread: "Unread voicemail",
       ethernet: "Ethernet", repeaterLink: "Repeater", legendDown: "Download", legendUp: "Upload",
       hourAgo: "-60 min", halfHour: "-30 min", now: "Now", shuttersClosedOne: "closed", shuttersClosedMany: "closed", detectorsAlertOne: "open", detectorsAlertMany: "open",
@@ -85,6 +87,8 @@
       dect: "DECT", dectRing: "Sonner les combinés", dectStop: "Arrêter", batteries: "Piles", lanPorts: "Ports LAN", alertsTitle: "Alertes",
       lastSeen: "Vu", signal: "Signal", vendor: "Fabricant", mac: "MAC", closeSheet: "Fermer", moreInfo: "Détails",
       wifiStateOn: "Wi-Fi activé", wifiStateOff: "Wi-Fi désactivé", lowBattery: "Pile faible", diskLow: "Disque presque plein",
+      handset: "Combiné", onHook: "Raccroché", offHook: "Décroché", hookUnknown: "État inconnu", ringing: "Sonne",
+      listenPhone: "Sur mon téléphone", listenPlayer: "Sur le Player", markVmRead: "Lu", deleteVm: "Supprimer", phoneActions: "Téléphone",
       chipOnline: "En ligne", chipOffline: "Déconnecté", voicemailUnread: "Messagerie non lue",
       ethernet: "Ethernet", repeaterLink: "Répéteur", legendDown: "Descendant", legendUp: "Montant",
       hourAgo: "-60 min", halfHour: "-30 min", now: "Maintenant", shuttersClosedOne: "fermé", shuttersClosedMany: "fermés", detectorsAlertOne: "ouvert", detectorsAlertMany: "ouverts",
@@ -124,6 +128,8 @@
       dect: "DECT", dectRing: "Mobilteile rufen", dectStop: "Stopp", batteries: "Batterien", lanPorts: "LAN-Ports", alertsTitle: "Warnungen",
       lastSeen: "Zuletzt", signal: "Signal", vendor: "Hersteller", mac: "MAC", closeSheet: "Schließen", moreInfo: "Details",
       wifiStateOn: "WLAN ein", wifiStateOff: "WLAN aus", lowBattery: "Batterie schwach", diskLow: "Datenträger fast voll",
+      handset: "Mobilteil", onHook: "Aufgelegt", offHook: "Abgenommen", hookUnknown: "Status unbekannt", ringing: "Klingelt",
+      listenPhone: "Auf meinem Telefon", listenPlayer: "Auf dem Player", markVmRead: "Gelesen", deleteVm: "Löschen", phoneActions: "Telefon",
       chipOnline: "Online", chipOffline: "Getrennt", voicemailUnread: "Ungelesene Sprachnachrichten",
       ethernet: "Ethernet", repeaterLink: "Repeater", legendDown: "Download", legendUp: "Upload",
       hourAgo: "-60 Min", halfHour: "-30 Min", now: "Jetzt", shuttersClosedOne: "geschlossen", shuttersClosedMany: "geschlossen", detectorsAlertOne: "offen", detectorsAlertMany: "offen",
@@ -163,6 +169,8 @@
       dect: "DECT", dectRing: "Far squillare", dectStop: "Ferma", batteries: "Batterie", lanPorts: "Porte LAN", alertsTitle: "Avvisi",
       lastSeen: "Visto", signal: "Segnale", vendor: "Produttore", mac: "MAC", closeSheet: "Chiudi", moreInfo: "Dettagli",
       wifiStateOn: "Wi-Fi attivo", wifiStateOff: "Wi-Fi spento", lowBattery: "Batteria scarica", diskLow: "Disco quasi pieno",
+      handset: "Combinato", onHook: "Riagganciato", offHook: "Sganciato", hookUnknown: "Stato sconosciuto", ringing: "Squilla",
+      listenPhone: "Sul mio telefono", listenPlayer: "Sul Player", markVmRead: "Letto", deleteVm: "Elimina", phoneActions: "Telefono",
       chipOnline: "Online", chipOffline: "Disconnesso", voicemailUnread: "Segreteria non letta",
       ethernet: "Ethernet", repeaterLink: "Ripetitore", legendDown: "Download", legendUp: "Upload",
       hourAgo: "-60 min", halfHour: "-30 min", now: "Adesso", shuttersClosedOne: "chiusa", shuttersClosedMany: "chiuse", detectorsAlertOne: "aperto", detectorsAlertMany: "aperti",
@@ -202,6 +210,8 @@
       dect: "DECT", dectRing: "Handsets bellen", dectStop: "Stop", batteries: "Batterijen", lanPorts: "LAN-poorten", alertsTitle: "Meldingen",
       lastSeen: "Gezien", signal: "Signaal", vendor: "Fabrikant", mac: "MAC", closeSheet: "Sluiten", moreInfo: "Details",
       wifiStateOn: "Wi-Fi aan", wifiStateOff: "Wi-Fi uit", lowBattery: "Batterij laag", diskLow: "Schijf bijna vol",
+      handset: "Handset", onHook: "Ingelegd", offHook: "Opgenomen", hookUnknown: "Status onbekend", ringing: "Gaat over",
+      listenPhone: "Op mijn telefoon", listenPlayer: "Op de Player", markVmRead: "Gelezen", deleteVm: "Verwijderen", phoneActions: "Telefoon",
       chipOnline: "Online", chipOffline: "Verbroken", voicemailUnread: "Ongelezen voicemail",
       ethernet: "Ethernet", repeaterLink: "Repeater", legendDown: "Download", legendUp: "Upload",
       hourAgo: "-60 min", halfHour: "-30 min", now: "Nu", shuttersClosedOne: "dicht", shuttersClosedMany: "dicht", detectorsAlertOne: "open", detectorsAlertMany: "open",
@@ -658,24 +668,38 @@
         return `<button class="tile repeater" data-more="${esc(id)}"><span class="dot ${online ? "on" : ""}"></span><strong>${esc(displayName(hass, id))}</strong><small>${esc(online ? t(hass, "online") : t(hass, "offline"))}${clients !== undefined ? ` · ${esc(clients)} ${esc(t(hass, "clients"))}` : ""}</small></button>`;
       }).join("")}</div>` : `<div class="empty-mini">${icon("mdi:access-point-off")}<p>${esc(t(hass, "noRepeater"))}</p></div>`}</section>`;
 
-    const network = `<section class="card"><div class="card-title">${badge("mdi:server")} ${esc(t(hass, "server"))}</div>
-      <div class="metric-grid">
-        <div><small>${esc(t(hass, "ipv4"))}</small><strong>${esc(stateOf(hass, data.ipv4)?.state || "—")}</strong></div>
-        <div><small>${esc(t(hass, "uptime"))}</small><strong>${esc(fmtUptime(hass, stateOf(hass, data.uptime)))}</strong></div>
-        <div><small>${esc(t(hass, "download"))}</small><strong>${esc(fmtRate(hass, down))}</strong></div>
-        <div><small>${esc(t(hass, "upload"))}</small><strong>${esc(fmtRate(hass, up))}</strong></div>
-      </div>
-      ${data.temperatures.map((id) => `<div class="line"><span>${icon("mdi:thermometer")} ${esc(displayName(hass, id))}</span><strong>${esc(stateOf(hass, id)?.state || "—")} °C</strong></div>`).join("")}
-    </section>`;
-
     const vm = stateOf(hass, data.voicemail);
     const messages = Array.isArray(vm?.attributes?.messages) ? vm.attributes.messages : [];
+    const handsetMap = new Map();
+    data.dect.forEach((id) => {
+      const st = stateOf(hass, id);
+      const hid = String(st?.attributes?.handset_id || displayName(hass, id));
+      const row = handsetMap.get(hid) || { id: hid, hook: "", ringing: "" };
+      if (registry(hass, id).translation_key === "dect_off_hook") row.hook = st ? st.state : "";
+      if (registry(hass, id).translation_key === "dect_ringing") row.ringing = st ? st.state : "";
+      handsetMap.set(hid, row);
+    });
+    const phoneActions = (data.dect.length || data.dectStart || data.ringStart) ? `<section class="card"><div class="card-title">${badge("mdi:phone")} ${esc(t(hass, "phoneActions"))}</div>
+      <div class="action-row">
+        ${data.dectStart ? `<button class="action" data-press="${esc(data.dectStart)}">${icon("mdi:phone-classic")}<span>${esc(t(hass, "dectRing"))}</span></button>` : ""}
+        ${data.dectStop ? `<button class="action" data-press="${esc(data.dectStop)}">${icon("mdi:phone-hangup")}<span>${esc(t(hass, "dectStop"))}</span></button>` : ""}
+        ${data.ringStart ? `<button class="action" data-press="${esc(data.ringStart)}">${icon("mdi:phone-ring")}<span>${esc(t(hass, "ringFxs"))}</span></button>` : ""}
+        ${data.ringStop ? `<button class="action" data-press="${esc(data.ringStop)}">${icon("mdi:phone-hangup")}<span>${esc(t(hass, "stopFxs"))}</span></button>` : ""}
+      </div>
+      ${[...handsetMap.values()].map((row) => {
+        const hook = row.hook === "on" ? t(hass, "offHook") : row.hook === "off" ? t(hass, "onHook") : t(hass, "hookUnknown");
+        const ring = row.ringing === "on" ? ` · ${t(hass, "ringing")}` : "";
+        return `<div class="line"><span>${esc(t(hass, "handset"))} ${esc(row.id)} · ${esc(hook)}${esc(ring)}</span></div>`;
+      }).join("")}
+    </section>` : "";
     const phone = `<section class="card phone-card"><div class="card-title">${badge("mdi:phone")} ${esc(t(hass, "recentCalls"))}</div>
       ${view.callsError ? `<p class="muted">${esc(t(hass, "callsUnavailable"))}</p>` : renderCalls(hass, view.calls || [])}
       <div class="card-title subhead">${icon("mdi:voicemail")} ${esc(t(hass, "voicemail"))} <span class="chip">${esc(vm ? vm.state : "0")}</span></div>
       ${messages.length ? messages.slice(0, 6).map((item) => {
         const when = whenLabel(hass, item.date);
-        return `<div class="call"><span class="call-ico">${icon("mdi:voicemail")}</span><div class="call-main"><div class="call-name">${esc(when.day)} ${esc(when.time)}${item.read ? "" : `<span class="badge">${esc(t(hass, "unread"))}</span>`}</div><div class="muted">${esc(durationLabel(item.duration))}</div></div>${item.id && data.players[0] ? `<button class="icon-btn" data-play="${esc(item.id)}" data-player="${esc(data.players[0])}" aria-label="${esc(t(hass, "play"))}">${icon("mdi:play")}</button>` : ""}</div>`;
+        return `<div class="vm-row"><div class="call"><span class="call-ico">${icon("mdi:voicemail")}</span><div class="call-main"><div class="call-name">${esc(when.day)} ${esc(when.time)}${item.read ? "" : `<span class="badge">${esc(t(hass, "unread"))}</span>`}</div><div class="muted">${esc(durationLabel(item.duration))}</div></div></div>
+          ${item.id ? `<div class="action-row"><button class="action" data-listen="${esc(item.id)}">${esc(t(hass, "listenPhone"))}</button>${data.players[0] ? `<button class="action" data-play="${esc(item.id)}" data-player="${esc(data.players[0])}">${esc(t(hass, "listenPlayer"))}</button>` : ""}${item.read ? "" : `<button class="action" data-vm-read="${esc(item.id)}">${esc(t(hass, "markVmRead"))}</button>`}<button class="action danger" data-vm-delete="${esc(item.id)}">${esc(t(hass, "deleteVm"))}</button></div>` : ""}
+          ${view.audioId === item.id && view.audioUrl ? `<audio controls src="${esc(view.audioUrl)}"></audio>` : ""}</div>`;
       }).join("") : `<div class="empty-mini">${icon("mdi:voicemail")}<p>${esc(t(hass, "noVoicemail"))}</p></div>`}
     </section>`;
 
@@ -732,7 +756,7 @@
       </div>
       <div class="num-pad">${["1","2","3","4","5","6","7","8","9","0"].map((digit) => `<button type="button" class="remote-key" data-remote="${digit}" data-player="${esc(playerId)}" aria-label="${digit}"><span>${digit}</span></button>`).join("")}</div>
     </section>` : "";
-    const tntHost = `<div class="tnt-host" data-tnt-host="1"><p class="muted tnt-fallback">${esc(t(hass, "tntMissing"))}</p></div>`;
+    const tntHost = `<section class="card embed-card"><div class="tnt-host" data-tnt-host="1"><p class="muted tnt-fallback">${esc(t(hass, "tntMissing"))}</p></div></section>`;
 
     const actions = `<section class="card"><div class="card-title">${badge("mdi:lightning-bolt")} ${esc(t(hass, "actions"))}</div>
       <div class="action-group"><small>${esc(t(hass, "groupFreebox"))}</small><div class="action-row">${data.reboot ? `<button class="action danger" data-confirm="reboot" data-entity="${esc(data.reboot)}">${icon("mdi:restart")}<span>${esc(t(hass, "reboot"))}</span></button>` : ""}<button class="action" data-confirm="reload">${icon("mdi:reload")}<span>${esc(t(hass, "reload"))}</span></button></div></div>
@@ -749,10 +773,6 @@
     const phoneSummary = `<section class="card"><div class="card-title">${badge("mdi:phone")} ${esc(t(hass, "recentCalls"))}</div>${view.callsError ? `<p class="muted">${esc(t(hass, "callsUnavailable"))}</p>` : renderCalls(hass, (view.calls || []).slice(0, 3))}</section>`;
     const lanCard = data.lanPorts.length ? `<section class="card"><div class="card-title">${badge("mdi:ethernet")} ${esc(t(hass, "lanPorts"))}</div>${data.lanPorts.map((id) => `<button class="line" data-more="${esc(id)}"><span>${esc(displayName(hass, id))}</span><strong>${esc(stateLabel(hass, stateOf(hass, id)))}</strong></button>`).join("")}</section>` : "";
     const batteryCard = data.batteries.length ? `<section class="card"><div class="card-title">${badge("mdi:battery")} ${esc(t(hass, "batteries"))}</div>${data.batteries.map((id) => `<button class="line" data-more="${esc(id)}"><span>${esc(displayName(hass, id))}</span><strong>${esc(stateOf(hass, id)?.state || "—")} %</strong></button>`).join("")}</section>` : "";
-    const dectCard = (data.dect.length || data.dectStart) ? `<section class="card"><div class="card-title">${badge("mdi:phone-classic")} ${esc(t(hass, "dect"))}</div>
-      ${data.dect.map((id) => `<button class="line" data-more="${esc(id)}"><span>${esc(displayName(hass, id))}</span><strong>${esc(stateLabel(hass, stateOf(hass, id)))}</strong></button>`).join("")}
-      <div class="action-row">${data.dectStart ? `<button class="action" data-press="${esc(data.dectStart)}">${icon("mdi:phone-classic")}<span>${esc(t(hass, "dectRing"))}</span></button>` : ""}${data.dectStop ? `<button class="action" data-press="${esc(data.dectStop)}">${icon("mdi:phone-hangup")}<span>${esc(t(hass, "dectStop"))}</span></button>` : ""}</div>
-    </section>` : "";
     const alertBlock = data.alerts.length ? `<section class="card"><div class="card-title">${badge("mdi:alert-outline", "warn")} ${esc(t(hass, "alertsTitle"))}</div>${data.alerts.map((item) => `<button class="alert ${item.severity}" data-more="${esc(item.id)}">${icon("mdi:alert-outline")}<span>${esc(item.title)}</span></button>`).join("")}</section>` : "";
     const sheetItem = data.devices.find((item) => item.id === view.sheetId);
     const sheet = sheetItem ? `<div class="modal"><div class="dialog card"><h2>${esc(sheetItem.name)}</h2>
@@ -765,10 +785,10 @@
     </div></div>` : "";
     const pages = {
       overview: `${kpis}${alertBlock}<div class="overview-grid">${chartCard}${homeSummary}${phoneSummary}${devices}${actions}</div>`,
-      network: `<div data-server-host="1"></div>${network}${lanCard}${repeaters}`,
+      network: `<section class="card embed-card"><div data-server-host="1"></div></section>${lanCard}${repeaters}`,
       devices,
       wifi: `${wifiCard}${repeaters}`,
-      phone: `<div data-phone-host="1"></div>${dectCard}${phone}`,
+      phone: `${phoneActions}${phone}`,
       home: `${home}${batteryCard}`,
       tv: `${tntHost}${playerCard}${remoteCard}`,
     };
@@ -877,7 +897,7 @@
     .chip-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
     .device-name { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; line-height:1.25; }
     .action.on { border-color:var(--success-color,#16a34a); color:var(--success-color,#16a34a); }
-    .embed-host, [data-server-host], [data-phone-host] { display:block; margin-bottom:12px; }
+    [data-server-host], [data-tnt-host] { display:block; }
     .player-head { font-size:16px; margin-bottom:8px; }
     .player-volume { display:flex; align-items:center; gap:8px; margin:8px 0; }
     .player-volume input { flex:1; min-width:0; }
@@ -890,7 +910,10 @@
     .remote-pad { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
     .remote-key { min-height:52px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:11px; font-weight:700; padding:6px 2px; }
     .num-pad { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-top:8px; }
-    .tnt-host { margin-bottom:12px; max-width:100%; overflow-x:auto; } .tnt-host homexa-tnt-card, .tnt-host ha-card { display:block; max-width:100%; }
+    .tnt-host { max-width:100%; overflow-x:auto; } .tnt-host homexa-tnt-card, .tnt-host ha-card, [data-server-host] ha-card, [data-server-host] .card { display:block; max-width:100%; }
+    .embed-card { padding:8px; overflow:hidden; }
+    .vm-row { padding:8px 0; border-top:1px solid var(--divider-color,rgba(128,128,128,.12)); }
+    .vm-row audio { width:100%; margin-top:8px; }
     @media (max-width: 1100px) { .kpi-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
     @media (max-width: 860px) { .layout, .overview-grid { grid-template-columns:1fr; } .span-2 { grid-column:auto; } .kpi-grid { grid-template-columns:1fr 1fr; } }
     @media (max-width: 420px) { .kpi-value { font-size:18px; } .shell { padding-left:10px; padding-right:10px; } }
@@ -911,10 +934,11 @@
       this._playerId = "";
       this._tntCard = null;
       this._serverCard = null;
-      this._phoneCard = null;
       this._sortKey = "name";
       this._linkFilter = "";
       this._sheetId = "";
+      this._audioId = "";
+      this._audioUrl = "";
       this._rootEl.addEventListener("click", (ev) => this._onClick(ev));
       this._rootEl.addEventListener("input", (ev) => this._onInput(ev));
       this._rootEl.addEventListener("change", (ev) => this._onChange(ev));
@@ -939,6 +963,7 @@
       if (btn.dataset.sort) { this._sortKey = btn.dataset.sort; this._render(); return; }
       if (btn.dataset.sheet) { this._sheetId = btn.dataset.sheet; this._render(); return; }
       if (btn.dataset.action === "sheet-close") { this._sheetId = ""; this._render(); return; }
+      if (btn.dataset.play && btn.dataset.player && this._hass && this._hass.callService) { this._hass.callService(DOMAIN, "play_voicemail", { id: btn.dataset.play, entity_id: btn.dataset.player }); return; }
       if (btn.dataset.player && !btn.dataset.remote) { this._playerId = btn.dataset.player; this._render(); return; }
       if (btn.dataset.entry) { this._entryId = btn.dataset.entry; this._historyKey = ""; this._callsKey = ""; this._render(); this._refreshRemote(); return; }
       if (btn.dataset.action === "offline") { this._showOffline = !this._showOffline; this._render(); return; }
@@ -947,7 +972,9 @@
       if (btn.dataset.action === "confirm-no") { this._confirm = ""; this._render(); return; }
       if (btn.dataset.action === "confirm-yes") { this._runConfirm(); return; }
       if (!this._hass || !this._hass.callService) return;
-      if (btn.dataset.play && btn.dataset.player) { this._hass.callService(DOMAIN, "play_voicemail", { id: btn.dataset.play, entity_id: btn.dataset.player }); return; }
+      if (btn.dataset.listen) { this._listenVoicemail(btn.dataset.listen); return; }
+      if (btn.dataset.vmRead) { this._hass.callService(DOMAIN, "mark_voicemail_read", { id: btn.dataset.vmRead }); return; }
+      if (btn.dataset.vmDelete) { this._hass.callService(DOMAIN, "delete_voicemail", { id: btn.dataset.vmDelete }); return; }
       if (btn.dataset.action === "wifi" && btn.dataset.entity) {
         const st = stateOf(this._hass, btn.dataset.entity);
         if (st && st.state === "on") { this._confirm = "wifi"; this._confirmEntity = btn.dataset.entity; this._render(); return; }
@@ -972,6 +999,18 @@
       const value = Number(input.value);
       if (!Number.isFinite(value)) return;
       this._hass.callService("media_player", "volume_set", { entity_id: input.dataset.volume, volume_level: value / 100 });
+    }
+    async _listenVoicemail(id) {
+      if (!this._hass || typeof this._hass.callWS !== "function") return;
+      try {
+        const res = await this._hass.callWS({ type: "freebox_homexa/voicemails", action: "audio_url", message_id: id, codec: "mp3" });
+        this._audioId = id;
+        this._audioUrl = res && typeof res.url === "string" ? res.url : "";
+      } catch (err) {
+        this._audioId = "";
+        this._audioUrl = "";
+      }
+      this._render();
     }
     _sendRemote(playerId, code) {
       if (!this._hass || !this._hass.callService) return;
@@ -1002,7 +1041,6 @@
     }
     _ensureCards() {
       if (!customElements.get("freebox-server-card")) this._loadCard("freebox-server-card.js", "homexaServer");
-      if (!customElements.get("homexa-phone-card")) this._loadCard("homexa-phone-card.js", "homexaPhone");
       if (customElements.get("homexa-tnt-card")) return;
       if (document.querySelector("script[data-homexa-tnt]")) return;
       const script = document.createElement("script");
@@ -1024,7 +1062,7 @@
       if (!customElements.get("homexa-tnt-card")) return;
       if (!this._tntCard) {
         this._tntCard = document.createElement("homexa-tnt-card");
-        this._tntCard.setConfig({ carousel: true, columns: 2, favorite_channels: this._favoriteChannels(), show_recordings: true });
+        this._tntCard.setConfig({ carousel: true, columns: 2, favorite_channels: this._favoriteChannels(), show_recordings: true, media_player: this._playerId || "" });
         this._tntCard.addEventListener("config-changed", (ev) => {
           const favs = ev.detail && ev.detail.config && ev.detail.config.favorite_channels;
           if (!Array.isArray(favs)) return;
@@ -1033,7 +1071,15 @@
       }
       host.textContent = "";
       host.appendChild(this._tntCard);
+      this._flattenEmbed(this._tntCard);
       this._tntCard.hass = this._hass;
+    }
+    _flattenEmbed(card) {
+      if (!card || !card.shadowRoot || card.shadowRoot.querySelector("style[data-panel-embed]")) return;
+      const style = document.createElement("style");
+      style.setAttribute("data-panel-embed", "1");
+      style.textContent = "ha-card{box-shadow:none!important;border:0!important;background:transparent!important;padding:4px 6px!important;}";
+      card.shadowRoot.appendChild(style);
     }
     _mountHost(selector, tag, current, config) {
       const host = this._rootEl.querySelector(selector);
@@ -1045,6 +1091,7 @@
       }
       host.textContent = "";
       host.appendChild(card);
+      this._flattenEmbed(card);
       card.hass = this._hass;
       return card;
     }
@@ -1079,19 +1126,19 @@
       if (!this._hass) return;
       const data = discoverPanelData(this._hass, this._entryId);
       if (!this._entryId && data.entries.length) this._entryId = data.entries[0];
-      [this._tntCard, this._serverCard, this._phoneCard].forEach((card) => { if (card && card.parentNode) card.parentNode.removeChild(card); });
+      [this._tntCard, this._serverCard].forEach((card) => { if (card && card.parentNode) card.parentNode.removeChild(card); });
       if (!this._playerId && data.players.length) this._playerId = data.players[0];
       this._rootEl.innerHTML = renderPanelHtml(this._hass, data, {
         narrow: this._narrow, title: this._title(), query: this._query, showOffline: this._showOffline,
         entryId: this._entryId, page: this._page, historyDown: this._historyDown, historyUp: this._historyUp,
         calls: this._calls, callsError: this._callsError, confirm: this._confirm, loading: this._loading,
+        audioId: this._audioId, audioUrl: this._audioUrl,
         playerId: this._playerId, sortKey: this._sortKey, linkFilter: this._linkFilter, sheetId: this._sheetId,
       });
       this._bindChart();
       this._ensureCards();
       this._mountTnt();
       this._serverCard = this._mountHost("[data-server-host]", "freebox-server-card", this._serverCard, { entry_id: this._entryId });
-      this._phoneCard = this._mountHost("[data-phone-host]", "homexa-phone-card", this._phoneCard, { title: "Téléphone", show_calls: true, show_number: false, config_entry: this._entryId });
     }
     _bindChart() {
       const wrap = this._rootEl.querySelector("[data-chart]");

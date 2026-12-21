@@ -9,3 +9,9 @@ PyYAML==6.0.3
 probatio==0.13.0
 # Camera platform requirement from HA 2026.10.4 manifest.
 PyTurboJPEG==1.8.3
+# home-assistant-bluetooth 2.0.0 only requires habluetooth>=4.0. habluetooth
+# 10.0.0 removed util.recover_adapter, which pytest-homeassistant-custom-component
+# 0.13.375 still patches. Keep the versions from the last green HA CI.
+habluetooth==7.3.0
+bluetooth-auto-recovery==1.6.4
+btsocket==0.3.0

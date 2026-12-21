@@ -115,9 +115,13 @@ const overview = Panel.renderPanelHtml(hass, data, {
 assert.match(overview, /Freebox Homexa/);
 assert.match(overview, /Téléchargement/);
 assert.match(overview, /Redémarrer/);
-assert.match(overview, /polyline/);
+assert.match(overview, /842,4 ko\/s/);
+assert.match(overview, /Messagerie non lue/);
+assert.match(overview, /mdi:shield-home/);
+assert.match(overview, /Descendant/);
 assert.match(overview, /ha-icon/);
 assert.match(overview, /Vue d(&#39;|')ensemble/);
+assert.doesNotMatch(overview, /kB\/s/);
 
 const devices = Panel.renderPanelHtml(hass, data, { title: "Freebox Homexa", page: "devices" });
 assert.match(devices, /Téléphone salon/);
@@ -165,6 +169,7 @@ const multiHtml = Panel.renderPanelHtml(multi, multiData, { title: "Freebox Home
 assert.match(multiHtml, /Freebox 1/);
 assert.match(multiHtml, /Freebox 2/);
 
+assert.match(source, /--paper-font-body1_-_font-family, var\(--ha-font-family-body, Roboto, system-ui, sans-serif\)/);
 assert.match(source, /--primary-background-color/);
 assert.match(source, /--card-background-color/);
 assert.match(source, /safe-area-inset/);

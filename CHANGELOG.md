@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Panneau latéral : refonte visuelle au niveau du panneau Chauffage. Navigation, indicateurs, graphiques de débit, tuiles Maison, appareils en ligne d'abord, appels traduits et groupés, actions groupées. Design adapté du panneau electric_heater de [XAV59213/chauffage](https://github.com/XAV59213/chauffage).
+- Panneau latéral : refonte visuelle au niveau du panneau Chauffage. Police Home Assistant, icônes MDI, en-tête, indicateurs séparés, graphique de débit, tuiles Maison, appareils en ligne d'abord, appels traduits et groupés, actions groupées. Design adapté du panneau electric_heater de [XAV59213/chauffage](https://github.com/XAV59213/chauffage).
 
 ## 28.8.117 — 2026-12-21
 

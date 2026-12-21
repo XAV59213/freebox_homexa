@@ -49,6 +49,17 @@ CALLS_CARD_FILENAME = "homexa-calls-card.js"
 PHONE_CARD_FILENAME = "homexa-phone-card.js"
 SERVER_CARD_FILENAME = "freebox-server-card.js"
 PVR_CARD_FILENAME = "homexa-pvr-card.js"
+# Panneau latéral Home Assistant (barre de gauche), désactivé par défaut.
+PANEL_FILENAME = "freebox-homexa-panel.js"
+PANEL_URL_PATH = "freebox-homexa"
+PANEL_COMPONENT_NAME = "freebox-homexa-panel"
+PANEL_ICON = "mdi:router-wireless"
+CONF_PANEL_ENABLED = "panel_enabled"
+DEFAULT_PANEL_ENABLED = False
+CONF_PANEL_TITLE = "panel_title"
+DEFAULT_PANEL_TITLE = "Freebox Homexa"
+CONF_PANEL_ADMIN_ONLY = "panel_admin_only"
+DEFAULT_PANEL_ADMIN_ONLY = False
 
 # Options (Paramètres → Intégration → Configurer)
 CONF_TRACK_LAN_CLIENTS = "track_lan_clients"

@@ -112,12 +112,18 @@
           "remote_code": "Code télécommande Player",
           "player_host": "Adresse du Player",
           "event_include_number": "Inclure le numéro dans les événements",
-          "voicemail_player_enabled": "Lecture de la messagerie sur un lecteur"
+          "voicemail_player_enabled": "Lecture de la messagerie sur un lecteur",
+          "panel_enabled": "Afficher le panneau latéral",
+          "panel_title": "Titre du panneau latéral",
+          "panel_admin_only": "Administrateurs uniquement"
         },
         "data_description": {
           "track_lan_clients": "Désactivez si la présence est déjà gérée par une autre intégration.",
           "event_include_number": "Décoché par défaut. Les événements d'appel manqué et de nouveau message vocal utilisent le nom du contact, ou Inconnu, sans numéro.",
           "voicemail_player_enabled": "Activé par défaut. Décochez pour masquer le bouton du lecteur sur la carte Téléphone et refuser play_voicemail. L'écoute sur le téléphone reste disponible.",
+          "panel_enabled": "Désactivé par défaut. Ajoute une entrée Freebox Homexa dans la barre latérale de Home Assistant.",
+          "panel_title": "Nom affiché dans la barre latérale. Vide : Freebox Homexa.",
+          "panel_admin_only": "Désactivé par défaut. Activé : seuls les administrateurs voient le panneau.",
           "create_wifi_sensors": "Le RSSI est ajouté dès qu'un client est vu en Wi-Fi, y compris après la première config.",
           "create_lan_devices": "Activé : chaque client est rangé sous Réseau › Amazon, Téléphones, Ordinateurs, TV & multimédia, Objets connectés, Consoles, Imprimantes ou Autres. Désactivé : tracker et RSSI restent des entités seules et les appareils clients existants sont retirés au rechargement.",
           "home_poll_interval": "PIR, contacts, alarme et volets. Désactivez l'intégration officielle Freebox avant de passer à 5 s.",

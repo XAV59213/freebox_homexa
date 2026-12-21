@@ -112,12 +112,18 @@
           "remote_code": "Afstandsbedieningscode van de Player",
           "player_host": "Player-adres",
           "event_include_number": "Telefoonnummer in gebeurtenissen opnemen",
-          "voicemail_player_enabled": "Voicemail afspelen op een mediaspeler"
+          "voicemail_player_enabled": "Voicemail afspelen op een mediaspeler",
+          "panel_enabled": "Zijpaneel tonen",
+          "panel_title": "Titel van het zijpaneel",
+          "panel_admin_only": "Alleen beheerders"
         },
         "data_description": {
           "track_lan_clients": "Schakel dit uit als aanwezigheid al door een andere integratie wordt afgehandeld.",
           "event_include_number": "Standaard uit. Gebeurtenissen voor gemiste oproepen en nieuwe voicemail gebruiken de contactnaam, of Inconnu, en bevatten het nummer niet.",
           "voicemail_player_enabled": "Standaard aan. Zet het uit om de Player-knop op de telefoonkaart te verbergen en play_voicemail te weigeren. Luisteren op de telefoon blijft beschikbaar.",
+          "panel_enabled": "Standaard uit. Voegt een item Freebox Homexa toe aan de zijbalk van Home Assistant.",
+          "panel_title": "Naam in de zijbalk. Leeg herstelt Freebox Homexa.",
+          "panel_admin_only": "Standaard uit. Aan: alleen beheerders zien het zijpaneel.",
           "create_wifi_sensors": "RSSI wordt toegevoegd wanneer een client op Wi-Fi wordt gezien, ook na de eerste installatie.",
           "create_lan_devices": "Aan: elke client wordt ingedeeld onder Netwerk › Amazon, Telefoons, Computers, Tv en media, Slimme apparaten, Consoles, Printers of Overige. Uit: tracker en RSSI blijven zelfstandige entiteiten en bestaande clientapparaten worden bij opnieuw laden verwijderd.",
           "home_poll_interval": "PIR, contacten, alarm en rolluiken. Schakel de officiële Freebox-integratie uit voordat je 5 s gebruikt.",

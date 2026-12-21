@@ -15,6 +15,7 @@
     "http",
     "media_source",
     "frontend",
+    "panel_custom",
     "websocket_api"
   ],
   "documentation": "https://github.com/XAV59213/freebox_homexa",

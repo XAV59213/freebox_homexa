@@ -112,12 +112,18 @@
           "remote_code": "Player remote code",
           "player_host": "Player address",
           "event_include_number": "Include the phone number in events",
-          "voicemail_player_enabled": "Play voicemail on a media player"
+          "voicemail_player_enabled": "Play voicemail on a media player",
+          "panel_enabled": "Show the sidebar panel",
+          "panel_title": "Sidebar panel title",
+          "panel_admin_only": "Administrators only"
         },
         "data_description": {
           "track_lan_clients": "Disable this if presence is already handled by another integration.",
           "event_include_number": "Off by default. Missed-call and new-voicemail events use the contact name, or Inconnu, and do not include the number.",
           "voicemail_player_enabled": "On by default. Turn off to hide the player button on the Phone card and refuse play_voicemail. Listening on the phone stays available.",
+          "panel_enabled": "Off by default. Adds a Freebox Homexa entry to the Home Assistant sidebar.",
+          "panel_title": "Name shown in the sidebar. Empty restores Freebox Homexa.",
+          "panel_admin_only": "Off by default. When on, only administrators see the sidebar panel.",
           "create_wifi_sensors": "RSSI is added when a client is seen on Wi-Fi, including after the first setup.",
           "create_lan_devices": "On: each client is filed under Network › Amazon, Phones, Computers, TV & media, Smart devices, Consoles, Printers or Other. Off: tracker and RSSI stay standalone entities and existing client devices are removed on reload.",
           "home_poll_interval": "PIR, contacts, alarm and shutters. Disable the official Freebox integration before using 5 s.",

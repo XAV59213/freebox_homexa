@@ -71,7 +71,7 @@ pas autorisé par ce mandat. Pas de demande cosmétique bloquante.
 ## D — treize réserves formelles documentaires, contenu local disponible
 
 Chaque règle ci-dessous a sa preuve précise et ses limites dans la
-[matrice](quality-scale-proof-matrix.md) et le [guide](guide-utilisateur.md).
+[matrice](../quality-scale-proof-matrix.md) et le [guide](guide-utilisateur.md).
 Leur réserve est **placement/revue home-assistant.io explicitement demandé par
 les sources officielles**, pas absence générale du contenu. L’autoévaluation
 custom peut décrire sa conformité locale sans revendiquer certification ou

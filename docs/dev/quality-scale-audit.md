@@ -755,7 +755,7 @@ un manque de quantité de tests.
 
 ## Lot 4 — camera/cover/switch et minimum de validation par règle
 
-[Matrice complète des 54 règles](quality-scale-proof-matrix.md) : pour chaque règle,
+[Matrice complète des 54 règles](../quality-scale-proof-matrix.md) : pour chaque règle,
 preuve acquise et minimum restant, en distinguant travail local compatible, réserve
 formelle documentaire, migration sensible et limite SDK. Les **39 todo** ne sont
 pas tous bloqués. **13 done / 39 todo / 2 exempt** reste le compte exact.

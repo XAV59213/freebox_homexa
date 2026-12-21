@@ -36,7 +36,7 @@ from .const import (
     option_enabled,
     option_home_poll_interval,
 )
-from .frontend import JSModuleRegistration
+from .frontend import JSModuleRegistration, async_sync_panel
 from .device_groups import (
     CONF_DEVICE_GROUP_OVERRIDES,
     async_cleanup_lan_client_devices_once,
@@ -372,6 +372,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: FreeboxConfigEntry) -> b
     )
 
     setup_complete = True
+    # including_entry : l'entrée en cours de setup n'est pas encore dans
+    # async_loaded_entries, sinon le panneau serait retiré au démarrage.
+    await async_sync_panel(hass, including_entry=entry)
     _LOGGER.info("Freebox Homexa prêt")
     return True
 
@@ -406,6 +409,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: FreeboxConfigEntry) -> 
     await async_unload_pvr(hass, entry)
     if router is not None:
         await router.close()
+    await async_sync_panel(hass, excluding_entry_id=entry.entry_id)
     # Services enregistrés une fois dans async_setup : conservés (ils renvoient une
     # erreur traduite tant qu'aucune entrée n'est chargée). Rappels TNT conservés.
     return True

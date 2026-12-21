@@ -112,12 +112,18 @@
           "remote_code": "Fernbedienungscode des Players",
           "player_host": "Player-Adresse",
           "event_include_number": "Telefonnummer in Ereignisse aufnehmen",
-          "voicemail_player_enabled": "Sprachnachricht auf einem Mediaplayer wiedergeben"
+          "voicemail_player_enabled": "Sprachnachricht auf einem Mediaplayer wiedergeben",
+          "panel_enabled": "Seitenleiste anzeigen",
+          "panel_title": "Titel der Seitenleiste",
+          "panel_admin_only": "Nur Administratoren"
         },
         "data_description": {
           "track_lan_clients": "Deaktivieren, wenn die Anwesenheit bereits von einer anderen Integration übernommen wird.",
           "event_include_number": "Standardmäßig aus. Ereignisse für verpasste Anrufe und neue Sprachnachrichten verwenden den Kontaktnamen oder Inconnu und enthalten die Nummer nicht.",
           "voicemail_player_enabled": "Standardmäßig ein. Ausschalten, um die Player-Schaltfläche auf der Telefonkarte auszublenden und play_voicemail abzulehnen. Das Anhören am Telefon bleibt möglich.",
+          "panel_enabled": "Standardmäßig aus. Fügt einen Eintrag Freebox Homexa in der Seitenleiste von Home Assistant hinzu.",
+          "panel_title": "Name in der Seitenleiste. Leer stellt Freebox Homexa wieder her.",
+          "panel_admin_only": "Standardmäßig aus. Eingeschaltet sehen nur Administratoren die Seitenleiste.",
           "create_wifi_sensors": "Der RSSI wird hinzugefügt, sobald ein Client im WLAN gesehen wird, auch nach der ersten Einrichtung.",
           "create_lan_devices": "Ein: jeder Client wird unter Netzwerk › Amazon, Telefone, Computer, TV und Medien, smarte Geräte, Konsolen, Drucker oder Sonstige eingeordnet. Aus: Tracker und RSSI bleiben eigenständige Entitäten und vorhandene Client-Geräte werden beim Neuladen entfernt.",
           "home_poll_interval": "PIR, Kontakte, Alarm und Rollläden. Deaktivieren Sie die offizielle Freebox-Integration, bevor Sie 5 s verwenden.",

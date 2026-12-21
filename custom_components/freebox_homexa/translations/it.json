@@ -112,12 +112,18 @@
           "remote_code": "Codice telecomando del Player",
           "player_host": "Indirizzo del Player",
           "event_include_number": "Includi il numero di telefono negli eventi",
-          "voicemail_player_enabled": "Riproduci il messaggio vocale su un lettore multimediale"
+          "voicemail_player_enabled": "Riproduci il messaggio vocale su un lettore multimediale",
+          "panel_enabled": "Mostra il pannello laterale",
+          "panel_title": "Titolo del pannello laterale",
+          "panel_admin_only": "Solo amministratori"
         },
         "data_description": {
           "track_lan_clients": "Disattiva se la presenza è già gestita da un'altra integrazione.",
           "event_include_number": "Disattivato per impostazione predefinita. Gli eventi di chiamata persa e di nuovo messaggio vocale usano il nome del contatto, oppure Inconnu, e non includono il numero.",
           "voicemail_player_enabled": "Attivato per impostazione predefinita. Disattivalo per nascondere il pulsante del Player nella scheda Telefono e rifiutare play_voicemail. L'ascolto sul telefono resta disponibile.",
+          "panel_enabled": "Disattivato per impostazione predefinita. Aggiunge una voce Freebox Homexa nella barra laterale di Home Assistant.",
+          "panel_title": "Nome mostrato nella barra laterale. Vuoto ripristina Freebox Homexa.",
+          "panel_admin_only": "Disattivato per impostazione predefinita. Se attivo, solo gli amministratori vedono il pannello.",
           "create_wifi_sensors": "L'RSSI viene aggiunto quando un client è visto in Wi-Fi, anche dopo la prima configurazione.",
           "create_lan_devices": "Attivato: ogni client è inserito sotto Rete › Amazon, Telefoni, Computer, TV e media, Dispositivi smart, Console, Stampanti o Altro. Disattivato: tracker e RSSI restano entità autonome e i dispositivi client esistenti vengono rimossi al ricaricamento.",
           "home_poll_interval": "PIR, contatti, allarme e tapparelle. Disattiva l'integrazione Freebox ufficiale prima di usare 5 s.",

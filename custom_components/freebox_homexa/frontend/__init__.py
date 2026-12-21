@@ -1,16 +1,19 @@
-"""Register the Lovelace Homexa card with Home Assistant."""
+"""Register the Lovelace Homexa card and the optional sidebar panel."""
 
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 
+import hashlib
 import logging
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from aiohttp import web
 
+from homeassistant.components import frontend, panel_custom
 from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.config_entries import ConfigEntry
 if TYPE_CHECKING:
     from homeassistant.helpers.http import HomeAssistantView
     from homeassistant.components.http.server import StaticPathConfig
@@ -24,6 +27,17 @@ from homeassistant.helpers.event import async_call_later
 from ..const import (
     CALLS_CARD_FILENAME,
     CARD_FILENAME,
+    CONF_PANEL_ADMIN_ONLY,
+    CONF_PANEL_ENABLED,
+    CONF_PANEL_TITLE,
+    DEFAULT_PANEL_ADMIN_ONLY,
+    DEFAULT_PANEL_ENABLED,
+    DEFAULT_PANEL_TITLE,
+    DOMAIN,
+    PANEL_COMPONENT_NAME,
+    PANEL_FILENAME,
+    PANEL_ICON,
+    PANEL_URL_PATH,
     PHONE_CARD_FILENAME,
     SERVER_CARD_FILENAME,
     STATIC_CARD_PATH,
@@ -183,3 +197,128 @@ class JSModuleRegistration:
 
         await resources.async_create_item({"res_type": "module", "url": versioned_static})
         _LOGGER.info("Carte Lovelace Homexa enregistrée : %s", versioned_static)
+
+
+def _option_bool(entry: ConfigEntry, key: str, default: bool) -> bool:
+    """Lit une option booléenne du panneau. Absente = défaut (opt-in)."""
+    raw = entry.options.get(key, default)
+    return raw is True if isinstance(raw, bool) else default
+
+
+def _option_title(entry: ConfigEntry) -> str:
+    raw = entry.options.get(CONF_PANEL_TITLE, DEFAULT_PANEL_TITLE)
+    if not isinstance(raw, str):
+        return DEFAULT_PANEL_TITLE
+    cleaned = raw.strip()
+    return cleaned or DEFAULT_PANEL_TITLE
+
+
+async def _ensure_static_path(hass: HomeAssistant) -> None:
+    """Sert le dossier frontend, y compris si l'enregistrement des cartes a été sauté."""
+    domain_data = hass.data.setdefault(DOMAIN, {})
+    if domain_data.get("_panel_static_registered") or getattr(hass, "http", None) is None:
+        return
+    try:
+        await hass.http.async_register_static_paths(
+            [StaticPathConfig(URL_BASE, str(Path(__file__).parent), False)]
+        )
+    except RuntimeError:
+        _LOGGER.debug("Chemin statique déjà enregistré : %s", URL_BASE)
+    domain_data["_panel_static_registered"] = True
+
+
+async def panel_version(hass: HomeAssistant) -> str:
+    """Version de l'intégration plus empreinte du JS du panneau."""
+    path = Path(__file__).parent / PANEL_FILENAME
+    try:
+        content = await hass.async_add_executor_job(path.read_bytes)
+    except OSError:
+        return VERSION
+    return f"{VERSION}-{hashlib.sha256(content).hexdigest()[:8]}"
+
+
+def async_unregister_panel(hass: HomeAssistant) -> None:
+    """Retire le panneau latéral s'il a été enregistré par cette intégration."""
+    domain_data = hass.data.setdefault(DOMAIN, {})
+    if not domain_data.get("_panel_registered"):
+        return
+    frontend.async_remove_panel(hass, PANEL_URL_PATH)
+    domain_data["_panel_registered"] = False
+    domain_data.pop("_panel_config", None)
+
+
+async def async_register_panel(
+    hass: HomeAssistant,
+    *,
+    enabled: bool = DEFAULT_PANEL_ENABLED,
+    title: str = DEFAULT_PANEL_TITLE,
+    require_admin: bool = DEFAULT_PANEL_ADMIN_ONLY,
+) -> bool:
+    """Enregistre ou retire le panneau latéral selon les options."""
+    if not enabled:
+        async_unregister_panel(hass)
+        return False
+    if getattr(hass, "http", None) is None:
+        return False
+    await _ensure_static_path(hass)
+    clean_title = str(title or DEFAULT_PANEL_TITLE).strip() or DEFAULT_PANEL_TITLE
+    ver = await panel_version(hass)
+    desired = (clean_title, bool(require_admin), ver)
+    domain_data = hass.data.setdefault(DOMAIN, {})
+    if domain_data.get("_panel_registered"):
+        if domain_data.get("_panel_config") == desired:
+            return True
+        frontend.async_remove_panel(hass, PANEL_URL_PATH)
+        domain_data["_panel_registered"] = False
+    try:
+        await panel_custom.async_register_panel(
+            hass,
+            webcomponent_name=PANEL_COMPONENT_NAME,
+            frontend_url_path=PANEL_URL_PATH,
+            sidebar_title=clean_title,
+            sidebar_icon=PANEL_ICON,
+            module_url=f"{URL_BASE}/{PANEL_FILENAME}?v={ver}",
+            require_admin=bool(require_admin),
+            embed_iframe=False,
+            config={},
+        )
+    except ValueError:
+        _LOGGER.warning("Impossible d'enregistrer le panneau latéral /%s", PANEL_URL_PATH)
+        return False
+    domain_data["_panel_registered"] = True
+    domain_data["_panel_config"] = desired
+    return True
+
+
+async def async_sync_panel(
+    hass: HomeAssistant,
+    *,
+    excluding_entry_id: str | None = None,
+    including_entry: ConfigEntry | None = None,
+) -> None:
+    """Synchronise le panneau unique avec les entrées Homexa chargées.
+
+    `including_entry` : entrée en cours de setup, pas encore renvoyée par
+    `async_loaded_entries` (sinon le panneau serait retiré au démarrage).
+    Le panneau est affiché si au moins une entrée chargée a panel_enabled.
+    Titre et admin_only viennent de la première entrée activée.
+    """
+    loaded = list(hass.config_entries.async_loaded_entries(DOMAIN))
+    if including_entry is not None and all(
+        item.entry_id != including_entry.entry_id for item in loaded
+    ):
+        loaded.append(including_entry)
+    remaining = [item for item in loaded if item.entry_id != excluding_entry_id]
+    enabled_entries = [
+        item for item in remaining if _option_bool(item, CONF_PANEL_ENABLED, DEFAULT_PANEL_ENABLED)
+    ]
+    if not enabled_entries:
+        async_unregister_panel(hass)
+        return
+    primary = enabled_entries[0]
+    await async_register_panel(
+        hass,
+        enabled=True,
+        title=_option_title(primary),
+        require_admin=_option_bool(primary, CONF_PANEL_ADMIN_ONLY, DEFAULT_PANEL_ADMIN_ONLY),
+    )

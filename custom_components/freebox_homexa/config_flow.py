@@ -38,6 +38,9 @@ from .const import (
     CONF_CREATE_WIFI_SENSORS,
     CONF_EVENT_INCLUDE_NUMBER,
     CONF_HOME_POLL_INTERVAL,
+    CONF_PANEL_ADMIN_ONLY,
+    CONF_PANEL_ENABLED,
+    CONF_PANEL_TITLE,
     CONF_PLAYER_HOST,
     CONF_PLAYER_HOSTS,
     CONF_REMOTE_CODE,
@@ -47,6 +50,9 @@ from .const import (
     DEFAULT_CREATE_LAN_DEVICES,
     DEFAULT_CREATE_WIFI_SENSORS,
     DEFAULT_HOME_POLL_INTERVAL,
+    DEFAULT_PANEL_ADMIN_ONLY,
+    DEFAULT_PANEL_ENABLED,
+    DEFAULT_PANEL_TITLE,
     DEFAULT_PORT,
     DEFAULT_TRACK_LAN_CLIENTS,
     DOMAIN,
@@ -140,6 +146,14 @@ def _coerce_home_poll_interval(value: Any) -> int:
 
 def _coerce_remote_code(value: Any) -> str:
     return str(value or "").strip()
+
+
+def _coerce_panel_title(value: object) -> str:
+    """Titre du panneau latéral. Vide ou invalide = titre par défaut."""
+    if not isinstance(value, str):
+        return DEFAULT_PANEL_TITLE
+    cleaned = value.strip()
+    return cleaned or DEFAULT_PANEL_TITLE
 
 
 def _player_label(player: dict[str, Any]) -> str:
@@ -259,6 +273,7 @@ def _options_schema(
     players: list[dict[str, Any]] | None = None,
     *,
     player_toggle: bool = False,
+    panel_fields: bool = False,
 ) -> _SchemaT:
     defaults = defaults or {}
     players = players or []
@@ -288,6 +303,19 @@ def _options_schema(
             default=bool(defaults.get(CONF_EVENT_INCLUDE_NUMBER, False)),
         ): bool,
     }
+    if panel_fields:
+        fields[vol.Required(
+            CONF_PANEL_ENABLED,
+            default=defaults.get(CONF_PANEL_ENABLED, DEFAULT_PANEL_ENABLED) is True,
+        )] = bool
+        fields[vol.Optional(
+            CONF_PANEL_TITLE,
+            default=_coerce_panel_title(defaults.get(CONF_PANEL_TITLE)),
+        )] = str
+        fields[vol.Required(
+            CONF_PANEL_ADMIN_ONLY,
+            default=defaults.get(CONF_PANEL_ADMIN_ONLY, DEFAULT_PANEL_ADMIN_ONLY) is True,
+        )] = bool
     if player_toggle:
         fields[vol.Required(
             CONF_VOICEMAIL_PLAYER_ENABLED,
@@ -358,6 +386,10 @@ def _options_from_input(
         CONF_EVENT_INCLUDE_NUMBER: bool(user_input.get(CONF_EVENT_INCLUDE_NUMBER, False)),
         **extra,
     }
+    if CONF_PANEL_ENABLED in user_input or CONF_PANEL_TITLE in user_input or CONF_PANEL_ADMIN_ONLY in user_input:
+        result[CONF_PANEL_ENABLED] = user_input.get(CONF_PANEL_ENABLED) is True
+        result[CONF_PANEL_TITLE] = _coerce_panel_title(user_input.get(CONF_PANEL_TITLE))
+        result[CONF_PANEL_ADMIN_ONLY] = user_input.get(CONF_PANEL_ADMIN_ONLY) is True
     if CONF_VOICEMAIL_PLAYER_ENABLED in user_input:
         result[CONF_VOICEMAIL_PLAYER_ENABLED] = bool(user_input[CONF_VOICEMAIL_PLAYER_ENABLED])
     return result
@@ -1518,7 +1550,7 @@ class FreeboxOptionsFlowHandler(OptionsFlowWithReload):
         return self.async_show_form(
             step_id="general",
             data_schema=_options_schema(
-                type(cv.PLATFORM_SCHEMA), defaults, players, player_toggle=True
+                type(cv.PLATFORM_SCHEMA), defaults, players, player_toggle=True, panel_fields=True
             ),
             errors=errors,
             description_placeholders={

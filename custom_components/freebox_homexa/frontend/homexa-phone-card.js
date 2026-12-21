@@ -577,7 +577,7 @@ function _eventElement(event) {
   return node && typeof node.closest === "function" ? node : null;
 }
 
-const STYLES = `
+const PHONE_STYLES = `
   ha-card { padding: 12px 16px 8px; }
   .head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
   .title { font-size: 18px; font-weight: 600; flex: 1; }
@@ -983,7 +983,7 @@ class HomexaPhoneCard extends HTMLElement {
     if (this._shell) return;
     const root = this.shadowRoot;
     const style = _el("style");
-    style.textContent = STYLES;
+    style.textContent = PHONE_STYLES;
     const card = _el("ha-card");
     card.addEventListener("click", (event) => {
       const origin = _eventElement(event);

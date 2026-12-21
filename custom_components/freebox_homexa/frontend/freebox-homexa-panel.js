@@ -38,6 +38,14 @@
       armed_home: "Home", armed_away: "Away", disarmed: "Disarmed", triggered: "Triggered",
       playing: "Playing", paused: "Paused", idle: "Idle", off: "Off", standby: "Standby", on: "On", streaming: "Streaming",
       detectors: "Detectors", shutters: "Shutters", cameras: "Cameras", remote: "Remote",
+      mute: "Mute", unmute: "Unmute", volume: "Volume", selectPlayer: "Player", tntMissing: "TV guide unavailable.",
+      keyHome: "Home", keyBack: "Back", keyOk: "OK", keyUp: "Up", keyDown: "Down", keyLeft: "Left", keyRight: "Right",
+      keyChUp: "Channel +", keyChDown: "Channel -", keyPrev: "Previous", keyPlay: "Play / pause", keyNext: "Next",
+      navOverview: "Home", navNetwork: "Net", navDevices: "Devices", navWifi: "Wi-Fi", navPhone: "Phone", navHome: "House", navTv: "TV",
+      sortName: "Name", sortLink: "Connection", sortSeen: "Last seen", filterAll: "All", filter24: "Wi-Fi 2.4", filter5: "Wi-Fi 5", filterEth: "Ethernet", filterRep: "Repeater",
+      dect: "DECT", dectRing: "Ring handsets", dectStop: "Stop ring", batteries: "Batteries", lanPorts: "LAN ports", alertsTitle: "Alerts",
+      lastSeen: "Last seen", signal: "Signal", vendor: "Vendor", mac: "MAC", closeSheet: "Close", moreInfo: "Details",
+      wifiStateOn: "Wi-Fi on", wifiStateOff: "Wi-Fi off", lowBattery: "Low battery", diskLow: "Disk almost full",
       chipOnline: "Online", chipOffline: "Disconnected", voicemailUnread: "Unread voicemail",
       ethernet: "Ethernet", repeaterLink: "Repeater", legendDown: "Download", legendUp: "Upload",
       hourAgo: "-60 min", halfHour: "-30 min", now: "Now", shuttersClosedOne: "closed", shuttersClosedMany: "closed", detectorsAlertOne: "open", detectorsAlertMany: "open",
@@ -69,6 +77,14 @@
       armed_home: "Présent", armed_away: "Absent", disarmed: "Désarmé", triggered: "Déclenchée",
       playing: "Lecture", paused: "Pause", idle: "Inactif", off: "Éteint", standby: "Veille", on: "Allumé", streaming: "Diffusion",
       detectors: "Détecteurs", shutters: "Volets", cameras: "Caméras", remote: "Télécommande",
+      mute: "Muet", unmute: "Rétablir", volume: "Volume", selectPlayer: "Player", tntMissing: "Guide TV indisponible.",
+      keyHome: "Accueil", keyBack: "Retour", keyOk: "OK", keyUp: "Haut", keyDown: "Bas", keyLeft: "Gauche", keyRight: "Droite",
+      keyChUp: "Chaîne +", keyChDown: "Chaîne -", keyPrev: "Précédent", keyPlay: "Lecture / pause", keyNext: "Suivant",
+      navOverview: "Accueil", navNetwork: "Réseau", navDevices: "Apps", navWifi: "Wi-Fi", navPhone: "Tél.", navHome: "Maison", navTv: "TV",
+      sortName: "Nom", sortLink: "Connexion", sortSeen: "Vu récemment", filterAll: "Tous", filter24: "Wi-Fi 2.4", filter5: "Wi-Fi 5", filterEth: "Ethernet", filterRep: "Répéteur",
+      dect: "DECT", dectRing: "Sonner les combinés", dectStop: "Arrêter", batteries: "Piles", lanPorts: "Ports LAN", alertsTitle: "Alertes",
+      lastSeen: "Vu", signal: "Signal", vendor: "Fabricant", mac: "MAC", closeSheet: "Fermer", moreInfo: "Détails",
+      wifiStateOn: "Wi-Fi activé", wifiStateOff: "Wi-Fi désactivé", lowBattery: "Pile faible", diskLow: "Disque presque plein",
       chipOnline: "En ligne", chipOffline: "Déconnecté", voicemailUnread: "Messagerie non lue",
       ethernet: "Ethernet", repeaterLink: "Répéteur", legendDown: "Descendant", legendUp: "Montant",
       hourAgo: "-60 min", halfHour: "-30 min", now: "Maintenant", shuttersClosedOne: "fermé", shuttersClosedMany: "fermés", detectorsAlertOne: "ouvert", detectorsAlertMany: "ouverts",
@@ -100,6 +116,14 @@
       armed_home: "Zuhause", armed_away: "Abwesend", disarmed: "Unscharf", triggered: "Ausgelöst",
       playing: "Wiedergabe", paused: "Pause", idle: "Bereit", off: "Aus", standby: "Standby", on: "Ein", streaming: "Übertragung",
       detectors: "Melder", shutters: "Rollläden", cameras: "Kameras", remote: "Fernbedienung",
+      mute: "Stumm", unmute: "Ton an", volume: "Lautstärke", selectPlayer: "Player", tntMissing: "TV-Guide nicht verfügbar.",
+      keyHome: "Start", keyBack: "Zurück", keyOk: "OK", keyUp: "Hoch", keyDown: "Runter", keyLeft: "Links", keyRight: "Rechts",
+      keyChUp: "Sender +", keyChDown: "Sender -", keyPrev: "Zurück", keyPlay: "Wiedergabe / Pause", keyNext: "Weiter",
+      navOverview: "Start", navNetwork: "Netz", navDevices: "Geräte", navWifi: "WLAN", navPhone: "Tel.", navHome: "Haus", navTv: "TV",
+      sortName: "Name", sortLink: "Verbindung", sortSeen: "Zuletzt", filterAll: "Alle", filter24: "WLAN 2.4", filter5: "WLAN 5", filterEth: "Ethernet", filterRep: "Repeater",
+      dect: "DECT", dectRing: "Mobilteile rufen", dectStop: "Stopp", batteries: "Batterien", lanPorts: "LAN-Ports", alertsTitle: "Warnungen",
+      lastSeen: "Zuletzt", signal: "Signal", vendor: "Hersteller", mac: "MAC", closeSheet: "Schließen", moreInfo: "Details",
+      wifiStateOn: "WLAN ein", wifiStateOff: "WLAN aus", lowBattery: "Batterie schwach", diskLow: "Datenträger fast voll",
       chipOnline: "Online", chipOffline: "Getrennt", voicemailUnread: "Ungelesene Sprachnachrichten",
       ethernet: "Ethernet", repeaterLink: "Repeater", legendDown: "Download", legendUp: "Upload",
       hourAgo: "-60 Min", halfHour: "-30 Min", now: "Jetzt", shuttersClosedOne: "geschlossen", shuttersClosedMany: "geschlossen", detectorsAlertOne: "offen", detectorsAlertMany: "offen",
@@ -131,6 +155,14 @@
       armed_home: "Casa", armed_away: "Fuori", disarmed: "Disarmato", triggered: "Attivato",
       playing: "Riproduzione", paused: "Pausa", idle: "Inattivo", off: "Spento", standby: "Standby", on: "Acceso", streaming: "Streaming",
       detectors: "Rilevatori", shutters: "Tapparelle", cameras: "Telecamere", remote: "Telecomando",
+      mute: "Muto", unmute: "Riattiva", volume: "Volume", selectPlayer: "Player", tntMissing: "Guida TV non disponibile.",
+      keyHome: "Home", keyBack: "Indietro", keyOk: "OK", keyUp: "Su", keyDown: "Giù", keyLeft: "Sinistra", keyRight: "Destra",
+      keyChUp: "Canale +", keyChDown: "Canale -", keyPrev: "Precedente", keyPlay: "Play / pausa", keyNext: "Successivo",
+      navOverview: "Home", navNetwork: "Rete", navDevices: "Disp.", navWifi: "Wi-Fi", navPhone: "Tel.", navHome: "Casa", navTv: "TV",
+      sortName: "Nome", sortLink: "Connessione", sortSeen: "Visto", filterAll: "Tutti", filter24: "Wi-Fi 2.4", filter5: "Wi-Fi 5", filterEth: "Ethernet", filterRep: "Ripetitore",
+      dect: "DECT", dectRing: "Far squillare", dectStop: "Ferma", batteries: "Batterie", lanPorts: "Porte LAN", alertsTitle: "Avvisi",
+      lastSeen: "Visto", signal: "Segnale", vendor: "Produttore", mac: "MAC", closeSheet: "Chiudi", moreInfo: "Dettagli",
+      wifiStateOn: "Wi-Fi attivo", wifiStateOff: "Wi-Fi spento", lowBattery: "Batteria scarica", diskLow: "Disco quasi pieno",
       chipOnline: "Online", chipOffline: "Disconnesso", voicemailUnread: "Segreteria non letta",
       ethernet: "Ethernet", repeaterLink: "Ripetitore", legendDown: "Download", legendUp: "Upload",
       hourAgo: "-60 min", halfHour: "-30 min", now: "Adesso", shuttersClosedOne: "chiusa", shuttersClosedMany: "chiuse", detectorsAlertOne: "aperto", detectorsAlertMany: "aperti",
@@ -162,6 +194,14 @@
       armed_home: "Thuis", armed_away: "Afwezig", disarmed: "Uit", triggered: "Geactiveerd",
       playing: "Afspelen", paused: "Pauze", idle: "Inactief", off: "Uit", standby: "Stand-by", on: "Aan", streaming: "Streamen",
       detectors: "Detectoren", shutters: "Rolluiken", cameras: "Camera's", remote: "Afstandsbediening",
+      mute: "Dempen", unmute: "Geluid aan", volume: "Volume", selectPlayer: "Player", tntMissing: "Tv-gids niet beschikbaar.",
+      keyHome: "Home", keyBack: "Terug", keyOk: "OK", keyUp: "Omhoog", keyDown: "Omlaag", keyLeft: "Links", keyRight: "Rechts",
+      keyChUp: "Zender +", keyChDown: "Zender -", keyPrev: "Vorige", keyPlay: "Afspelen / pauze", keyNext: "Volgende",
+      navOverview: "Home", navNetwork: "Net", navDevices: "Apps", navWifi: "Wi-Fi", navPhone: "Tel.", navHome: "Huis", navTv: "Tv",
+      sortName: "Naam", sortLink: "Verbinding", sortSeen: "Gezien", filterAll: "Alles", filter24: "Wi-Fi 2.4", filter5: "Wi-Fi 5", filterEth: "Ethernet", filterRep: "Repeater",
+      dect: "DECT", dectRing: "Handsets bellen", dectStop: "Stop", batteries: "Batterijen", lanPorts: "LAN-poorten", alertsTitle: "Meldingen",
+      lastSeen: "Gezien", signal: "Signaal", vendor: "Fabrikant", mac: "MAC", closeSheet: "Sluiten", moreInfo: "Details",
+      wifiStateOn: "Wi-Fi aan", wifiStateOff: "Wi-Fi uit", lowBattery: "Batterij laag", diskLow: "Schijf bijna vol",
       chipOnline: "Online", chipOffline: "Verbroken", voicemailUnread: "Ongelezen voicemail",
       ethernet: "Ethernet", repeaterLink: "Repeater", legendDown: "Download", legendUp: "Upload",
       hourAgo: "-60 min", halfHour: "-30 min", now: "Nu", shuttersClosedOne: "dicht", shuttersClosedMany: "dicht", detectorsAlertOne: "open", detectorsAlertMany: "open",
@@ -241,17 +281,42 @@
     device_laptop: "mdi:laptop", device_smartphone: "mdi:cellphone", device_television: "mdi:television",
     device_vg_console: "mdi:gamepad-variant", device_tablet: "mdi:tablet", device_workstation: "mdi:desktop-tower-monitor",
     device_printer: "mdi:printer", device_nas: "mdi:nas", device_ip_camera: "mdi:cctv", device_ip_phone: "mdi:phone-voip",
-    device_freebox_player: "mdi:television-guide", device_networking_device: "mdi:wifi-sync",
+    device_freebox_player: "mdi:television-guide", device_freebox_delta: "mdi:television-guide", device_freebox_hd: "mdi:television-guide",
+    device_freebox_mini: "mdi:television-guide", device_networking_device: "mdi:lan", device_freebox_wifi: "mdi:access-point",
+    device_router: "mdi:router-wireless", device_multimedia_device: "mdi:play-network",
   };
   function deviceIcon(hass, id, name) {
     const key = String(registry(hass, id).translation_key || "");
     if (TYPE_ICON[key]) return TYPE_ICON[key];
     const text = name.toLowerCase();
-    if (/phone|téléphone|telephone|iphone|pixel/.test(text)) return "mdi:cellphone";
-    if (/tv|télé|television/.test(text)) return "mdi:television";
-    if (/xbox|playstation|console|switch/.test(text)) return "mdi:gamepad-variant";
-    if (/portable|laptop|macbook|pc/.test(text)) return "mdi:laptop";
-    return "mdi:devices";
+    if (/camera|caméra|camera|ipcams?|ipcam/.test(text)) return "mdi:cctv";
+    if (/gateway|passerelle|hub|legrand/.test(text)) return "mdi:home-automation";
+    if (/zigbee|slzb|coordinator|zha|mr4u/.test(text)) return "mdi:zigbee";
+    if (/printer|imprimante/.test(text)) return "mdi:printer";
+    if (/\bnas\b|synology|qnap/.test(text)) return "mdi:nas";
+    if (/repeater|répéteur|repeteur|wifi/.test(text) && /freebox|répéteur|repeater/.test(text)) return "mdi:access-point";
+    if (/freebox player|player freebox|delta|pop/.test(text)) return "mdi:television-guide";
+    if (/freebox|server/.test(text)) return "mdi:router-wireless";
+    if (/cisco|ubiquiti|unifi|switch|routeur|router/.test(text)) return "mdi:lan";
+    if (/phone|téléphone|telephone|iphone|pixel|smartphone/.test(text)) return "mdi:cellphone";
+    if (/ipad|tablet|tablette/.test(text)) return "mdi:tablet";
+    if (/\btv\b|télé|television|chromecast/.test(text)) return "mdi:television";
+    if (/xbox|playstation|nintendo|console/.test(text)) return "mdi:gamepad-variant";
+    if (/laptop|macbook|portable|notebook/.test(text)) return "mdi:laptop";
+    if (/desktop|workstation|\bpc\b|imac/.test(text)) return "mdi:desktop-tower-monitor";
+    if (/plug|prise|meross|shelly|sonoff|tasmota|esp/.test(text)) return "mdi:power-plug";
+    return "mdi:chip";
+  }
+  function linkKind(hass, id) {
+    const attrs = (stateOf(hass, id) && stateOf(hass, id).attributes) || {};
+    const parent = String(attrs.connecte_sur || "");
+    if (attrs.ap_kind === "repeater" || /r[ée]p[ée]teur|repeater/i.test(parent)) return "repeater";
+    if (attrs.connectivity === "ethernet" || attrs.ap_type === "ethernet") return "ethernet";
+    const band = String(attrs.wifi_band_label || attrs.wifi_band || "");
+    if (/5/.test(band)) return "wifi5";
+    if (/2/.test(band)) return "wifi24";
+    if (attrs.connectivity === "wifi" || attrs.wifi_band_label) return "wifi";
+    return "";
   }
   function deviceDetail(hass, id) {
     const attrs = (stateOf(hass, id) && stateOf(hass, id).attributes) || {};
@@ -339,7 +404,14 @@
     const trackers = ids.filter((id) => id.startsWith("device_tracker.")).map((id) => {
       const st = stateOf(hass, id);
       const name = displayName(hass, id);
-      return { id, name, online: !!st && (st.state === "home" || st.state === "on"), icon: deviceIcon(hass, id, name), detail: deviceDetail(hass, id) };
+      const attrs = (st && st.attributes) || {};
+      return {
+        id, name, online: !!st && (st.state === "home" || st.state === "on"), icon: deviceIcon(hass, id, name),
+        detail: deviceDetail(hass, id), link: linkKind(hass, id),
+        lastSeen: attrs.last_time_activity || attrs.last_time_reachable || "",
+        signal: attrs.wifi_signal_dbm, vendor: attrs.vendor || attrs.manufacturer || "",
+        mac: attrs.mac || attrs.mac_address || "", ip: attrs.ip || attrs.ipv4 || "",
+      };
     });
     const devices = dedupeByName(trackers).sort((a, b) => Number(b.online) - Number(a.online) || a.name.localeCompare(b.name));
     const cameras = dedupeByName(ids.filter((id) => id.startsWith("camera.")).map((id) => ({
@@ -355,6 +427,10 @@
       wifi, wifiBox: findKey(hass, ids, "wifi_box"),
       reboot: findKey(hass, ids, "reboot"), markRead: findKey(hass, ids, "mark_calls_as_read"),
       ringStart: findKey(hass, ids, "start_fxs_ring"), ringStop: findKey(hass, ids, "stop_fxs_ring"),
+      dectStart: findKey(hass, ids, "start_dect_ring"), dectStop: findKey(hass, ids, "stop_dect_ring"),
+      dect: ids.filter((id) => ["dect_ringing", "dect_off_hook"].includes(registry(hass, id).translation_key)),
+      batteries: ids.filter((id) => stateOf(hass, id)?.attributes?.device_class === "battery"),
+      lanPorts: ids.filter((id) => String(registry(hass, id).translation_key || "").startsWith("port_link")),
       temperatures: ids.filter((id) => stateOf(hass, id)?.attributes?.device_class === "temperature"),
       fans: ids.filter((id) => registry(hass, id).translation_key === "fan_rpm"),
       disks: ids.filter((id) => registry(hass, id).translation_key === "partition_free_space"),
@@ -383,6 +459,15 @@
         }
         if (id.startsWith("alarm_control_panel.") && st.state === "triggered") {
           return [{ id, title: displayName(hass, id), severity: "error" }];
+        }
+        if (st.attributes && st.attributes.device_class === "battery" && Number(st.state) <= 20) {
+          return [{ id, title: `${displayName(hass, id)} · ${st.state} %`, severity: "warn" }];
+        }
+        if (registry(hass, id).translation_key === "partition_free_space" && Number(st.state) <= 10) {
+          return [{ id, title: displayName(hass, id), severity: "warn" }];
+        }
+        if (st.state === "unavailable" && id.startsWith("media_player.")) {
+          return [{ id, title: displayName(hass, id), severity: "warn" }];
         }
         return [];
       }),
@@ -523,7 +608,8 @@
     const wifi = stateOf(hass, data.wifi);
     const alarm = data.alarms[0] ? stateOf(hass, data.alarms[0]) : null;
     const missed = stateOf(hass, data.missed);
-    const nav = `<nav class="nav" aria-label="${esc(title)}">${PAGES.map((id) => `<button class="nav-btn ${page === id ? "active" : ""}" data-page="${id}">${badge(PAGE_ICON[id])}<span>${esc(t(hass, id))}</span></button>`).join("")}</nav>`;
+    const navLabel = { overview: "navOverview", network: "navNetwork", devices: "navDevices", wifi: "navWifi", phone: "navPhone", home: "navHome", tv: "navTv" };
+    const nav = `<nav class="nav" aria-label="${esc(title)}">${PAGES.map((id) => `<button class="nav-btn ${page === id ? "active" : ""}" data-page="${id}">${badge(PAGE_ICON[id])}<span>${esc(t(hass, narrow ? navLabel[id] : id))}</span></button>`).join("")}</nav>`;
     const entries = data.entries.length > 1 ? `<div class="entry-tabs">${data.entries.map((id, index) => `<button class="chip ${id === view.entryId ? "active" : ""}" data-entry="${esc(id)}">${esc(t(hass, "entry"))} ${index + 1}</button>`).join("")}</div>` : "";
     const vmState = stateOf(hass, data.voicemail);
     const alarmTone = !alarm ? "" : alarm.state === "triggered" ? "bad" : alarm.state === "disarmed" ? "ok" : "warn";
@@ -540,10 +626,20 @@
 
     const query = (view.query || "").toLowerCase();
     const offline = data.devices.filter((item) => !item.online);
-    const visible = data.devices.filter((item) => (view.showOffline || item.online) && (!query || item.name.toLowerCase().includes(query)));
+    const linkFilter = view.linkFilter || "";
+    const sortKey = view.sortKey || "name";
+    const visible = data.devices.filter((item) => (view.showOffline || item.online) && (!query || item.name.toLowerCase().includes(query)) && (!linkFilter || item.link === linkFilter || (linkFilter === "wifi5" && item.link === "wifi5") || (linkFilter === "wifi24" && item.link === "wifi24")))
+      .slice()
+      .sort((a, b) => {
+        if (sortKey === "link") return String(a.link).localeCompare(String(b.link)) || a.name.localeCompare(b.name);
+        if (sortKey === "seen") return String(b.lastSeen || "").localeCompare(String(a.lastSeen || "")) || a.name.localeCompare(b.name);
+        return a.name.localeCompare(b.name);
+      });
     const devices = `<section class="card"><div class="card-title">${badge("mdi:devices")} ${esc(t(hass, "devices"))} <span class="chip">${data.onlineCount}/${data.devices.length}</span></div>
       <input class="search" data-search="1" value="${esc(view.query || "")}" placeholder="${esc(t(hass, "search"))}" />
-      <div class="device-grid">${visible.map((item) => `<button class="device ${item.online ? "on" : ""}" data-more="${esc(item.id)}">${badge(item.icon || "mdi:devices", item.online ? "on" : "")}<span class="device-name">${esc(item.name)}</span><small>${esc(item.detail || (item.online ? t(hass, "online") : t(hass, "offline")))}</small></button>`).join("") || `<div class="empty-mini">${icon("mdi:lan-disconnect")}<p>${esc(t(hass, "noDevice"))}</p></div>`}</div>
+      <div class="chip-row">${[["", "filterAll"], ["wifi24", "filter24"], ["wifi5", "filter5"], ["ethernet", "filterEth"], ["repeater", "filterRep"]].map(([id, key]) => `<button class="chip ${linkFilter === id ? "active" : ""}" data-link="${id}">${esc(t(hass, key))}</button>`).join("")}</div>
+      <div class="chip-row">${[["name", "sortName"], ["link", "sortLink"], ["seen", "sortSeen"]].map(([id, key]) => `<button class="chip ${sortKey === id ? "active" : ""}" data-sort="${id}">${esc(t(hass, key))}</button>`).join("")}</div>
+      <div class="device-grid">${visible.map((item) => `<button class="device ${item.online ? "on" : ""}" data-sheet="${esc(item.id)}">${badge(item.icon || "mdi:chip", item.online ? "on" : "")}<span class="device-name">${esc(item.name)}</span><small>${esc(item.detail || (item.online ? t(hass, "online") : t(hass, "offline")))}</small></button>`).join("") || `<div class="empty-mini">${icon("mdi:lan-disconnect")}<p>${esc(t(hass, "noDevice"))}</p></div>`}</div>
       ${offline.length ? `<button class="text-btn" data-action="offline">${esc(view.showOffline ? t(hass, "hideOffline") : `${t(hass, "showOffline")} (${offline.length})`)}</button>` : ""}
     </section>`;
 
@@ -609,24 +705,39 @@
       }).join("")}</div>
     </section>`;
 
-    const players = `<section class="card"><div class="card-title">${badge("mdi:television")} ${esc(t(hass, "player"))}</div>
-      ${data.players.length ? data.players.map((id) => {
-        const st = stateOf(hass, id);
-        const attrs = st && st.attributes || {};
-        return `<div class="player"><div><strong>${esc(displayName(hass, id))}</strong><p class="muted">${esc(stateLabel(hass, st))}${attrs.source ? ` · ${esc(attrs.source)}` : ""}${attrs.media_title ? ` · ${esc(attrs.media_title)}` : ""}</p></div>
-          <div class="mini-actions"><button data-service="media_player" data-svc="media_play_pause" data-entity="${esc(id)}">${icon("mdi:play-pause")}</button><button data-service="media_player" data-svc="volume_down" data-entity="${esc(id)}">${icon("mdi:volume-minus")}</button><button data-service="media_player" data-svc="volume_up" data-entity="${esc(id)}">${icon("mdi:volume-plus")}</button></div></div>`;
-      }).join("") : `<div class="empty-mini">${icon("mdi:television-off")}<p>${esc(t(hass, "noPlayer"))}</p></div>`}
-      ${data.remotes.length ? `<div class="remote">${data.remotes.slice(0, 8).map((id) => `<button class="icon-btn" data-press="${esc(id)}" title="${esc(displayName(hass, id))}">${icon("mdi:remote")}</button>`).join("")}</div>` : ""}
+    const playerId = data.players.includes(view.playerId) ? view.playerId : (data.players[0] || "");
+    const playerState = stateOf(hass, playerId);
+    const playerAttrs = (playerState && playerState.attributes) || {};
+    const volume = typeof playerAttrs.volume_level === "number" ? Math.round(playerAttrs.volume_level * 100) : null;
+    const muted = playerAttrs.is_volume_muted === true;
+    const playerCard = `<section class="card player-card"><div class="card-title">${badge("mdi:television")} ${esc(t(hass, "player"))}</div>
+      ${data.players.length > 1 ? `<div class="entry-tabs">${data.players.map((id) => `<button class="chip ${id === playerId ? "active" : ""}" data-player="${esc(id)}">${esc(displayName(hass, id))}</button>`).join("")}</div>` : ""}
+      ${playerId ? `<div class="player-head"><strong>${esc(displayName(hass, playerId))}</strong><span class="muted"> · ${esc(stateLabel(hass, playerState))}${playerAttrs.source ? ` · ${esc(playerAttrs.source)}` : ""}</span></div>
+        ${volume !== null ? `<div class="player-volume"><span>${esc(t(hass, "volume"))}</span><input type="range" min="0" max="100" step="1" value="${volume}" data-volume="${esc(playerId)}" aria-label="${esc(t(hass, "volume"))}"><span>${volume} %</span><button type="button" class="action" data-mute="${esc(playerId)}">${esc(muted ? t(hass, "unmute") : t(hass, "mute"))}</button></div>` : ""}
+        <div class="apps"><button type="button" class="app yt" data-src="YouTube" data-entity="${esc(playerId)}">YT</button><button type="button" class="app nf" data-src="Netflix" data-entity="${esc(playerId)}">N</button><button type="button" class="app pr" data-prime="1" data-entity="${esc(playerId)}">prime</button></div>
+        <div class="transport"><button type="button" data-service="media_player" data-svc="media_previous_track" data-entity="${esc(playerId)}" aria-label="${esc(t(hass, "keyPrev"))}">${icon("mdi:skip-previous")}</button><button type="button" data-service="media_player" data-svc="media_play_pause" data-entity="${esc(playerId)}" aria-label="${esc(t(hass, "keyPlay"))}">${icon("mdi:play-pause")}</button><button type="button" data-service="media_player" data-svc="media_next_track" data-entity="${esc(playerId)}" aria-label="${esc(t(hass, "keyNext"))}">${icon("mdi:skip-next")}</button></div>` : `<div class="empty-mini">${icon("mdi:television-off")}<p>${esc(t(hass, "noPlayer"))}</p></div>`}
     </section>`;
-
-    const records = [];
-    data.pvr.forEach((id) => (stateOf(hass, id)?.attributes?.records || []).forEach((record) => records.push(record)));
-    const pvr = data.pvr.length ? `<section class="card"><div class="card-title">${icon("mdi:record-rec")} ${esc(t(hass, "pvr"))}</div>${records.length ? records.slice(0, 8).map((record) => `<div class="line"><span>${esc(record.name || "")}</span><strong>${esc(record.channel_name || "")}</strong></div>`).join("") : `<p class="muted">${esc(t(hass, "noPvr"))}</p>`}</section>` : "";
+    const remoteBtn = (code, label, iconName) => `<button type="button" class="remote-key" data-remote="${esc(code)}" data-player="${esc(playerId)}" aria-label="${esc(label)}">${icon(iconName)}<span>${esc(label)}</span></button>`;
+    const remoteCard = playerId ? `<section class="card"><div class="card-title">${badge("mdi:remote")} ${esc(t(hass, "remote"))}</div>
+      <div class="remote-pad">
+        ${remoteBtn("home", t(hass, "keyHome"), "mdi:home")}
+        ${remoteBtn("up", t(hass, "keyUp"), "mdi:chevron-up")}
+        ${remoteBtn("back", t(hass, "keyBack"), "mdi:arrow-u-left-top")}
+        ${remoteBtn("left", t(hass, "keyLeft"), "mdi:chevron-left")}
+        ${remoteBtn("ok", t(hass, "keyOk"), "mdi:checkbox-blank-circle-outline")}
+        ${remoteBtn("right", t(hass, "keyRight"), "mdi:chevron-right")}
+        ${remoteBtn("prgm_dec", t(hass, "keyChDown"), "mdi:skip-previous")}
+        ${remoteBtn("down", t(hass, "keyDown"), "mdi:chevron-down")}
+        ${remoteBtn("prgm_inc", t(hass, "keyChUp"), "mdi:skip-next")}
+      </div>
+      <div class="num-pad">${["1","2","3","4","5","6","7","8","9","0"].map((digit) => `<button type="button" class="remote-key" data-remote="${digit}" data-player="${esc(playerId)}" aria-label="${digit}"><span>${digit}</span></button>`).join("")}</div>
+    </section>` : "";
+    const tntHost = `<div class="tnt-host" data-tnt-host="1"><p class="muted tnt-fallback">${esc(t(hass, "tntMissing"))}</p></div>`;
 
     const actions = `<section class="card"><div class="card-title">${badge("mdi:lightning-bolt")} ${esc(t(hass, "actions"))}</div>
       <div class="action-group"><small>${esc(t(hass, "groupFreebox"))}</small><div class="action-row">${data.reboot ? `<button class="action danger" data-confirm="reboot" data-entity="${esc(data.reboot)}">${icon("mdi:restart")}<span>${esc(t(hass, "reboot"))}</span></button>` : ""}<button class="action" data-confirm="reload">${icon("mdi:reload")}<span>${esc(t(hass, "reload"))}</span></button></div></div>
-      <div class="action-group"><small>${esc(t(hass, "groupWifi"))}</small><div class="action-row">${data.wifi ? `<button class="action" data-action="wifi" data-entity="${esc(data.wifi)}">${icon("mdi:wifi")}<span>${esc(t(hass, "wifiToggle"))}</span></button>` : ""}</div></div>
-      <div class="action-group"><small>${esc(t(hass, "groupPhone"))}</small><div class="action-row">${data.markRead ? `<button class="action" data-press="${esc(data.markRead)}">${icon("mdi:phone-check")}<span>${esc(t(hass, "markRead"))}</span></button>` : ""}${data.ringStart ? `<button class="action" data-press="${esc(data.ringStart)}">${icon("mdi:phone-ring")}<span>${esc(t(hass, "ringFxs"))}</span></button>` : ""}${data.ringStop ? `<button class="action" data-press="${esc(data.ringStop)}">${icon("mdi:phone-hangup")}<span>${esc(t(hass, "stopFxs"))}</span></button>` : ""}</div></div>
+      <div class="action-group"><small>${esc(t(hass, "groupWifi"))}</small><div class="action-row">${data.wifi ? `<button class="action ${wifi && wifi.state === "on" ? "on" : ""}" data-action="wifi" data-entity="${esc(data.wifi)}">${icon("mdi:wifi")}<span>${esc(wifi && wifi.state === "on" ? t(hass, "wifiStateOn") : t(hass, "wifiStateOff"))}</span></button>` : ""}</div></div>
+      <div class="action-group"><small>${esc(t(hass, "groupPhone"))}</small><div class="action-row">${data.markRead ? `<button class="action" data-press="${esc(data.markRead)}">${icon("mdi:phone-check")}<span>${esc(t(hass, "markRead"))}</span></button>` : ""}${data.ringStart ? `<button class="action" data-press="${esc(data.ringStart)}">${icon("mdi:phone-ring")}<span>${esc(t(hass, "ringFxs"))}</span></button>` : ""}${data.ringStop ? `<button class="action" data-press="${esc(data.ringStop)}">${icon("mdi:phone-hangup")}<span>${esc(t(hass, "stopFxs"))}</span></button>` : ""}${data.dectStart ? `<button class="action" data-press="${esc(data.dectStart)}">${icon("mdi:phone-classic")}<span>${esc(t(hass, "dectRing"))}</span></button>` : ""}${data.dectStop ? `<button class="action" data-press="${esc(data.dectStop)}">${icon("mdi:phone-hangup")}<span>${esc(t(hass, "dectStop"))}</span></button>` : ""}</div></div>
     </section>`;
 
     const closedShutters = data.covers.filter((id) => stateOf(hass, id)?.state === "closed").length;
@@ -636,19 +747,35 @@
       <div class="metric-grid"><div><small>${esc(t(hass, "shutters"))}</small><strong>${closedShutters}/${data.covers.length} ${esc(plural(hass, closedShutters, "shuttersClosedOne", "shuttersClosedMany"))}</strong></div><div><small>${esc(t(hass, "detectors"))}</small><strong>${openDetectors} ${esc(plural(hass, openDetectors, "detectorsAlertOne", "detectorsAlertMany"))}</strong></div></div>
     </section>`;
     const phoneSummary = `<section class="card"><div class="card-title">${badge("mdi:phone")} ${esc(t(hass, "recentCalls"))}</div>${view.callsError ? `<p class="muted">${esc(t(hass, "callsUnavailable"))}</p>` : renderCalls(hass, (view.calls || []).slice(0, 3))}</section>`;
+    const lanCard = data.lanPorts.length ? `<section class="card"><div class="card-title">${badge("mdi:ethernet")} ${esc(t(hass, "lanPorts"))}</div>${data.lanPorts.map((id) => `<button class="line" data-more="${esc(id)}"><span>${esc(displayName(hass, id))}</span><strong>${esc(stateLabel(hass, stateOf(hass, id)))}</strong></button>`).join("")}</section>` : "";
+    const batteryCard = data.batteries.length ? `<section class="card"><div class="card-title">${badge("mdi:battery")} ${esc(t(hass, "batteries"))}</div>${data.batteries.map((id) => `<button class="line" data-more="${esc(id)}"><span>${esc(displayName(hass, id))}</span><strong>${esc(stateOf(hass, id)?.state || "—")} %</strong></button>`).join("")}</section>` : "";
+    const dectCard = (data.dect.length || data.dectStart) ? `<section class="card"><div class="card-title">${badge("mdi:phone-classic")} ${esc(t(hass, "dect"))}</div>
+      ${data.dect.map((id) => `<button class="line" data-more="${esc(id)}"><span>${esc(displayName(hass, id))}</span><strong>${esc(stateLabel(hass, stateOf(hass, id)))}</strong></button>`).join("")}
+      <div class="action-row">${data.dectStart ? `<button class="action" data-press="${esc(data.dectStart)}">${icon("mdi:phone-classic")}<span>${esc(t(hass, "dectRing"))}</span></button>` : ""}${data.dectStop ? `<button class="action" data-press="${esc(data.dectStop)}">${icon("mdi:phone-hangup")}<span>${esc(t(hass, "dectStop"))}</span></button>` : ""}</div>
+    </section>` : "";
+    const alertBlock = data.alerts.length ? `<section class="card"><div class="card-title">${badge("mdi:alert-outline", "warn")} ${esc(t(hass, "alertsTitle"))}</div>${data.alerts.map((item) => `<button class="alert ${item.severity}" data-more="${esc(item.id)}">${icon("mdi:alert-outline")}<span>${esc(item.title)}</span></button>`).join("")}</section>` : "";
+    const sheetItem = data.devices.find((item) => item.id === view.sheetId);
+    const sheet = sheetItem ? `<div class="modal"><div class="dialog card"><h2>${esc(sheetItem.name)}</h2>
+      <div class="line"><span>${esc(t(hass, "vendor"))}</span><strong>${esc(sheetItem.vendor || "—")}</strong></div>
+      <div class="line"><span>IP</span><strong>${esc(sheetItem.ip || "—")}</strong></div>
+      <div class="line"><span>${esc(t(hass, "mac"))}</span><strong>${esc(sheetItem.mac || "—")}</strong></div>
+      <div class="line"><span>${esc(t(hass, "signal"))}</span><strong>${esc(sheetItem.signal ?? "—")}</strong></div>
+      <div class="line"><span>${esc(t(hass, "lastSeen"))}</span><strong>${esc(sheetItem.lastSeen || "—")}</strong></div>
+      <div class="action-row"><button class="action" data-more="${esc(sheetItem.id)}">${esc(t(hass, "moreInfo"))}</button><button class="action" data-action="sheet-close">${esc(t(hass, "closeSheet"))}</button></div>
+    </div></div>` : "";
     const pages = {
-      overview: `${kpis}${alerts}<div class="overview-grid">${chartCard}${homeSummary}${phoneSummary}${devices}${actions}</div>`,
-      network: `${network}${repeaters}`,
+      overview: `${kpis}${alertBlock}<div class="overview-grid">${chartCard}${homeSummary}${phoneSummary}${devices}${actions}</div>`,
+      network: `<div data-server-host="1"></div>${network}${lanCard}${repeaters}`,
       devices,
-      wifi: wifiCard,
-      phone,
-      home,
-      tv: `${players}${pvr}`,
+      wifi: `${wifiCard}${repeaters}`,
+      phone: `<div data-phone-host="1"></div>${dectCard}${phone}`,
+      home: `${home}${batteryCard}`,
+      tv: `${tntHost}${playerCard}${remoteCard}`,
     };
     const dialog = view.confirm ? `<div class="modal"><div class="dialog card"><h2>${esc(t(hass, "confirmTitle"))}</h2><p>${esc(t(hass, view.confirm === "reboot" ? "confirmReboot" : view.confirm === "reload" ? "confirmReload" : "confirmWifiOff"))}</p><div class="action-row"><button class="action danger" data-action="confirm-yes">${esc(t(hass, "confirm"))}</button><button class="action" data-action="confirm-no">${esc(t(hass, "cancel"))}</button></div></div></div>` : "";
     return `<div class="shell ${narrow ? "narrow" : ""}">
       <header class="topbar">${narrow ? `<button class="icon-btn" data-action="menu" aria-label="${esc(t(hass, "menu"))}">${icon("mdi:menu")}</button>` : ""}<div class="brand"><span class="brand-icon">${icon("mdi:router-wireless")}</span><div><h1>${esc(title)}</h1><p class="sub">${esc([data.model, fmtUptime(hass, stateOf(hass, data.uptime))].filter((part) => part && part !== "—").join(" · ") || t(hass, "subtitle"))}</p></div></div><span class="live-pill ${data.connected ? "on" : "off"}"><i></i>${esc(data.connected ? t(hass, "chipOnline") : t(hass, "chipOffline"))}</span></header>
-      ${entries}<div class="layout">${narrow ? "" : nav}<main>${pages[page]}</main></div>${narrow ? nav : ""}${dialog}
+      ${entries}<div class="layout">${narrow ? "" : nav}<main>${pages[page]}</main></div>${narrow ? nav : ""}${dialog}${sheet}
     </div>`;
   }
 
@@ -697,7 +824,7 @@
     .chart .hover-line[hidden] { display:none; }
     .metric-grid > div { display:flex; flex-direction:column; gap:4px; padding:8px 0; }
     .metric-grid strong { font-size:16px; }
-    .device-name, .device small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .device small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .player { align-items:flex-start; flex-wrap:wrap; }
     .player p { margin:4px 0 0; }
     .chart-tip { position:absolute; pointer-events:none; background:var(--card-background-color,#fff); color:var(--primary-text-color,#142033); border:1px solid var(--divider-color,rgba(128,128,128,.2)); border-radius:10px; padding:6px 8px; font-size:12px; box-shadow:var(--ha-card-box-shadow,0 2px 8px rgba(15,23,42,.08)); }
@@ -721,6 +848,7 @@
     .day-head { margin-top:8px; font-size:12px; font-weight:750; color:var(--secondary-text-color,#64748b); }
     .subhead { margin-top:14px; } .line, .player, .card-head { display:flex; justify-content:space-between; gap:10px; align-items:center; }
     .line { padding:8px 0; border-top:1px solid var(--divider-color,rgba(128,128,128,.12)); }
+    button.line { width:100%; border-left:0; border-right:0; border-bottom:0; background:transparent; color:inherit; font:inherit; cursor:pointer; }
     .segment { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:10px 0; }
     .segment button, .action, .chip { border:1px solid var(--divider-color,rgba(128,128,128,.2)); background:transparent; border-radius:12px; padding:10px 8px; font-weight:700; }
     .segment button.active, .chip.active { background:var(--primary-color,#e11d2e); color:#fff; border-color:transparent; }
@@ -740,8 +868,29 @@
     .modal { position:fixed; inset:0; background:rgba(15,23,42,.45); display:grid; place-items:center; padding:16px; z-index:5; } .dialog { width:min(420px,100%); }
     .text-btn { margin-top:10px; border:0; background:transparent; color:var(--primary-color,#e11d2e); font-weight:700; }
     .narrow .layout, .narrow .overview-grid { grid-template-columns:1fr; } .narrow .span-2 { grid-column:auto; } .narrow .kpi-grid, .narrow .metric-grid, .narrow .tile-grid, .narrow .device-grid { grid-template-columns:1fr 1fr; } .narrow .kpi-value { font-size:20px; }
-    .narrow .nav { position:fixed; left:0; right:0; top:auto; bottom:0; height:auto; z-index:4; flex-direction:row; overflow:auto; gap:0; padding:6px 4px calc(6px + env(safe-area-inset-bottom)); background:var(--card-background-color,#fff); border-top:1px solid var(--divider-color,rgba(128,128,128,.16)); }
-    .narrow .nav-btn { flex:1 0 64px; flex-direction:column; gap:2px; font-size:10px; padding:6px 2px; } .narrow .nav-btn span { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .narrow .nav { position:fixed; left:0; right:0; top:auto; bottom:0; height:auto; z-index:4; flex-direction:row; overflow:hidden; gap:0; padding:4px 2px calc(4px + env(safe-area-inset-bottom)); background:var(--card-background-color,#fff); border-top:1px solid var(--divider-color,rgba(128,128,128,.16)); }
+    .narrow .nav-btn { flex:1 1 0; min-width:0; flex-direction:column; gap:1px; font-size:9px; padding:4px 1px; }
+    .narrow .nav-btn { color:var(--secondary-text-color,#64748b); }
+    .narrow .nav-btn.active { color:var(--primary-color,#e11d2e); }
+    .narrow .nav-btn span { display:block; max-width:100%; font-size:8px; line-height:1.05; white-space:normal; text-align:center; }
+    .narrow .nav-btn .ico { width:26px; height:26px; border-radius:8px; }
+    .chip-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+    .device-name { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; line-height:1.25; }
+    .action.on { border-color:var(--success-color,#16a34a); color:var(--success-color,#16a34a); }
+    .embed-host, [data-server-host], [data-phone-host] { display:block; margin-bottom:12px; }
+    .player-head { font-size:16px; margin-bottom:8px; }
+    .player-volume { display:flex; align-items:center; gap:8px; margin:8px 0; }
+    .player-volume input { flex:1; min-width:0; }
+    .apps { display:flex; justify-content:center; gap:10px; margin:10px 0; }
+    .app { width:48px; height:48px; border:0; border-radius:12px; color:#fff; font-weight:800; font-size:12px; cursor:pointer; }
+    .app.yt { background:#e11d2e; } .app.nf { background:#111; color:#e50914; } .app.pr { background:#00a8e1; font-size:10px; }
+    .transport { display:flex; justify-content:center; gap:16px; }
+    .transport button, .remote-key { border:1px solid var(--divider-color,rgba(128,128,128,.2)); background:var(--card-background-color,#fff); color:inherit; border-radius:12px; cursor:pointer; }
+    .transport button { width:44px; height:44px; display:grid; place-items:center; }
+    .remote-pad { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+    .remote-key { min-height:52px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:11px; font-weight:700; padding:6px 2px; }
+    .num-pad { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-top:8px; }
+    .tnt-host { margin-bottom:12px; max-width:100%; overflow-x:auto; } .tnt-host homexa-tnt-card, .tnt-host ha-card { display:block; max-width:100%; }
     @media (max-width: 1100px) { .kpi-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
     @media (max-width: 860px) { .layout, .overview-grid { grid-template-columns:1fr; } .span-2 { grid-column:auto; } .kpi-grid { grid-template-columns:1fr 1fr; } }
     @media (max-width: 420px) { .kpi-value { font-size:18px; } .shell { padding-left:10px; padding-right:10px; } }
@@ -759,8 +908,16 @@
       this._styleEl.textContent = PANEL_CSS;
       this._rootEl = document.createElement("div");
       this.shadowRoot.append(this._styleEl, this._rootEl);
+      this._playerId = "";
+      this._tntCard = null;
+      this._serverCard = null;
+      this._phoneCard = null;
+      this._sortKey = "name";
+      this._linkFilter = "";
+      this._sheetId = "";
       this._rootEl.addEventListener("click", (ev) => this._onClick(ev));
       this._rootEl.addEventListener("input", (ev) => this._onInput(ev));
+      this._rootEl.addEventListener("change", (ev) => this._onChange(ev));
     }
     set hass(value) { this._hass = value; this._render(); this._refreshRemote(); }
     set narrow(value) { this._narrow = Boolean(value); this._render(); }
@@ -777,7 +934,12 @@
       const btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
       if (!btn) return;
       if (btn.dataset.action === "menu") { this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true })); return; }
-      if (btn.dataset.page) { this._page = btn.dataset.page; this._render(); return; }
+      if (btn.dataset.page) { this._page = btn.dataset.page; this._sheetId = ""; this._render(); return; }
+      if (btn.dataset.link !== undefined) { this._linkFilter = btn.dataset.link; this._render(); return; }
+      if (btn.dataset.sort) { this._sortKey = btn.dataset.sort; this._render(); return; }
+      if (btn.dataset.sheet) { this._sheetId = btn.dataset.sheet; this._render(); return; }
+      if (btn.dataset.action === "sheet-close") { this._sheetId = ""; this._render(); return; }
+      if (btn.dataset.player && !btn.dataset.remote) { this._playerId = btn.dataset.player; this._render(); return; }
       if (btn.dataset.entry) { this._entryId = btn.dataset.entry; this._historyKey = ""; this._callsKey = ""; this._render(); this._refreshRemote(); return; }
       if (btn.dataset.action === "offline") { this._showOffline = !this._showOffline; this._render(); return; }
       if (btn.dataset.more) { this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: btn.dataset.more } })); return; }
@@ -793,7 +955,98 @@
         return;
       }
       if (btn.dataset.press) { this._hass.callService("button", "press", { entity_id: btn.dataset.press }); return; }
-      if (btn.dataset.service && btn.dataset.svc && btn.dataset.entity) this._hass.callService(btn.dataset.service, btn.dataset.svc, { entity_id: btn.dataset.entity });
+      if (btn.dataset.service && btn.dataset.svc && btn.dataset.entity) { this._hass.callService(btn.dataset.service, btn.dataset.svc, { entity_id: btn.dataset.entity }); return; }
+      if (btn.dataset.src && btn.dataset.entity) { this._hass.callService("media_player", "select_source", { entity_id: btn.dataset.entity, source: btn.dataset.src }); return; }
+      if (btn.dataset.prime && btn.dataset.entity) { this._hass.callService("media_player", "play_media", { entity_id: btn.dataset.entity, media_content_type: "url", media_content_id: "https://www.primevideo.com" }); return; }
+      if (btn.dataset.mute) {
+        const st = stateOf(this._hass, btn.dataset.mute);
+        const muted = st && st.attributes && st.attributes.is_volume_muted === true;
+        this._hass.callService("media_player", "volume_mute", { entity_id: btn.dataset.mute, is_volume_muted: !muted });
+        return;
+      }
+      if (btn.dataset.remote && btn.dataset.player) this._sendRemote(btn.dataset.player, btn.dataset.remote);
+    }
+    _onChange(ev) {
+      const input = ev.target;
+      if (!input || !input.dataset || !input.dataset.volume || !this._hass || !this._hass.callService) return;
+      const value = Number(input.value);
+      if (!Number.isFinite(value)) return;
+      this._hass.callService("media_player", "volume_set", { entity_id: input.dataset.volume, volume_level: value / 100 });
+    }
+    _sendRemote(playerId, code) {
+      if (!this._hass || !this._hass.callService) return;
+      const data = discoverPanelData(this._hass, this._entryId);
+      const deviceId = registry(this._hass, playerId).device_id;
+      const buttonId = data.remotes.find((id) => registry(this._hass, id).translation_key === `remote_key_${code}` && (!deviceId || registry(this._hass, id).device_id === deviceId));
+      if (buttonId) { this._hass.callService("button", "press", { entity_id: buttonId }); return; }
+      const playerIdNum = stateOf(this._hass, playerId)?.attributes?.player_id;
+      const payload = { code };
+      if (playerIdNum !== undefined && playerIdNum !== null) payload.player_id = playerIdNum;
+      this._hass.callService(DOMAIN, "remote", payload);
+    }
+    _favoriteChannels() {
+      try {
+        const raw = localStorage.getItem("freebox_homexa_panel_favorites");
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (Array.isArray(parsed) && parsed.length) return parsed;
+      } catch (err) { /* stockage local indisponible */ }
+      return ["TF1.fr", "France2.fr"];
+    }
+    _loadCard(file, flag) {
+      if (document.querySelector(`script[data-${flag}]`)) return;
+      const script = document.createElement("script");
+      script.src = `/freebox_homexa/${file}`;
+      script.setAttribute(`data-${flag}`, "1");
+      script.addEventListener("load", () => this._render());
+      document.head.appendChild(script);
+    }
+    _ensureCards() {
+      if (!customElements.get("freebox-server-card")) this._loadCard("freebox-server-card.js", "homexaServer");
+      if (!customElements.get("homexa-phone-card")) this._loadCard("homexa-phone-card.js", "homexaPhone");
+      if (customElements.get("homexa-tnt-card")) return;
+      if (document.querySelector("script[data-homexa-tnt]")) return;
+      const script = document.createElement("script");
+      script.src = "/freebox_homexa/homexa-tnt-card.js";
+      script.dataset.homexaTnt = "1";
+      script.addEventListener("load", () => this._render());
+      document.head.appendChild(script);
+      if (!customElements.get("homexa-pvr-card") && !document.querySelector("script[data-homexa-pvr]")) {
+        const pvr = document.createElement("script");
+        pvr.src = "/freebox_homexa/homexa-pvr-card.js";
+        pvr.dataset.homexaPvr = "1";
+        document.head.appendChild(pvr);
+      }
+    }
+    _mountTnt() {
+      const host = this._rootEl.querySelector("[data-tnt-host]");
+      if (!host || !this._hass) return;
+      this._ensureCards();
+      if (!customElements.get("homexa-tnt-card")) return;
+      if (!this._tntCard) {
+        this._tntCard = document.createElement("homexa-tnt-card");
+        this._tntCard.setConfig({ carousel: true, columns: 2, favorite_channels: this._favoriteChannels(), show_recordings: true });
+        this._tntCard.addEventListener("config-changed", (ev) => {
+          const favs = ev.detail && ev.detail.config && ev.detail.config.favorite_channels;
+          if (!Array.isArray(favs)) return;
+          try { localStorage.setItem("freebox_homexa_panel_favorites", JSON.stringify(favs)); } catch (err) { /* ignore */ }
+        });
+      }
+      host.textContent = "";
+      host.appendChild(this._tntCard);
+      this._tntCard.hass = this._hass;
+    }
+    _mountHost(selector, tag, current, config) {
+      const host = this._rootEl.querySelector(selector);
+      if (!host || !this._hass || !customElements.get(tag)) return current;
+      let card = current;
+      if (!card) {
+        card = document.createElement(tag);
+        card.setConfig(config);
+      }
+      host.textContent = "";
+      host.appendChild(card);
+      card.hass = this._hass;
+      return card;
     }
     _runConfirm() {
       const kind = this._confirm; const entityId = this._confirmEntity;
@@ -826,12 +1079,19 @@
       if (!this._hass) return;
       const data = discoverPanelData(this._hass, this._entryId);
       if (!this._entryId && data.entries.length) this._entryId = data.entries[0];
+      [this._tntCard, this._serverCard, this._phoneCard].forEach((card) => { if (card && card.parentNode) card.parentNode.removeChild(card); });
+      if (!this._playerId && data.players.length) this._playerId = data.players[0];
       this._rootEl.innerHTML = renderPanelHtml(this._hass, data, {
         narrow: this._narrow, title: this._title(), query: this._query, showOffline: this._showOffline,
         entryId: this._entryId, page: this._page, historyDown: this._historyDown, historyUp: this._historyUp,
         calls: this._calls, callsError: this._callsError, confirm: this._confirm, loading: this._loading,
+        playerId: this._playerId, sortKey: this._sortKey, linkFilter: this._linkFilter, sheetId: this._sheetId,
       });
       this._bindChart();
+      this._ensureCards();
+      this._mountTnt();
+      this._serverCard = this._mountHost("[data-server-host]", "freebox-server-card", this._serverCard, { entry_id: this._entryId });
+      this._phoneCard = this._mountHost("[data-phone-host]", "homexa-phone-card", this._phoneCard, { title: "Téléphone", show_calls: true, show_number: false, config_entry: this._entryId });
     }
     _bindChart() {
       const wrap = this._rootEl.querySelector("[data-chart]");

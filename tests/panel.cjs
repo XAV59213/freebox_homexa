@@ -69,10 +69,11 @@ function hassFixture(language) {
     "sensor.voicemail": { state: "1", attributes: { friendly_name: "Messagerie", voicemail: true, messages: [{ id: "msg-demo", date: "2026-12-21T08:12:00Z", duration: 12, read: false }] } },
     "switch.freebox_wifi": { state: "on", attributes: { friendly_name: "Wi-Fi" } },
     "binary_sensor.wifi_box": { state: "on", attributes: { friendly_name: "Wi-Fi box", clients: 4, bss: [{ ssid: "Maison", band: "5 GHz" }] } },
-    "device_tracker.phone": { state: "home", attributes: { friendly_name: "Téléphone salon" } },
+    "device_tracker.phone": { state: "home", attributes: { friendly_name: "Téléphone salon", connectivity: "wifi", wifi_band_label: "5 GHz" } },
+    "device_tracker.camera": { state: "home", attributes: { friendly_name: "IPCamera jardin" } },
     "device_tracker.laptop": { state: "not_home", attributes: { friendly_name: "Portable" } },
     "device_tracker.laptop2": { state: "not_home", attributes: { friendly_name: "Portable" } },
-    "media_player.player": { state: "playing", attributes: { friendly_name: "Freebox Player", source: "TF1", media_title: "Journal" } },
+    "media_player.player": { state: "on", attributes: { friendly_name: "Freebox Player", source: "TF1", media_title: "Journal", volume_level: 0.35, is_volume_muted: false, player_id: 1, supported_features: 152461 } },
     "alarm_control_panel.home": { state: "disarmed", attributes: { friendly_name: "Alarme" } },
     "cover.shutter": { state: "closed", attributes: { friendly_name: "Volet salon" } },
     "binary_sensor.door": { state: "on", attributes: { friendly_name: "Porte entrée" } },
@@ -100,8 +101,8 @@ function hassFixture(language) {
 const hass = hassFixture("fr");
 const data = Panel.discoverPanelData(hass, "entry-demo");
 assert.equal(data.rateDown, "sensor.freebox_download");
-assert.equal(data.devices.length, 2);
-assert.equal(data.onlineCount, 1);
+assert.equal(data.devices.length, 3);
+assert.equal(data.onlineCount, 2);
 assert.equal(data.cameras.length, 1);
 assert.equal(data.players.length, 1);
 assert.equal(data.pvr.length, 1);
@@ -115,6 +116,7 @@ const overview = Panel.renderPanelHtml(hass, data, {
 assert.match(overview, /Freebox Homexa/);
 assert.match(overview, /Téléchargement/);
 assert.match(overview, /Redémarrer/);
+assert.match(overview, /Wi-Fi activé/);
 assert.match(overview, /842,4 ko\/s/);
 assert.match(overview, /Messagerie non lue/);
 assert.match(overview, /mdi:shield-home/);
@@ -127,6 +129,10 @@ assert.doesNotMatch(overview, /kB\/s/);
 
 const devices = Panel.renderPanelHtml(hass, data, { title: "Freebox Homexa", page: "devices" });
 assert.match(devices, /Téléphone salon/);
+assert.match(devices, /mdi:cellphone/);
+assert.match(devices, /mdi:cctv/);
+assert.match(devices, /data-sort="seen"/);
+assert.match(devices, /data-link="wifi5"/);
 assert.doesNotMatch(devices, /Portable/);
 const offline = Panel.renderPanelHtml(hass, data, { title: "Freebox Homexa", page: "devices", showOffline: true, query: "port" });
 assert.match(offline, /Portable/);
@@ -156,8 +162,14 @@ assert.match(network, /Répéteur salon/);
 assert.doesNotMatch(network, /Répéteur salon En ligne/);
 
 const tv = Panel.renderPanelHtml(hass, data, { title: "Freebox Homexa", page: "tv" });
-assert.match(tv, /Journal/);
-assert.match(tv, /TF1/);
+assert.match(tv, /data-tnt-host/);
+assert.match(tv, /Freebox Player/);
+assert.match(tv, /35 %/);
+assert.match(tv, />YT</);
+assert.match(tv, /data-remote="ok"/);
+assert.match(tv, /Accueil/);
+assert.doesNotMatch(tv, /mdi:remote"><\/ha-icon><\/button><button/);
+assert.match(source, /homexa-tnt-card/);
 
 const english = Panel.renderPanelHtml(hassFixture("en"), data, { title: "Freebox Homexa", page: "overview" });
 assert.match(english, /Download/);
@@ -179,6 +191,8 @@ assert.match(source, /--paper-font-body1_-_font-family, var\(--ha-font-family-bo
 assert.match(source, /--primary-background-color/);
 assert.match(source, /--card-background-color/);
 assert.match(source, /safe-area-inset/);
+assert.match(source, /\.narrow \.nav \{[^}]*overflow:hidden/);
+assert.doesNotMatch(source, /\.narrow \.nav \{[^}]*overflow:auto/);
 assert.match(source, /history\/history_during_period/);
 assert.match(source, /freebox_homexa\/calls/);
 

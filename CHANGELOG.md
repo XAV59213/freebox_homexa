@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Panneau latéral, onglet TV : carrousel Homexa TNT (Carrousel, Favoris, Guide TV, Top films, Enregistrements), commandes Player (volume, Muet, YouTube, Netflix, Prime Video) et télécommande libellée. La barre d'onglets tient sur un iPhone sans couper TV.
+- Panneau latéral : cartes Serveur et Téléphone réutilisées, section DECT, ports LAN, piles, alertes, icônes d'appareils, tri et filtres de connexion. Le bouton Wi-Fi des actions affiche l'état.
+
 ## 28.8.118 — 2026-12-21
 
 - Panneau latéral : refonte visuelle au niveau du panneau Chauffage. Police Home Assistant, icônes MDI, en-tête, indicateurs séparés, graphique de débit, tuiles Maison, appareils en ligne d'abord, appels traduits et groupés, actions groupées. Design adapté du panneau electric_heater de [XAV59213/chauffage](https://github.com/XAV59213/chauffage).

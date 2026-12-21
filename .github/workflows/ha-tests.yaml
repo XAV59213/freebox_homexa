@@ -71,6 +71,9 @@ jobs:
           python -m pip install --upgrade --force-reinstall --no-deps homeassistant==2026.11.2
           python -c 'import importlib.metadata as md; reqs=[raw.split(";", 1)[0].strip() for raw in (md.requires("homeassistant") or [])]; open("/tmp/ha-202611-reqs.txt", "w").write("\n".join(reqs) + "\n")'
           python -m pip install -r /tmp/ha-202611-reqs.txt
+          # HA 2026.11.2 still depends on home-assistant-bluetooth 2.0.0, which
+          # would otherwise float habluetooth to a release without recover_adapter.
+          python -m pip install habluetooth==7.3.0 bluetooth-auto-recovery==1.6.4 btsocket==0.3.0
           python -c "import importlib.metadata as m; assert m.version('homeassistant') == '2026.11.2'"
       - name: HA tests on 2026.11.2 (device network blocked by test plugin)
         run: >-

@@ -390,6 +390,8 @@ Carte « Homexa Enregistrements », chargée automatiquement (`/freebox_homexa/h
 
 Le guide TNT embarqué est adapté de [Programme TNT FR](https://github.com/cyclope205/programme-tnt-fr) (MIT). Les enregistrements TV (PVR) sont adaptés de [freebox_pvr](https://github.com/akoonet-homeassistant/freebox_pvr) par [Jérôme Roseau](https://github.com/JeromeRoseau) (@JeromeRoseau), licence MIT. Voir `THIRD_PARTY_FREEBOX_PVR.md`.
 
+Onglet Ma Freebox : illustration Pop S d'après l'idée d'Alexandre Feraud (groupe Home Assistant - France). Référence matérielle Delta : [Dans les entrailles de la Freebox Delta](https://www.youtube.com/watch?v=t0GSFu0ESD8) par Deus Ex Silicium.
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/XAV59213/freebox_homexa/main/docs/images/homexa-tnt-card.jpg" alt="Carte Homexa TNT" width="420"><br>
   <em>Carte Homexa TNT</em>

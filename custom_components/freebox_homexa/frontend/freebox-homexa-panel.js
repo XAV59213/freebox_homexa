@@ -809,6 +809,7 @@
   }
 
   function heroPhoto(family, heroView) {
+    // Référence matérielle Delta : « Dans les entrailles de la Freebox Delta », Deus Ex Silicium, https://www.youtube.com/watch?v=t0GSFu0ESD8
     if (family === "delta" && heroView === "player") return "/freebox_homexa/img/delta_player.webp";
     if (family === "delta") return "/freebox_homexa/img/delta_server.webp";
     // Illustration Pop S d'après l'idée d'Alexandre Feraud (groupe Home Assistant - France).

@@ -75,7 +75,7 @@ function hassFixture(language) {
     "media_player.player": { state: "playing", attributes: { friendly_name: "Freebox Player", source: "TF1", media_title: "Journal" } },
     "alarm_control_panel.home": { state: "disarmed", attributes: { friendly_name: "Alarme" } },
     "cover.shutter": { state: "closed", attributes: { friendly_name: "Volet salon" } },
-    "binary_sensor.door": { state: "off", attributes: { friendly_name: "Porte entrée" } },
+    "binary_sensor.door": { state: "on", attributes: { friendly_name: "Porte entrée" } },
     "camera.salon": { state: "idle", attributes: { friendly_name: "Caméra Salon" } },
     "camera.salon2": { state: "unavailable", attributes: { friendly_name: "Caméra salon" } },
     "binary_sensor.repeater": { state: "on", attributes: { friendly_name: "Répéteur salon En ligne", clients: 3 } },
@@ -121,6 +121,8 @@ assert.match(overview, /mdi:shield-home/);
 assert.match(overview, /Descendant/);
 assert.match(overview, /ha-icon/);
 assert.match(overview, /Vue d(&#39;|')ensemble/);
+assert.match(overview, /1 ouvert/);
+assert.doesNotMatch(overview, /1 ouverts/);
 assert.doesNotMatch(overview, /kB\/s/);
 
 const devices = Panel.renderPanelHtml(hass, data, { title: "Freebox Homexa", page: "devices" });
@@ -142,6 +144,10 @@ assert.doesNotMatch(phone, /Freebox v7 Appels manqués/);
 
 const home = Panel.renderPanelHtml(hass, data, { title: "Freebox Homexa", page: "home" });
 assert.match(home, /Volet salon/);
+assert.match(home, /state-chip/);
+assert.match(home, /Ouvert/);
+assert.doesNotMatch(home, /Ouvrir/);
+assert.match(home, /tile-name/);
 assert.match(home, /Caméra Salon/);
 assert.equal((home.match(/Caméra [Ss]alon/g) || []).length, 1);
 

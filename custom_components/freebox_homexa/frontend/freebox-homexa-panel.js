@@ -33,14 +33,14 @@
       confirmWifiOff: "Turn Wi-Fi off? Wireless clients will disconnect.",
       confirm: "Confirm", cancel: "Cancel", entry: "Freebox", empty: "No Freebox Homexa entity yet.",
       emptyHint: "Add the integration, then enable this panel in its options.", menu: "Menu", live: "Live",
-      loading: "Loading", open: "Open", close: "Close", stop: "Stop", closed: "Closed",
+      loading: "Loading", open: "Open", close: "Close", stop: "Stop", closed: "Closed", stateOpen: "Open",
       unavailable: "Unavailable", alerts: "Alerts", noAlerts: "No active alert", signal: "Signal",
       armed_home: "Home", armed_away: "Away", disarmed: "Disarmed", triggered: "Triggered",
       playing: "Playing", paused: "Paused", idle: "Idle", off: "Off", standby: "Standby", on: "On", streaming: "Streaming",
       detectors: "Detectors", shutters: "Shutters", cameras: "Cameras", remote: "Remote",
       chipOnline: "Online", chipOffline: "Disconnected", voicemailUnread: "Unread voicemail",
       ethernet: "Ethernet", repeaterLink: "Repeater", legendDown: "Download", legendUp: "Upload",
-      hourAgo: "-60 min", halfHour: "-30 min", now: "Now", shuttersClosed: "closed", detectorsAlert: "open",
+      hourAgo: "-60 min", halfHour: "-30 min", now: "Now", shuttersClosedOne: "closed", shuttersClosedMany: "closed", detectorsAlertOne: "open", detectorsAlertMany: "open",
     },
     fr: {
       subtitle: "Tableau de bord Freebox", connection: "Connexion", connected: "Connectée", disconnected: "Injoignable",
@@ -64,14 +64,14 @@
       confirmWifiOff: "Couper le Wi-Fi ? Les clients sans fil seront déconnectés.",
       confirm: "Confirmer", cancel: "Annuler", entry: "Freebox", empty: "Aucune entité Freebox Homexa.",
       emptyHint: "Ajoutez l'intégration, puis activez ce panneau dans ses options.", menu: "Menu", live: "Direct",
-      loading: "Chargement", open: "Ouvrir", close: "Fermer", stop: "Stop", closed: "Fermé",
+      loading: "Chargement", open: "Ouvrir", close: "Fermer", stop: "Stop", closed: "Fermé", stateOpen: "Ouvert",
       unavailable: "Indisponible", alerts: "Alertes", noAlerts: "Aucune alerte active", signal: "Signal",
       armed_home: "Présent", armed_away: "Absent", disarmed: "Désarmé", triggered: "Déclenchée",
       playing: "Lecture", paused: "Pause", idle: "Inactif", off: "Éteint", standby: "Veille", on: "Allumé", streaming: "Diffusion",
       detectors: "Détecteurs", shutters: "Volets", cameras: "Caméras", remote: "Télécommande",
       chipOnline: "En ligne", chipOffline: "Déconnecté", voicemailUnread: "Messagerie non lue",
       ethernet: "Ethernet", repeaterLink: "Répéteur", legendDown: "Descendant", legendUp: "Montant",
-      hourAgo: "-60 min", halfHour: "-30 min", now: "Maintenant", shuttersClosed: "fermés", detectorsAlert: "ouverts",
+      hourAgo: "-60 min", halfHour: "-30 min", now: "Maintenant", shuttersClosedOne: "fermé", shuttersClosedMany: "fermés", detectorsAlertOne: "ouvert", detectorsAlertMany: "ouverts",
     },
     de: {
       subtitle: "Freebox-Übersicht", connection: "Verbindung", connected: "Verbunden", disconnected: "Nicht erreichbar",
@@ -95,14 +95,14 @@
       confirmWifiOff: "WLAN ausschalten? Drahtlose Clients werden getrennt.",
       confirm: "Bestätigen", cancel: "Abbrechen", entry: "Freebox", empty: "Noch keine Freebox-Homexa-Entität.",
       emptyHint: "Integration hinzufügen und dieses Panel in den Optionen aktivieren.", menu: "Menü", live: "Live",
-      loading: "Laden", open: "Öffnen", close: "Schließen", stop: "Stopp", closed: "Geschlossen",
+      loading: "Laden", open: "Öffnen", close: "Schließen", stop: "Stopp", closed: "Geschlossen", stateOpen: "Offen",
       unavailable: "Nicht verfügbar", alerts: "Warnungen", noAlerts: "Keine aktive Warnung", signal: "Signal",
       armed_home: "Zuhause", armed_away: "Abwesend", disarmed: "Unscharf", triggered: "Ausgelöst",
       playing: "Wiedergabe", paused: "Pause", idle: "Bereit", off: "Aus", standby: "Standby", on: "Ein", streaming: "Übertragung",
       detectors: "Melder", shutters: "Rollläden", cameras: "Kameras", remote: "Fernbedienung",
       chipOnline: "Online", chipOffline: "Getrennt", voicemailUnread: "Ungelesene Sprachnachrichten",
       ethernet: "Ethernet", repeaterLink: "Repeater", legendDown: "Download", legendUp: "Upload",
-      hourAgo: "-60 Min", halfHour: "-30 Min", now: "Jetzt", shuttersClosed: "geschlossen", detectorsAlert: "offen",
+      hourAgo: "-60 Min", halfHour: "-30 Min", now: "Jetzt", shuttersClosedOne: "geschlossen", shuttersClosedMany: "geschlossen", detectorsAlertOne: "offen", detectorsAlertMany: "offen",
     },
     it: {
       subtitle: "Cruscotto Freebox", connection: "Connessione", connected: "Connessa", disconnected: "Non raggiungibile",
@@ -126,14 +126,14 @@
       confirmWifiOff: "Spegnere il Wi-Fi? I client wireless verranno disconnessi.",
       confirm: "Conferma", cancel: "Annulla", entry: "Freebox", empty: "Nessuna entità Freebox Homexa.",
       emptyHint: "Aggiungi l'integrazione, poi attiva questo pannello nelle opzioni.", menu: "Menu", live: "Live",
-      loading: "Caricamento", open: "Apri", close: "Chiudi", stop: "Stop", closed: "Chiuso",
+      loading: "Caricamento", open: "Apri", close: "Chiudi", stop: "Stop", closed: "Chiuso", stateOpen: "Aperto",
       unavailable: "Non disponibile", alerts: "Avvisi", noAlerts: "Nessun avviso attivo", signal: "Segnale",
       armed_home: "Casa", armed_away: "Fuori", disarmed: "Disarmato", triggered: "Attivato",
       playing: "Riproduzione", paused: "Pausa", idle: "Inattivo", off: "Spento", standby: "Standby", on: "Acceso", streaming: "Streaming",
       detectors: "Rilevatori", shutters: "Tapparelle", cameras: "Telecamere", remote: "Telecomando",
       chipOnline: "Online", chipOffline: "Disconnesso", voicemailUnread: "Segreteria non letta",
       ethernet: "Ethernet", repeaterLink: "Ripetitore", legendDown: "Download", legendUp: "Upload",
-      hourAgo: "-60 min", halfHour: "-30 min", now: "Adesso", shuttersClosed: "chiuse", detectorsAlert: "aperti",
+      hourAgo: "-60 min", halfHour: "-30 min", now: "Adesso", shuttersClosedOne: "chiusa", shuttersClosedMany: "chiuse", detectorsAlertOne: "aperto", detectorsAlertMany: "aperti",
     },
     nl: {
       subtitle: "Freebox-overzicht", connection: "Verbinding", connected: "Verbonden", disconnected: "Onbereikbaar",
@@ -157,14 +157,14 @@
       confirmWifiOff: "Wi-Fi uitzetten? Draadloze clients worden verbroken.",
       confirm: "Bevestigen", cancel: "Annuleren", entry: "Freebox", empty: "Nog geen Freebox Homexa-entiteit.",
       emptyHint: "Voeg de integratie toe en zet dit paneel aan in de opties.", menu: "Menu", live: "Live",
-      loading: "Laden", open: "Openen", close: "Sluiten", stop: "Stop", closed: "Dicht",
+      loading: "Laden", open: "Openen", close: "Sluiten", stop: "Stop", closed: "Dicht", stateOpen: "Open",
       unavailable: "Niet beschikbaar", alerts: "Meldingen", noAlerts: "Geen actieve melding", signal: "Signaal",
       armed_home: "Thuis", armed_away: "Afwezig", disarmed: "Uit", triggered: "Geactiveerd",
       playing: "Afspelen", paused: "Pauze", idle: "Inactief", off: "Uit", standby: "Stand-by", on: "Aan", streaming: "Streamen",
       detectors: "Detectoren", shutters: "Rolluiken", cameras: "Camera's", remote: "Afstandsbediening",
       chipOnline: "Online", chipOffline: "Verbroken", voicemailUnread: "Ongelezen voicemail",
       ethernet: "Ethernet", repeaterLink: "Repeater", legendDown: "Download", legendUp: "Upload",
-      hourAgo: "-60 min", halfHour: "-30 min", now: "Nu", shuttersClosed: "dicht", detectorsAlert: "open",
+      hourAgo: "-60 min", halfHour: "-30 min", now: "Nu", shuttersClosedOne: "dicht", shuttersClosedMany: "dicht", detectorsAlertOne: "open", detectorsAlertMany: "open",
     },
   };
 
@@ -181,6 +181,12 @@
   function t(hass, key) {
     const pack = I18N[langOf(hass)] || I18N.en;
     return pack[key] || I18N.en[key] || key;
+  }
+  function plural(hass, count, oneKey, manyKey) {
+    return t(hass, count === 1 ? oneKey : manyKey);
+  }
+  function stateChip(label, tone) {
+    return `<span class="state-chip ${tone || ""}">${esc(label)}</span>`;
   }
   function esc(value) {
     return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -290,6 +296,7 @@
   function stateLabel(hass, st) {
     if (!st) return t(hass, "unavailable");
     if (st.state === "unavailable" || st.state === "unknown") return t(hass, "unavailable");
+    if (st.state === "open") return t(hass, "stateOpen");
     const mapped = t(hass, st.state);
     return mapped === st.state ? st.state : mapped;
   }
@@ -584,19 +591,21 @@
       <div class="card-title subhead">${icon("mdi:window-shutter")} ${esc(t(hass, "shutters"))}</div>
       <div class="tile-grid">${data.covers.map((id) => {
         const st = stateOf(hass, id);
-        return `<div class="tile"><strong>${esc(displayName(hass, id))}</strong><small>${esc(st && st.state === "closed" ? t(hass, "closed") : stateLabel(hass, st))}</small><div class="mini-actions"><button data-service="cover" data-svc="open_cover" data-entity="${esc(id)}">${icon("mdi:arrow-up")}</button><button data-service="cover" data-svc="stop_cover" data-entity="${esc(id)}">${icon("mdi:stop")}</button><button data-service="cover" data-svc="close_cover" data-entity="${esc(id)}">${icon("mdi:arrow-down")}</button></div></div>`;
+        const closed = st && st.state === "closed";
+        return `<div class="tile"><strong class="tile-name">${esc(displayName(hass, id))}</strong>${stateChip(closed ? t(hass, "closed") : stateLabel(hass, st), closed ? "ok" : "warn")}<div class="mini-actions"><button data-service="cover" data-svc="open_cover" data-entity="${esc(id)}">${icon("mdi:arrow-up")}</button><button data-service="cover" data-svc="stop_cover" data-entity="${esc(id)}">${icon("mdi:stop")}</button><button data-service="cover" data-svc="close_cover" data-entity="${esc(id)}">${icon("mdi:arrow-down")}</button></div></div>`;
       }).join("")}</div>
       <div class="card-title subhead">${icon("mdi:motion-sensor")} ${esc(t(hass, "detectors"))}</div>
       <div class="tile-grid compact">${data.detectors.map((id) => {
         const st = stateOf(hass, id);
         const open = st && st.state === "on";
-        return `<button class="tile ${open ? "hot" : "cool"}" data-more="${esc(id)}"><strong>${esc(displayName(hass, id))}</strong><small>${esc(open ? t(hass, "open") : t(hass, "closed"))}</small></button>`;
+        return `<button class="tile ${open ? "hot" : "cool"}" data-more="${esc(id)}"><strong class="tile-name">${esc(displayName(hass, id))}</strong>${stateChip(open ? t(hass, "stateOpen") : t(hass, "closed"), open ? "warn" : "ok")}</button>`;
       }).join("")}</div>
       <div class="card-title subhead">${icon("mdi:cctv")} ${esc(t(hass, "cameras"))}</div>
       <div class="tile-grid">${data.cameras.map((item) => {
         const st = stateOf(hass, item.id);
         const picture = st && st.attributes && st.attributes.entity_picture;
-        return `<button class="tile camera" data-more="${esc(item.id)}">${picture ? `<img src="${esc(picture)}" alt="" />` : `<span class="cam-fallback">${icon("mdi:cctv")}</span>`}<strong>${esc(item.name)}</strong><small>${esc(stateLabel(hass, st))}</small></button>`;
+        const tone = !st || st.state === "unavailable" || st.state === "unknown" ? "bad" : "ok";
+        return `<button class="tile camera" data-more="${esc(item.id)}">${picture ? `<img src="${esc(picture)}" alt="" />` : `<span class="cam-fallback">${icon("mdi:cctv")}</span>`}<strong class="tile-name">${esc(item.name)}</strong>${stateChip(stateLabel(hass, st), tone)}</button>`;
       }).join("")}</div>
     </section>`;
 
@@ -624,7 +633,7 @@
     const openDetectors = data.detectors.filter((id) => stateOf(hass, id)?.state === "on").length;
     const homeSummary = `<section class="card"><div class="card-title">${badge("mdi:shield-home", alarmTone)} ${esc(t(hass, "home"))}</div>
       ${data.alarms[0] ? `<div class="alarm-state ${esc(alarm ? alarm.state : "")}">${esc(stateLabel(hass, alarm))}</div><div class="segment ${esc(alarm ? alarm.state : "")}">${[["alarm_arm_home", "armed_home"], ["alarm_arm_away", "armed_away"], ["alarm_disarm", "disarmed"]].map(([svc, label]) => `<button class="${alarm && alarm.state === label ? "active" : ""}" data-service="alarm_control_panel" data-svc="${svc}" data-entity="${esc(data.alarms[0])}">${esc(t(hass, label))}</button>`).join("")}</div>` : `<p class="muted">${esc(t(hass, "noHome"))}</p>`}
-      <div class="metric-grid"><div><small>${esc(t(hass, "shutters"))}</small><strong>${closedShutters}/${data.covers.length} ${esc(t(hass, "shuttersClosed"))}</strong></div><div><small>${esc(t(hass, "detectors"))}</small><strong>${openDetectors} ${esc(t(hass, "detectorsAlert"))}</strong></div></div>
+      <div class="metric-grid"><div><small>${esc(t(hass, "shutters"))}</small><strong>${closedShutters}/${data.covers.length} ${esc(plural(hass, closedShutters, "shuttersClosedOne", "shuttersClosedMany"))}</strong></div><div><small>${esc(t(hass, "detectors"))}</small><strong>${openDetectors} ${esc(plural(hass, openDetectors, "detectorsAlertOne", "detectorsAlertMany"))}</strong></div></div>
     </section>`;
     const phoneSummary = `<section class="card"><div class="card-title">${badge("mdi:phone")} ${esc(t(hass, "recentCalls"))}</div>${view.callsError ? `<p class="muted">${esc(t(hass, "callsUnavailable"))}</p>` : renderCalls(hass, (view.calls || []).slice(0, 3))}</section>`;
     const pages = {
@@ -694,7 +703,12 @@
     .chart-tip { position:absolute; pointer-events:none; background:var(--card-background-color,#fff); color:var(--primary-text-color,#142033); border:1px solid var(--divider-color,rgba(128,128,128,.2)); border-radius:10px; padding:6px 8px; font-size:12px; box-shadow:var(--ha-card-box-shadow,0 2px 8px rgba(15,23,42,.08)); }
     .spark { width:120px; height:36px; display:block; margin:4px 0; }
     .metric-grid, .tile-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .device-grid { grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:10px; }
-    .tile, .device { padding:12px; text-align:left; } .tile.hot { border-color:var(--warning-color,#d97706); } .tile.cool { border-color:var(--success-color,#16a34a); }
+    .tile, .device { padding:12px; text-align:left; } .tile { display:flex; flex-direction:column; align-items:flex-start; gap:6px; min-width:0; } .tile.hot { border-color:var(--warning-color,#d97706); } .tile.cool { border-color:var(--success-color,#16a34a); }
+    .tile-name { display:block; width:100%; font-weight:700; line-height:1.3; white-space:normal; overflow-wrap:anywhere; }
+    .state-chip { display:inline-flex; align-items:center; max-width:100%; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; line-height:1.4; background:var(--secondary-background-color,#eef2f6); color:var(--secondary-text-color,#64748b); }
+    .state-chip.ok { background:color-mix(in srgb, var(--success-color,#16a34a) 16%, transparent); color:var(--success-color,#16a34a); }
+    .state-chip.warn { background:color-mix(in srgb, var(--warning-color,#d97706) 18%, transparent); color:var(--warning-color,#d97706); }
+    .state-chip.bad { background:color-mix(in srgb, var(--error-color,#dc2626) 16%, transparent); color:var(--error-color,#dc2626); }
     .device { display:grid; grid-template-columns:32px 1fr; gap:2px 10px; align-items:center; } .device small { grid-column:2; } .device-name { font-weight:700; }
     .dot { width:8px; height:8px; border-radius:50%; background:var(--secondary-text-color,#94a3b8); margin-top:6px; } .dot.on, .device.on .dot { background:var(--success-color,#16a34a); }
     .search { width:100%; box-sizing:border-box; border-radius:12px; border:1px solid var(--divider-color,rgba(128,128,128,.2)); background:var(--secondary-background-color,#eef2f6); color:inherit; padding:10px 12px; }

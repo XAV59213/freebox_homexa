@@ -422,6 +422,9 @@ def test_alarm_sounds_are_small_mono_mp3s_and_ship_in_the_hacs_zip(tmp_path):
     assert "sounds/alarme_sirene.mp3" in names
     assert "sounds/alarme_bip.mp3" in names
     assert "manifest.json" in names
+    assert "frontend/img/delta_server.webp" in names
+    assert "frontend/img/delta_player.webp" in names
+    assert "frontend/img/pop_s.webp" in names
     assert not any(name.endswith(".pyc") or name.endswith(".pyo") for name in names)
     assert not any("__pycache__" in name for name in names)
 

@@ -8,7 +8,7 @@
 (() => {
   const DOMAIN = "freebox_homexa";
   const LANGS = ["fr", "en", "de", "it", "nl"];
-  const PAGES = ["overview", "network", "devices", "wifi", "phone", "home", "tv"];
+  const PAGES = ["overview", "box", "network", "devices", "wifi", "phone", "home", "tv"];
 
   const I18N = {
     en: {
@@ -41,7 +41,14 @@
       mute: "Mute", unmute: "Unmute", volume: "Volume", selectPlayer: "Player", tntMissing: "TV guide unavailable.",
       keyHome: "Home", keyBack: "Back", keyOk: "OK", keyUp: "Up", keyDown: "Down", keyLeft: "Left", keyRight: "Right",
       keyChUp: "Channel +", keyChDown: "Channel -", keyPrev: "Previous", keyPlay: "Play / pause", keyNext: "Next",
-      navOverview: "Home", navNetwork: "Net", navDevices: "Devices", navWifi: "Wi-Fi", navPhone: "Phone", navHome: "House", navTv: "TV",
+      box: "My Freebox", navBox: "My box", navOverview: "Home", navNetwork: "Net", navDevices: "Devices", navWifi: "Wi-Fi", navPhone: "Phone", navHome: "House", navTv: "TV",
+      statusNormal: "Normal", statusAnomaly: "Anomaly", fanCallout: "Fan", cpuCallout: "CPU", wifiCallout: "Wi-Fi", ethCallout: "Ethernet", mediaCallout: "Fibre / xDSL", systemCallout: "System",
+      portsUp: "connected", history24: "Last 24 hours", tileInternet: "Internet", tileTemps: "Temperatures", tileFans: "Cooling", tileNetwork: "Network", tileSystem: "System",
+      knownDevices: "known devices", familyDelta: "Freebox Delta", familyRevolution: "Freebox Revolution", familyMini: "Freebox Mini 4K", familyOne: "Freebox One",
+      familyPop: "Freebox Pop", familyPopS: "Freebox Pop S", familyUltra: "Freebox Ultra", familyUltraEssentiel: "Freebox Ultra Essentiel", familyGeneric: "Freebox Server",
+      noteV7: "Freebox Server v7 · Player Devialet", noteV6: "Freebox Server v6", noteMini: "Freebox Server Mini 4K", noteOne: "Freebox Server One", noteV8: "Freebox Server v8", noteV9: "Freebox Server v9",
+      mediaFtth: "Fibre", mediaXdsl: "xDSL", mediaBackup: "4G backup", exploded: "Exploded view",
+      heroServer: "Server", heroPlayer: "Player Devialet", playerState: "Player", playerVolume: "Volume",
       sortName: "Name", sortLink: "Connection", sortSeen: "Last seen", filterAll: "All", filter24: "Wi-Fi 2.4", filter5: "Wi-Fi 5", filterEth: "Ethernet", filterRep: "Repeater",
       dect: "DECT", dectRing: "Ring handsets", dectStop: "Stop ring", batteries: "Batteries", lanPorts: "LAN ports", alertsTitle: "Alerts",
       lastSeen: "Last seen", signal: "Signal", vendor: "Vendor", mac: "MAC", closeSheet: "Close", moreInfo: "Details",
@@ -82,7 +89,14 @@
       mute: "Muet", unmute: "Rétablir", volume: "Volume", selectPlayer: "Player", tntMissing: "Guide TV indisponible.",
       keyHome: "Accueil", keyBack: "Retour", keyOk: "OK", keyUp: "Haut", keyDown: "Bas", keyLeft: "Gauche", keyRight: "Droite",
       keyChUp: "Chaîne +", keyChDown: "Chaîne -", keyPrev: "Précédent", keyPlay: "Lecture / pause", keyNext: "Suivant",
-      navOverview: "Accueil", navNetwork: "Réseau", navDevices: "Apps", navWifi: "Wi-Fi", navPhone: "Tél.", navHome: "Maison", navTv: "TV",
+      box: "Ma Freebox", navBox: "Ma box", navOverview: "Accueil", navNetwork: "Réseau", navDevices: "Apps", navWifi: "Wi-Fi", navPhone: "Tél.", navHome: "Maison", navTv: "TV",
+      statusNormal: "Normal", statusAnomaly: "Anomalie", fanCallout: "Ventilateur", cpuCallout: "CPU", wifiCallout: "Wi-Fi", ethCallout: "Ethernet", mediaCallout: "Fibre / xDSL", systemCallout: "Système",
+      portsUp: "connectés", history24: "Dernières 24 h", tileInternet: "Internet", tileTemps: "Températures", tileFans: "Ventilation", tileNetwork: "Réseau", tileSystem: "Système",
+      knownDevices: "appareils connus", familyDelta: "Freebox Delta", familyRevolution: "Freebox Révolution", familyMini: "Freebox Mini 4K", familyOne: "Freebox One",
+      familyPop: "Freebox Pop", familyPopS: "Freebox Pop S", familyUltra: "Freebox Ultra", familyUltraEssentiel: "Freebox Ultra Essentiel", familyGeneric: "Freebox Server",
+      noteV7: "Freebox Server v7 · Player Devialet", noteV6: "Freebox Server v6", noteMini: "Freebox Server Mini 4K", noteOne: "Freebox Server One", noteV8: "Freebox Server v8", noteV9: "Freebox Server v9",
+      mediaFtth: "Fibre", mediaXdsl: "xDSL", mediaBackup: "Secours 4G", exploded: "Vue éclatée",
+      heroServer: "Server", heroPlayer: "Player Devialet", playerState: "Player", playerVolume: "Volume",
       sortName: "Nom", sortLink: "Connexion", sortSeen: "Vu récemment", filterAll: "Tous", filter24: "Wi-Fi 2.4", filter5: "Wi-Fi 5", filterEth: "Ethernet", filterRep: "Répéteur",
       dect: "DECT", dectRing: "Sonner les combinés", dectStop: "Arrêter", batteries: "Piles", lanPorts: "Ports LAN", alertsTitle: "Alertes",
       lastSeen: "Vu", signal: "Signal", vendor: "Fabricant", mac: "MAC", closeSheet: "Fermer", moreInfo: "Détails",
@@ -123,7 +137,14 @@
       mute: "Stumm", unmute: "Ton an", volume: "Lautstärke", selectPlayer: "Player", tntMissing: "TV-Guide nicht verfügbar.",
       keyHome: "Start", keyBack: "Zurück", keyOk: "OK", keyUp: "Hoch", keyDown: "Runter", keyLeft: "Links", keyRight: "Rechts",
       keyChUp: "Sender +", keyChDown: "Sender -", keyPrev: "Zurück", keyPlay: "Wiedergabe / Pause", keyNext: "Weiter",
-      navOverview: "Start", navNetwork: "Netz", navDevices: "Geräte", navWifi: "WLAN", navPhone: "Tel.", navHome: "Haus", navTv: "TV",
+      box: "Meine Freebox", navBox: "Meine Box", navOverview: "Start", navNetwork: "Netz", navDevices: "Geräte", navWifi: "WLAN", navPhone: "Tel.", navHome: "Haus", navTv: "TV",
+      statusNormal: "Normal", statusAnomaly: "Anomalie", fanCallout: "Lüfter", cpuCallout: "CPU", wifiCallout: "WLAN", ethCallout: "Ethernet", mediaCallout: "Glasfaser / xDSL", systemCallout: "System",
+      portsUp: "verbunden", history24: "Letzte 24 Std.", tileInternet: "Internet", tileTemps: "Temperaturen", tileFans: "Kühlung", tileNetwork: "Netz", tileSystem: "System",
+      knownDevices: "bekannte Geräte", familyDelta: "Freebox Delta", familyRevolution: "Freebox Revolution", familyMini: "Freebox Mini 4K", familyOne: "Freebox One",
+      familyPop: "Freebox Pop", familyPopS: "Freebox Pop S", familyUltra: "Freebox Ultra", familyUltraEssentiel: "Freebox Ultra Essentiel", familyGeneric: "Freebox Server",
+      noteV7: "Freebox Server v7 · Player Devialet", noteV6: "Freebox Server v6", noteMini: "Freebox Server Mini 4K", noteOne: "Freebox Server One", noteV8: "Freebox Server v8", noteV9: "Freebox Server v9",
+      mediaFtth: "Glasfaser", mediaXdsl: "xDSL", mediaBackup: "4G-Backup", exploded: "Explosionsansicht",
+      heroServer: "Server", heroPlayer: "Player Devialet", playerState: "Player", playerVolume: "Lautstärke",
       sortName: "Name", sortLink: "Verbindung", sortSeen: "Zuletzt", filterAll: "Alle", filter24: "WLAN 2.4", filter5: "WLAN 5", filterEth: "Ethernet", filterRep: "Repeater",
       dect: "DECT", dectRing: "Mobilteile rufen", dectStop: "Stopp", batteries: "Batterien", lanPorts: "LAN-Ports", alertsTitle: "Warnungen",
       lastSeen: "Zuletzt", signal: "Signal", vendor: "Hersteller", mac: "MAC", closeSheet: "Schließen", moreInfo: "Details",
@@ -164,7 +185,14 @@
       mute: "Muto", unmute: "Riattiva", volume: "Volume", selectPlayer: "Player", tntMissing: "Guida TV non disponibile.",
       keyHome: "Home", keyBack: "Indietro", keyOk: "OK", keyUp: "Su", keyDown: "Giù", keyLeft: "Sinistra", keyRight: "Destra",
       keyChUp: "Canale +", keyChDown: "Canale -", keyPrev: "Precedente", keyPlay: "Play / pausa", keyNext: "Successivo",
-      navOverview: "Home", navNetwork: "Rete", navDevices: "Disp.", navWifi: "Wi-Fi", navPhone: "Tel.", navHome: "Casa", navTv: "TV",
+      box: "La mia Freebox", navBox: "La mia box", navOverview: "Home", navNetwork: "Rete", navDevices: "Disp.", navWifi: "Wi-Fi", navPhone: "Tel.", navHome: "Casa", navTv: "TV",
+      statusNormal: "Normale", statusAnomaly: "Anomalia", fanCallout: "Ventola", cpuCallout: "CPU", wifiCallout: "Wi-Fi", ethCallout: "Ethernet", mediaCallout: "Fibra / xDSL", systemCallout: "Sistema",
+      portsUp: "collegate", history24: "Ultime 24 h", tileInternet: "Internet", tileTemps: "Temperature", tileFans: "Ventilazione", tileNetwork: "Rete", tileSystem: "Sistema",
+      knownDevices: "dispositivi noti", familyDelta: "Freebox Delta", familyRevolution: "Freebox Revolution", familyMini: "Freebox Mini 4K", familyOne: "Freebox One",
+      familyPop: "Freebox Pop", familyPopS: "Freebox Pop S", familyUltra: "Freebox Ultra", familyUltraEssentiel: "Freebox Ultra Essentiel", familyGeneric: "Freebox Server",
+      noteV7: "Freebox Server v7 · Player Devialet", noteV6: "Freebox Server v6", noteMini: "Freebox Server Mini 4K", noteOne: "Freebox Server One", noteV8: "Freebox Server v8", noteV9: "Freebox Server v9",
+      mediaFtth: "Fibra", mediaXdsl: "xDSL", mediaBackup: "Backup 4G", exploded: "Vista esplosa",
+      heroServer: "Server", heroPlayer: "Player Devialet", playerState: "Player", playerVolume: "Volume",
       sortName: "Nome", sortLink: "Connessione", sortSeen: "Visto", filterAll: "Tutti", filter24: "Wi-Fi 2.4", filter5: "Wi-Fi 5", filterEth: "Ethernet", filterRep: "Ripetitore",
       dect: "DECT", dectRing: "Far squillare", dectStop: "Ferma", batteries: "Batterie", lanPorts: "Porte LAN", alertsTitle: "Avvisi",
       lastSeen: "Visto", signal: "Segnale", vendor: "Produttore", mac: "MAC", closeSheet: "Chiudi", moreInfo: "Dettagli",
@@ -205,7 +233,14 @@
       mute: "Dempen", unmute: "Geluid aan", volume: "Volume", selectPlayer: "Player", tntMissing: "Tv-gids niet beschikbaar.",
       keyHome: "Home", keyBack: "Terug", keyOk: "OK", keyUp: "Omhoog", keyDown: "Omlaag", keyLeft: "Links", keyRight: "Rechts",
       keyChUp: "Zender +", keyChDown: "Zender -", keyPrev: "Vorige", keyPlay: "Afspelen / pauze", keyNext: "Volgende",
-      navOverview: "Home", navNetwork: "Net", navDevices: "Apps", navWifi: "Wi-Fi", navPhone: "Tel.", navHome: "Huis", navTv: "Tv",
+      box: "Mijn Freebox", navBox: "Mijn box", navOverview: "Home", navNetwork: "Net", navDevices: "Apps", navWifi: "Wi-Fi", navPhone: "Tel.", navHome: "Huis", navTv: "Tv",
+      statusNormal: "Normaal", statusAnomaly: "Afwijking", fanCallout: "Ventilator", cpuCallout: "CPU", wifiCallout: "Wi-Fi", ethCallout: "Ethernet", mediaCallout: "Glasvezel / xDSL", systemCallout: "Systeem",
+      portsUp: "verbonden", history24: "Laatste 24 u", tileInternet: "Internet", tileTemps: "Temperaturen", tileFans: "Koeling", tileNetwork: "Netwerk", tileSystem: "Systeem",
+      knownDevices: "bekende apparaten", familyDelta: "Freebox Delta", familyRevolution: "Freebox Revolution", familyMini: "Freebox Mini 4K", familyOne: "Freebox One",
+      familyPop: "Freebox Pop", familyPopS: "Freebox Pop S", familyUltra: "Freebox Ultra", familyUltraEssentiel: "Freebox Ultra Essentiel", familyGeneric: "Freebox Server",
+      noteV7: "Freebox Server v7 · Player Devialet", noteV6: "Freebox Server v6", noteMini: "Freebox Server Mini 4K", noteOne: "Freebox Server One", noteV8: "Freebox Server v8", noteV9: "Freebox Server v9",
+      mediaFtth: "Glasvezel", mediaXdsl: "xDSL", mediaBackup: "4G-backup", exploded: "Explosietekening",
+      heroServer: "Server", heroPlayer: "Player Devialet", playerState: "Player", playerVolume: "Volume",
       sortName: "Naam", sortLink: "Verbinding", sortSeen: "Gezien", filterAll: "Alles", filter24: "Wi-Fi 2.4", filter5: "Wi-Fi 5", filterEth: "Ethernet", filterRep: "Repeater",
       dect: "DECT", dectRing: "Handsets bellen", dectStop: "Stop", batteries: "Batterijen", lanPorts: "LAN-poorten", alertsTitle: "Meldingen",
       lastSeen: "Gezien", signal: "Signaal", vendor: "Fabrikant", mac: "MAC", closeSheet: "Sluiten", moreInfo: "Details",
@@ -219,7 +254,7 @@
   };
 
   const PAGE_ICON = {
-    overview: "mdi:view-dashboard-outline", network: "mdi:lan", devices: "mdi:devices",
+    box: "mdi:router-wireless", overview: "mdi:view-dashboard-outline", network: "mdi:lan", devices: "mdi:devices",
     wifi: "mdi:wifi", phone: "mdi:phone", home: "mdi:home-outline", tv: "mdi:television",
   };
 
@@ -349,6 +384,153 @@
     }
     return "";
   }
+  function boxIdentity(hass, ids) {
+    const devices = (hass && hass.devices) || {};
+    const parts = [];
+    const seen = new Set();
+    (ids || []).forEach((id) => {
+      const deviceId = registry(hass, id).device_id;
+      if (!deviceId || seen.has(deviceId)) return;
+      seen.add(deviceId);
+      const device = devices[deviceId];
+      if (!device) return;
+      ["model", "model_id", "model_name", "hw_version", "name"].forEach((key) => {
+        if (typeof device[key] === "string" && device[key]) parts.push(device[key]);
+      });
+    });
+    return parts.join(" ");
+  }
+  function detectBoxFamily(text) {
+    const raw = String(text || "").toLowerCase();
+    if (/pop[\s_-]*s\b/.test(raw)) return "pop_s";
+    if (/ultra[\s_-]*essentiel/.test(raw)) return "ultra_essentiel";
+    if (/\bultra\b|fbxgw9|freebox v9|\bv9\b/.test(raw)) return "ultra";
+    if (/\bpop\b|fbxgw8|freebox v8|\bv8\b/.test(raw)) return "pop";
+    if (/delta|fbxgw7|freebox v7|\bv7\b/.test(raw)) return "delta";
+    if (/mini[\s_-]*4k|\/mini\b|freebox mini/.test(raw)) return "mini";
+    if (/freebox one|\/one\b/.test(raw)) return "one";
+    if (/r[ée]volution|revolution|freebox v6|server \(v6\)|fbxgw-r[12]\/full|fbxgw1r/.test(raw)) return "revolution";
+    return "generic";
+  }
+  function familyLabel(hass, family) {
+    const keys = {
+      delta: "familyDelta", revolution: "familyRevolution", mini: "familyMini", one: "familyOne",
+      pop: "familyPop", pop_s: "familyPopS", ultra: "familyUltra", ultra_essentiel: "familyUltraEssentiel",
+    };
+    return t(hass, keys[family] || "familyGeneric");
+  }
+  function familyNote(hass, family) {
+    const keys = {
+      delta: "noteV7", revolution: "noteV6", mini: "noteMini", one: "noteOne",
+      pop: "noteV8", pop_s: "noteV8", ultra: "noteV9", ultra_essentiel: "noteV9",
+    };
+    return keys[family] ? t(hass, keys[family]) : "";
+  }
+  function mediaLabel(hass, raw) {
+    const value = String(raw || "").toLowerCase();
+    if (value === "ftth" || value === "fiber" || value === "fibre") return t(hass, "mediaFtth");
+    if (value === "xdsl" || value === "adsl" || value === "vdsl") return t(hass, "mediaXdsl");
+    if (value === "backup_4g") return t(hass, "mediaBackup");
+    return typeof raw === "string" && raw ? raw : "";
+  }
+  function explodedSvg(family, leaders) {
+    const spec = {
+      delta: { kind: "facet", shell: "#14171c", lid: "#2a3038", accent: "#d4af37", metal: "#a8b0bb", glow: "#d4af37" },
+      revolution: { kind: "slab", shell: "#12151a", lid: "#e6ebf1", accent: "#c5ced8", metal: "#9aa6b4", glow: "#94a3b8" },
+      mini: { kind: "flat", shell: "#2a3038", lid: "#3d4652", accent: "#5eead4", metal: "#94a3b8", glow: "#2dd4bf" },
+      one: { kind: "screen", shell: "#101318", lid: "#1c222b", accent: "#7dd3fc", metal: "#94a3b8", glow: "#38bdf8" },
+      pop: { kind: "round", shell: "#f4f0e8", lid: "#ffffff", accent: "#e11d2e", metal: "#94a3b8", glow: "#fb7185" },
+      pop_s: { kind: "round", shell: "#f7f4ee", lid: "#ffffff", accent: "#fb7185", metal: "#94a3b8", glow: "#fda4af" },
+      ultra: { kind: "tower", shell: "#e8edf2", lid: "#f8fafc", accent: "#38bdf8", metal: "#64748b", glow: "#38bdf8" },
+      ultra_essentiel: { kind: "tower", shell: "#eef2f6", lid: "#ffffff", accent: "#22d3ee", metal: "#64748b", glow: "#67e8f9" },
+      generic: { kind: "slab", shell: "#334155", lid: "#475569", accent: "#e11d2e", metal: "#94a3b8", glow: "#e11d2e" },
+    }[family] || { kind: "slab", shell: "#334155", lid: "#475569", accent: "#e11d2e", metal: "#94a3b8", glow: "#e11d2e" };
+    const dark = spec.kind !== "round" && spec.kind !== "tower";
+    const ink = dark ? "#f8fafc" : "#1f2937";
+    const w = spec.kind === "tower" ? 118 : spec.kind === "flat" ? 168 : spec.kind === "round" ? 176 : spec.kind === "facet" ? 210 : 200;
+    const x = 196 - w / 2;
+    const iso = (y, h, fill, edge) => {
+      const top = `${x + 22},${y} ${x + w - 4},${y} ${x + w - 26},${y + 18} ${x},${y + 18}`;
+      const side = `${x + w - 4},${y} ${x + w + 12},${y + 12} ${x + w - 10},${y + h + 12} ${x + w - 26},${y + 18}`;
+      const front = `${x},${y + 18} ${x + w - 26},${y + 18} ${x + w - 10},${y + h + 12} ${x - 16},${y + h + 12}`;
+      return `<polygon points="${top}" fill="${fill}"></polygon><polygon points="${side}" fill="${edge}" opacity="0.72"></polygon><polygon points="${front}" fill="${fill}" stroke="${edge}" stroke-width="1"></polygon><polygon points="${x + 8},${y + 22} ${x + w - 40},${y + 22} ${x + w - 48},${y + 28} ${x},${y + 28}" fill="#ffffff" opacity="0.16"></polygon>`;
+    };
+    let cover = "";
+    if (spec.kind === "facet") {
+      cover = `<polygon points="${x + 36},28 ${x + w - 10},28 ${x + w + 8},52 ${x + w - 18},86 ${x - 6},86 ${x - 24},52" fill="url(#lidGrad)" stroke="${spec.accent}" stroke-width="1.4"></polygon>
+        <polygon points="${x - 6},86 ${x + w - 18},86 ${x + w - 4},104 ${x - 20},104" fill="${spec.shell}"></polygon>
+        ${[0, 1, 2, 3, 4, 5, 6].map((i) => `<rect x="${x + 28 + i * 16}" y="46" width="7" height="22" rx="2" fill="${spec.accent}" opacity="0.88"></rect>`).join("")}
+        <circle cx="${x + w + 28}" cy="62" r="22" fill="#0b0d10" stroke="${spec.accent}" stroke-width="1.2"></circle>
+        <circle cx="${x + w + 28}" cy="62" r="14" fill="none" stroke="#6b7280" stroke-width="1.4"></circle>
+        <circle cx="${x + w + 28}" cy="62" r="6" fill="${spec.accent}"></circle>`;
+    } else if (spec.kind === "round") {
+      cover = `<ellipse cx="196" cy="48" rx="${w / 2}" ry="18" fill="url(#lidGrad)" stroke="${spec.accent}" stroke-width="1.2"></ellipse>
+        <path d="M${196 - w / 2},48 L${196 - w / 2},78 Q196,98 ${196 + w / 2},78 L${196 + w / 2},48" fill="${spec.shell}"></path>
+        <ellipse cx="196" cy="78" rx="${w / 2}" ry="16" fill="${spec.lid}" opacity="0.95"></ellipse>
+        <circle cx="196" cy="46" r="5" fill="${spec.accent}"></circle>`;
+    } else if (spec.kind === "tower") {
+      cover = `<rect x="${x}" y="8" width="${w}" height="108" rx="18" fill="url(#lidGrad)" stroke="${spec.accent}" stroke-width="1.3"></rect>
+        <rect x="${x + 12}" y="20" width="${w - 24}" height="8" rx="4" fill="${spec.accent}" opacity="0.9"></rect>
+        <rect x="${x + 16}" y="40" width="${w - 32}" height="58" rx="10" fill="#d5dee8"></rect>
+        <rect x="${x + 28}" y="54" width="${w - 56}" height="8" rx="4" fill="#94a3b8" opacity="0.7"></rect>`;
+    } else if (spec.kind === "screen") {
+      cover = `${iso(30, 34, "url(#lidGrad)", spec.metal)}
+        <rect x="${x + 28}" y="42" width="${w - 70}" height="22" rx="4" fill="#020617" stroke="${spec.accent}" stroke-width="1"></rect>
+        <rect x="${x + 34}" y="48" width="36" height="4" rx="2" fill="${spec.accent}" opacity="0.8"></rect>`;
+    } else if (spec.kind === "flat") {
+      cover = `${iso(42, 18, "url(#lidGrad)", spec.metal)}`;
+    } else {
+      cover = `${iso(32, 30, "url(#lidGrad)", spec.accent)}
+        <rect x="${x + 16}" y="46" width="${w - 52}" height="8" rx="3" fill="${spec.lid}" opacity="0.9"></rect>`;
+    }
+    const antennas = spec.kind === "tower"
+      ? `<rect x="${x + 18}" y="8" width="4" height="16" rx="2" fill="${spec.metal}"></rect><rect x="${x + w - 22}" y="8" width="4" height="16" rx="2" fill="${spec.metal}"></rect>`
+      : `<path d="M${x + 18},36 C${x + 8},18 ${x + 28},10 ${x + 34},28" fill="none" stroke="${spec.metal}" stroke-width="2"></path><path d="M${x + w - 28},36 C${x + w - 8},16 ${x + w - 36},8 ${x + w - 40},28" fill="none" stroke="${spec.metal}" stroke-width="2"></path>`;
+    const boardY = spec.kind === "tower" ? 128 : 124;
+    const fanY = spec.kind === "tower" ? 268 : 292;
+    const baseY = spec.kind === "tower" ? 400 : 430;
+    const chips = `<rect x="${x + 24}" y="${boardY + 16}" width="46" height="22" rx="3" fill="#0b1220"></rect>
+      <rect x="${x + 78}" y="${boardY + 18}" width="22" height="16" rx="2" fill="#111827"></rect>
+      <rect x="${x + 108}" y="${boardY + 18}" width="18" height="16" rx="2" fill="#1e293b"></rect>
+      <rect x="${x + w - 78}" y="${boardY + 16}" width="34" height="20" rx="3" fill="#12352a"></rect>
+      ${[0, 1, 2, 3, 4].map((i) => `<rect x="${x + 28 + i * 10}" y="${boardY + 44}" width="6" height="10" rx="1" fill="#86efac" opacity="0.7"></rect>`).join("")}`;
+    const fan = `<circle cx="132" cy="${fanY}" r="34" fill="url(#fanGrad)" stroke="${spec.metal}" stroke-width="1.2"></circle>
+      <circle cx="132" cy="${fanY}" r="22" fill="#0f172a"></circle>
+      <circle cx="132" cy="${fanY}" r="6" fill="${spec.accent}"></circle>
+      ${[0, 40, 80, 120, 160, 200, 240, 280, 320].map((deg) => {
+        const rad = (deg * Math.PI) / 180;
+        return `<path d="M132,${fanY} Q${(132 + Math.cos(rad) * 10).toFixed(1)},${(fanY + Math.sin(rad) * 10).toFixed(1)} ${(132 + Math.cos(rad + 0.5) * 20).toFixed(1)},${(fanY + Math.sin(rad + 0.5) * 20).toFixed(1)}" fill="none" stroke="${spec.accent}" stroke-width="2.2"></path>`;
+      }).join("")}
+      <rect x="188" y="${fanY - 22}" width="78" height="44" rx="6" fill="#1f2937" stroke="${spec.metal}"></rect>
+      ${[0, 1, 2, 3, 4, 5, 6].map((i) => `<rect x="${198 + i * 9}" y="${fanY - 16}" width="5" height="32" rx="1" fill="${spec.metal}"></rect>`).join("")}`;
+    const base = `${iso(baseY, spec.kind === "flat" ? 22 : 30, spec.shell, spec.metal)}
+      <rect x="${x + 10}" y="${baseY + 28}" width="18" height="9" rx="1.5" fill="${spec.accent}"></rect>
+      <rect x="${x + 34}" y="${baseY + 28}" width="16" height="9" rx="1.5" fill="${spec.metal}"></rect>
+      <rect x="${x + 56}" y="${baseY + 28}" width="16" height="9" rx="1.5" fill="${spec.metal}"></rect>
+      <rect x="${x + 78}" y="${baseY + 28}" width="16" height="9" rx="1.5" fill="${spec.metal}"></rect>
+      <rect x="${x + 100}" y="${baseY + 28}" width="16" height="9" rx="1.5" fill="${spec.metal}"></rect>
+      <circle cx="${x + w - 28}" cy="${baseY + 32}" r="5" fill="#22c55e"></circle>`;
+    const lines = (leaders || []).map((item) => `<path d="${item.d}" fill="none" stroke="rgba(226,232,240,.72)" stroke-width="1.2"></path><circle cx="${item.x}" cy="${item.y}" r="3.2" fill="${spec.accent}"></circle>`).join("");
+    return `<svg class="box-svg" viewBox="0 0 390 560" role="img" aria-hidden="true">
+      <defs>
+        <linearGradient id="lidGrad" x1="0" x2="1" y1="0" y2="1"><stop offset="0%" stop-color="${spec.lid}"></stop><stop offset="100%" stop-color="${spec.shell}"></stop></linearGradient>
+        <linearGradient id="boardGrad" x1="0" x2="1" y1="0" y2="1"><stop offset="0%" stop-color="#1f8a62"></stop><stop offset="100%" stop-color="#0d3b2c"></stop></linearGradient>
+        <radialGradient id="fanGrad" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="#cbd5e1"></stop><stop offset="100%" stop-color="#475569"></stop></radialGradient>
+        <filter id="softShadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#000" flood-opacity="0.35"></feDropShadow></filter>
+        <radialGradient id="halo" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="${spec.glow}" stop-opacity="0.28"></stop><stop offset="100%" stop-color="${spec.glow}" stop-opacity="0"></stop></radialGradient>
+      </defs>
+      <ellipse cx="196" cy="520" rx="120" ry="18" fill="url(#halo)"></ellipse>
+      <g filter="url(#softShadow)">${antennas}${cover}</g>
+      <g filter="url(#softShadow)">
+        <polygon points="${x + 16},${boardY} ${x + w - 6},${boardY} ${x + w - 28},${boardY + 18} ${x - 6},${boardY + 18}" fill="url(#boardGrad)"></polygon>
+        <polygon points="${x - 6},${boardY + 18} ${x + w - 28},${boardY + 18} ${x + w - 12},${boardY + 62} ${x - 22},${boardY + 62}" fill="#0f3f30"></polygon>
+        ${chips}
+      </g>
+      <g filter="url(#softShadow)">${fan}</g>
+      <g filter="url(#softShadow)">${base}</g>
+      ${lines}
+    </svg>`;
+  }
   function looksLikeNumber(value) { return /^\+?\d[\d\s().-]{6,}$/.test(String(value || "").trim()); }
   function formatPhone(raw) {
     const text = String(raw || "").trim();
@@ -428,8 +610,15 @@
       id, name: displayName(hass, id), online: known(stateOf(hass, id)),
     })));
     const down = stateOf(hass, rateDown);
+    const identity = boxIdentity(hass, ids) || boxModel(hass, ids);
+    const serverTracker = ids.find((id) => {
+      if (!id.startsWith("device_tracker.")) return false;
+      const attrs = stateOf(hass, id)?.attributes || {};
+      return typeof attrs.connection_type === "string" && attrs.connection_type;
+    }) || "";
     return {
       ids, entries: entriesOf(hass), rateDown, rateUp, model: boxModel(hass, ids),
+      identity, family: detectBoxFamily(identity), serverTracker,
       ipv4: findKey(hass, ids, "ipv4"), uptime: findKey(hass, ids, "uptime"),
       missed: findKey(hass, ids, "missed"),
       calls: findKey(hass, ids, "calls_log") || ids.find((id) => id.startsWith("sensor.") && stateOf(hass, id)?.attributes?.icon === "mdi:phone-log") || "",
@@ -546,13 +735,26 @@
     });
     return `<svg class="spark" viewBox="0 0 120 36" aria-hidden="true"><polyline fill="none" stroke="${color}" stroke-width="2" points="${pts.join(" ")}"></polyline></svg>`;
   }
+  function sparkRange(values, color) {
+    if (!values || values.length < 2) return "";
+    let min = values[0];
+    let max = values[0];
+    values.forEach((value) => { if (value < min) min = value; if (value > max) max = value; });
+    const span = max - min || 1;
+    const pts = values.map((value, index) => {
+      const x = (index / (values.length - 1)) * 120;
+      const y = 32 - ((value - min) / span) * 26;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    });
+    return `<svg class="spark temp-spark" viewBox="0 0 120 36" aria-hidden="true"><polyline fill="none" stroke="${color}" stroke-width="2" points="${pts.join(" ")}"></polyline></svg>`;
+  }
   function historyValues(points) {
     return (points || []).map((point) => Number(point && (point.s ?? point.state))).filter((value) => Number.isFinite(value));
   }
-  async function loadHistory(hass, entityId) {
+  async function loadHistory(hass, entityId, hours) {
     if (!hass || !entityId || typeof hass.callWS !== "function") return [];
     const end = new Date();
-    const start = new Date(end.getTime() - 3600000);
+    const start = new Date(end.getTime() - (hours || 1) * 3600000);
     try {
       const response = await hass.callWS({
         type: "history/history_during_period", start_time: start.toISOString(), end_time: end.toISOString(),
@@ -606,6 +808,123 @@
     }).join("");
   }
 
+  function heroPhoto(family, heroView) {
+    // Référence matérielle Delta : « Dans les entrailles de la Freebox Delta », Deus Ex Silicium, https://www.youtube.com/watch?v=t0GSFu0ESD8
+    if (family === "delta" && heroView === "player") return "/freebox_homexa/img/delta_player.webp";
+    if (family === "delta") return "/freebox_homexa/img/delta_server.webp";
+    // Illustration Pop S d'après l'idée d'Alexandre Feraud (groupe Home Assistant - France).
+    if (family === "pop_s") return "/freebox_homexa/img/pop_s.webp";
+    return "";
+  }
+  function heroAnchors(family, heroView) {
+    if (family === "delta" && heroView === "player") {
+      return {
+        player: { x: 50, y: 62, cx: 4, cy: 58 },
+        volume: { x: 62, y: 58, cx: 72, cy: 48 },
+      };
+    }
+    if (family === "pop_s") {
+      return {
+        sys: { x: 50, y: 20, cx: 62, cy: 4 },
+        fan: { x: 36, y: 46, cx: 2, cy: 34 },
+        cpu: { x: 58, y: 46, cx: 68, cy: 34 },
+        wifi: { x: 30, y: 60, cx: 2, cy: 54 },
+        media: { x: 38, y: 66, cx: 2, cy: 74 },
+        eth: { x: 56, y: 66, cx: 62, cy: 78 },
+      };
+    }
+    return {
+      wifi: { x: 50, y: 16, cx: 3, cy: 8 },
+      cpu: { x: 48, y: 40, cx: 72, cy: 28 },
+      fan: { x: 63, y: 48, cx: 3, cy: 42 },
+      eth: { x: 36, y: 70, cx: 70, cy: 64 },
+      media: { x: 58, y: 66, cx: 3, cy: 70 },
+      sys: { x: 48, y: 84, cx: 68, cy: 84 },
+    };
+  }
+  function cpuSensor(hass, ids) {
+    return ids.find((id) => /cpu/i.test(displayName(hass, id)) || /cpu/i.test(id)) || ids[0] || "";
+  }
+  function statusTone(ok) { return ok ? "ok" : "bad"; }
+  function renderBoxPage(hass, data, view) {
+    const family = data.family || "generic";
+    const note = familyNote(hass, family);
+    const fanId = data.fans[0] || "";
+    const fanState = stateOf(hass, fanId);
+    const fanValue = num(fanState);
+    const cpuId = cpuSensor(hass, data.temperatures);
+    const cpuState = stateOf(hass, cpuId);
+    const cpuValue = num(cpuState);
+    const wifiState = stateOf(hass, data.wifi);
+    const ports = data.lanPorts || [];
+    const portsUp = ports.filter((id) => stateOf(hass, id)?.state === "on").length;
+    const mediaRaw = data.serverTracker ? stateOf(hass, data.serverTracker)?.attributes?.connection_type : "";
+    const media = mediaLabel(hass, mediaRaw);
+    const uptimeState = stateOf(hass, data.uptime);
+    const callouts = [];
+    if (fanId && fanValue !== null) callouts.push({ key: "fan", label: t(hass, "fanCallout"), value: `${fanValue.toLocaleString(localeOf(hass))} rpm`, id: fanId });
+    if (cpuId && cpuValue !== null) callouts.push({ key: "cpu", label: t(hass, "cpuCallout"), value: `${cpuValue.toLocaleString(localeOf(hass))} °C`, id: cpuId });
+    if (data.wifi && wifiState && known(wifiState)) callouts.push({ key: "wifi", label: t(hass, "wifiCallout"), value: wifiState.state === "on" ? t(hass, "wifiOn") : t(hass, "wifiOff"), id: data.wifi });
+    if (ports.length) callouts.push({ key: "eth", label: t(hass, "ethCallout"), value: `${portsUp}/${ports.length} ${t(hass, "portsUp")}`, id: ports[0] });
+    if (media) callouts.push({ key: "media", label: t(hass, "mediaCallout"), value: media, id: data.serverTracker });
+    if (data.uptime && known(uptimeState)) callouts.push({ key: "sys", label: t(hass, "systemCallout"), value: fmtUptime(hass, uptimeState), id: data.uptime });
+    const temps = data.temperatures.map((id) => {
+      const st = stateOf(hass, id);
+      const value = num(st);
+      const history = (view.tempHistory && view.tempHistory[id]) || [];
+      return `<button class="temp-row" data-more="${esc(id)}"><span>${esc(displayName(hass, id))}</span><strong>${value === null ? esc(t(hass, "unavailable")) : `${esc(value.toLocaleString(localeOf(hass)))} °C`}</strong>${sparkRange(history, "var(--primary-color, #e11d2e)")}</button>`;
+    }).join("");
+    const tiles = [];
+    if (data.rateDown || data.ipv4) {
+      const ok = Boolean(data.connected);
+      tiles.push({ key: "net", title: t(hass, "tileInternet"), tone: statusTone(ok), detail: ok ? t(hass, "connected") : t(hass, "disconnected") });
+    }
+    if (data.temperatures.length) {
+      const ok = data.temperatures.every((id) => known(stateOf(hass, id)));
+      tiles.push({ key: "temp", title: t(hass, "tileTemps"), tone: statusTone(ok), detail: ok ? t(hass, "statusNormal") : t(hass, "statusAnomaly") });
+    }
+    if (data.fans.length) {
+      const ok = data.fans.every((id) => {
+        const value = num(stateOf(hass, id));
+        return value !== null && value > 0;
+      });
+      tiles.push({ key: "fan", title: t(hass, "tileFans"), tone: statusTone(ok), detail: ok ? t(hass, "statusNormal") : t(hass, "statusAnomaly") });
+    }
+    if (data.devices.length) {
+      tiles.push({ key: "lan", title: t(hass, "tileNetwork"), tone: statusTone(data.connected), detail: `${data.devices.length} ${t(hass, "knownDevices")}` });
+    }
+    if (data.uptime) {
+      const ok = known(uptimeState);
+      tiles.push({ key: "sys", title: t(hass, "tileSystem"), tone: statusTone(ok), detail: ok ? t(hass, "statusNormal") : t(hass, "unavailable") });
+    }
+    const heroView = family === "delta" && view.heroView === "player" ? "player" : "server";
+    const photo = heroPhoto(family, heroView);
+    const playerId = data.players[0] || "";
+    const playerState = stateOf(hass, playerId);
+    const playerCallouts = [];
+    if (heroView === "player" && playerId && playerState && known(playerState)) {
+      playerCallouts.push({ key: "player", label: t(hass, "playerState"), value: stateLabel(hass, playerState), id: playerId });
+      const volume = playerState.attributes && typeof playerState.attributes.volume_level === "number" ? Math.round(playerState.attributes.volume_level * 100) : null;
+      if (volume !== null) playerCallouts.push({ key: "volume", label: t(hass, "playerVolume"), value: `${volume} %`, id: playerId });
+    }
+    const shown = heroView === "player" ? playerCallouts : callouts;
+    const map = heroAnchors(family, heroView);
+    const leaders = shown.map((item) => map[item.key]).filter(Boolean);
+    const toggle = family === "delta" ? `<div class="hero-toggle" role="tablist"><button class="chip ${heroView === "server" ? "active" : ""}" data-hero="server">${esc(t(hass, "heroServer"))}</button><button class="chip ${heroView === "player" ? "active" : ""}" data-hero="player">${esc(t(hass, "heroPlayer"))}</button></div>` : "";
+    const stage = photo
+      ? `<div class="box-stage photo"><img class="box-photo" src="${esc(photo)}" alt="" loading="lazy" /><svg class="leaders" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${leaders.map((item) => `<path d="M${item.cx},${item.cy} L${item.x},${item.y}" fill="none" stroke="rgba(226,232,240,.8)" stroke-width="0.35"></path><circle cx="${item.x}" cy="${item.y}" r="0.7" fill="#f8fafc"></circle>`).join("")}</svg>${shown.map((item) => {
+        const spot = map[item.key] || { cx: 8, cy: 8 };
+        return `<button class="callout callout-${item.key}" style="left:${spot.cx}%;top:${spot.cy}%" data-more="${esc(item.id)}"><small>${esc(item.label)}</small><strong>${esc(item.value)}</strong></button>`;
+      }).join("")}</div>`
+      : `<div class="box-stage">${explodedSvg(family, callouts.map((item) => ({ x: 160, y: 160, d: "M80,80 L160,160" })))}${callouts.map((item) => `<button class="callout callout-${item.key}" data-more="${esc(item.id)}"><small>${esc(item.label)}</small><strong>${esc(item.value)}</strong></button>`).join("")}</div>`;
+    return `<section class="box-hero">
+      <div class="box-hero-head"><div><p class="box-kicker">${esc(t(hass, "box"))} · ${esc(t(hass, "exploded"))}</p><h2>${esc(familyLabel(hass, family))}</h2>${note ? `<p class="box-note">${esc(note)}</p>` : ""}${toggle}</div><span class="live-pill ${data.connected ? "on" : "off"}"><i></i>${esc(data.connected ? t(hass, "chipOnline") : t(hass, "chipOffline"))}</span></div>
+      ${stage}
+    </section>
+    ${data.temperatures.length ? `<section class="card"><div class="card-title">${badge("mdi:thermometer")} ${esc(t(hass, "temperatures"))} <span class="chip">${esc(t(hass, "history24"))}</span></div>${temps}</section>` : ""}
+    ${tiles.length ? `<section class="status-row">${tiles.map((tile) => `<article class="status-tile ${tile.tone}"><small>${esc(tile.title)}</small><strong>${esc(tile.tone === "ok" ? t(hass, "statusNormal") : t(hass, "statusAnomaly"))}</strong>${tile.detail && tile.detail !== t(hass, "statusNormal") && tile.detail !== t(hass, "statusAnomaly") ? `<span>${esc(tile.detail)}</span>` : ""}</article>`).join("")}</section>` : ""}`;
+  }
+
   function renderPanelHtml(hass, data, view) {
     const title = view.title || "Freebox Homexa";
     const narrow = Boolean(view.narrow);
@@ -618,7 +937,7 @@
     const wifi = stateOf(hass, data.wifi);
     const alarm = data.alarms[0] ? stateOf(hass, data.alarms[0]) : null;
     const missed = stateOf(hass, data.missed);
-    const navLabel = { overview: "navOverview", network: "navNetwork", devices: "navDevices", wifi: "navWifi", phone: "navPhone", home: "navHome", tv: "navTv" };
+    const navLabel = { box: "navBox", overview: "navOverview", network: "navNetwork", devices: "navDevices", wifi: "navWifi", phone: "navPhone", home: "navHome", tv: "navTv" };
     const nav = `<nav class="nav" aria-label="${esc(title)}">${PAGES.map((id) => `<button class="nav-btn ${page === id ? "active" : ""}" data-page="${id}">${badge(PAGE_ICON[id])}<span>${esc(t(hass, narrow ? navLabel[id] : id))}</span></button>`).join("")}</nav>`;
     const entries = data.entries.length > 1 ? `<div class="entry-tabs">${data.entries.map((id, index) => `<button class="chip ${id === view.entryId ? "active" : ""}" data-entry="${esc(id)}">${esc(t(hass, "entry"))} ${index + 1}</button>`).join("")}</div>` : "";
     const vmState = stateOf(hass, data.voicemail);
@@ -784,6 +1103,7 @@
       <div class="action-row"><button class="action" data-more="${esc(sheetItem.id)}">${esc(t(hass, "moreInfo"))}</button><button class="action" data-action="sheet-close">${esc(t(hass, "closeSheet"))}</button></div>
     </div></div>` : "";
     const pages = {
+      box: renderBoxPage(hass, data, view),
       overview: `${kpis}${alertBlock}<div class="overview-grid">${chartCard}${homeSummary}${phoneSummary}${devices}${actions}</div>`,
       network: `<section class="card embed-card"><div data-server-host="1"></div></section>${lanCard}${repeaters}`,
       devices,
@@ -917,15 +1237,50 @@
     @media (max-width: 1100px) { .kpi-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
     @media (max-width: 860px) { .layout, .overview-grid { grid-template-columns:1fr; } .span-2 { grid-column:auto; } .kpi-grid { grid-template-columns:1fr 1fr; } }
     @media (max-width: 420px) { .kpi-value { font-size:18px; } .shell { padding-left:10px; padding-right:10px; } }
+    .box-hero { background:linear-gradient(180deg, #10141b 0%, #1a212c 100%); color:#f8fafc; border-radius:20px; padding:14px; border:1px solid rgba(255,255,255,.08); box-shadow:0 16px 40px rgba(15,23,42,.28); }
+    .box-hero-head { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
+    .box-hero h2 { margin:2px 0 0; font-size:22px; color:#fff; }
+    .box-kicker, .box-note { margin:0; color:#94a3b8; font-size:12px; }
+    .box-hero .live-pill { background:rgba(255,255,255,.06); color:#e2e8f0; border-color:rgba(255,255,255,.12); }
+    .box-stage { position:relative; min-height:560px; margin-top:4px; }
+    .box-svg { width:100%; max-width:390px; display:block; margin:0 auto; }
+    .callout { position:absolute; min-width:86px; max-width:108px; border:1px solid rgba(255,255,255,.18); background:rgba(15,23,42,.62); backdrop-filter:blur(10px); color:#f8fafc; border-radius:12px; padding:6px 8px; text-align:left; cursor:pointer; box-shadow:0 8px 20px rgba(0,0,0,.22); }
+    .callout small { display:block; color:#cbd5e1; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+    .callout strong { display:block; font-size:12px; margin-top:2px; }
+    .callout-wifi { left:0; top:8%; } .callout-cpu { right:0; top:22%; }
+    .callout-fan { left:0; top:48%; } .callout-eth { right:0; top:74%; }
+    .callout-media { left:0; bottom:6%; } .callout-sys { right:0; bottom:2%; }
+    .temp-row { width:100%; display:grid; grid-template-columns:1fr auto; gap:4px 10px; align-items:center; border:0; border-top:1px solid var(--divider-color,rgba(128,128,128,.12)); background:transparent; color:inherit; padding:10px 0; text-align:left; cursor:pointer; }
+    .temp-row .spark { grid-column:1 / -1; width:100%; height:28px; }
+    .status-row { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
+    .status-tile { background:var(--card-background-color,#fff); border:1px solid var(--divider-color,rgba(128,128,128,.16)); border-radius:14px; padding:10px; display:flex; flex-direction:column; gap:4px; }
+    .status-tile small { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+    .status-tile strong { font-size:16px; }
+    .status-tile span { font-size:12px; color:var(--secondary-text-color,#64748b); }
+    .status-tile.ok { border-left:4px solid var(--success-color,#16a34a); } .status-tile.ok strong { color:var(--success-color,#16a34a); }
+    .status-tile.bad { border-left:4px solid var(--error-color,#dc2626); } .status-tile.bad strong { color:var(--error-color,#dc2626); }
+    .narrow .box-stage { min-height:560px; display:block; }
+    .narrow .callout { position:absolute; max-width:96px; min-width:78px; padding:5px 6px; }
+    .narrow .box-svg { width:100%; }
+    .hero-toggle { display:flex; gap:6px; margin-top:8px; }
+    .box-stage.photo { min-height:0; position:relative; overflow:visible; }
+    .box-photo { width:100%; height:auto; object-fit:contain; display:block; border-radius:16px; background:#07111f; }
+    .leaders { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+    .box-stage.photo .callout { top:auto; right:auto; bottom:auto; left:auto; max-width:104px; height:auto; }
+    .narrow .box-stage.photo { min-height:0; }
+    .narrow .box-hero { padding:12px; }
+    .narrow .box-hero h2 { font-size:20px; }
+    .narrow .status-row { grid-template-columns:1fr 1fr; }
+    .narrow .nav-btn span { font-size:7.5px; }
   `;
 
   class FreeboxHomexaPanel extends HTMLElement {
     constructor() {
       super();
       this._hass = null; this._narrow = false; this._panel = null; this._entryId = "";
-      this._page = "overview"; this._query = ""; this._showOffline = false; this._confirm = ""; this._confirmEntity = "";
+      this._page = "overview"; this._heroView = "server"; this._query = ""; this._showOffline = false; this._confirm = ""; this._confirmEntity = "";
       this._historyDown = []; this._historyUp = []; this._calls = []; this._callsError = false; this._loading = true;
-      this._historyKey = ""; this._callsKey = "";
+      this._historyKey = ""; this._callsKey = ""; this._tempHistory = {}; this._tempKey = "";
       this.attachShadow({ mode: "open" });
       this._styleEl = document.createElement("style");
       this._styleEl.textContent = PANEL_CSS;
@@ -958,14 +1313,15 @@
       const btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
       if (!btn) return;
       if (btn.dataset.action === "menu") { this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true })); return; }
-      if (btn.dataset.page) { this._page = btn.dataset.page; this._sheetId = ""; this._render(); return; }
+      if (btn.dataset.page) { this._page = btn.dataset.page; this._sheetId = ""; this._render(); this._refreshRemote(); return; }
+      if (btn.dataset.hero) { this._heroView = btn.dataset.hero === "player" ? "player" : "server"; this._render(); return; }
       if (btn.dataset.link !== undefined) { this._linkFilter = btn.dataset.link; this._render(); return; }
       if (btn.dataset.sort) { this._sortKey = btn.dataset.sort; this._render(); return; }
       if (btn.dataset.sheet) { this._sheetId = btn.dataset.sheet; this._render(); return; }
       if (btn.dataset.action === "sheet-close") { this._sheetId = ""; this._render(); return; }
       if (btn.dataset.play && btn.dataset.player && this._hass && this._hass.callService) { this._hass.callService(DOMAIN, "play_voicemail", { id: btn.dataset.play, entity_id: btn.dataset.player }); return; }
       if (btn.dataset.player && !btn.dataset.remote) { this._playerId = btn.dataset.player; this._render(); return; }
-      if (btn.dataset.entry) { this._entryId = btn.dataset.entry; this._historyKey = ""; this._callsKey = ""; this._render(); this._refreshRemote(); return; }
+      if (btn.dataset.entry) { this._entryId = btn.dataset.entry; this._historyKey = ""; this._callsKey = ""; this._tempKey = ""; this._render(); this._refreshRemote(); return; }
       if (btn.dataset.action === "offline") { this._showOffline = !this._showOffline; this._render(); return; }
       if (btn.dataset.more) { this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: btn.dataset.more } })); return; }
       if (btn.dataset.confirm) { this._confirm = btn.dataset.confirm; this._confirmEntity = btn.dataset.entity || ""; this._render(); return; }
@@ -1121,6 +1477,14 @@
         const result = await loadCalls(this._hass, data.calls);
         this._calls = result.calls; this._callsError = result.error; this._render();
       }
+      const tempKey = `${this._page}|${data.temperatures.join(",")}`;
+      if (this._page === "box" && tempKey !== this._tempKey) {
+        this._tempKey = tempKey;
+        const next = {};
+        for (const id of data.temperatures) next[id] = await loadHistory(this._hass, id, 24);
+        this._tempHistory = next;
+        this._render();
+      }
     }
     _render() {
       if (!this._hass) return;
@@ -1134,6 +1498,7 @@
         calls: this._calls, callsError: this._callsError, confirm: this._confirm, loading: this._loading,
         audioId: this._audioId, audioUrl: this._audioUrl,
         playerId: this._playerId, sortKey: this._sortKey, linkFilter: this._linkFilter, sheetId: this._sheetId,
+        tempHistory: this._tempHistory, heroView: this._heroView,
       });
       this._bindChart();
       this._ensureCards();
@@ -1177,5 +1542,7 @@
   FreeboxHomexaPanel.formatPhone = formatPhone;
   FreeboxHomexaPanel.fmtRate = fmtRate;
   FreeboxHomexaPanel.I18N = I18N;
+  FreeboxHomexaPanel.detectBoxFamily = detectBoxFamily;
+  FreeboxHomexaPanel.boxIdentity = boxIdentity;
   if (!customElements.get("freebox-homexa-panel")) customElements.define("freebox-homexa-panel", FreeboxHomexaPanel);
 })();

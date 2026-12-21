@@ -216,4 +216,105 @@ assert.doesNotMatch(source, /\.narrow \.nav \{[^}]*overflow:auto/);
 assert.match(source, /history\/history_during_period/);
 assert.match(source, /freebox_homexa\/calls/);
 
+assert.equal(Panel.detectBoxFamily("Freebox v7 (r1) fbxgw7-r1/full fbxgw7r"), "delta");
+assert.equal(Panel.detectBoxFamily("Freebox Server (v6) fbxgw-r1/full"), "revolution");
+assert.equal(Panel.detectBoxFamily("Freebox Mini 4K fbxgw-r1/mini"), "mini");
+assert.equal(Panel.detectBoxFamily("Freebox One fbxgw-r2/one"), "one");
+assert.equal(Panel.detectBoxFamily("Freebox v8 (r1) fbxgw8-r1 fbxgw8r"), "pop");
+assert.equal(Panel.detectBoxFamily("Freebox Pop S"), "pop_s");
+assert.equal(Panel.detectBoxFamily("Freebox v9 (r1) fbxgw9-r1"), "ultra");
+assert.equal(Panel.detectBoxFamily("Freebox Ultra Essentiel"), "ultra_essentiel");
+assert.equal(Panel.detectBoxFamily("fbxgw-r1"), "generic");
+assert.equal(Panel.detectBoxFamily("Test"), "generic");
+
+function boxFixture(model, extra) {
+  const hassBox = hassFixture("fr");
+  hassBox.devices = { srv: { model, model_id: extra && extra.modelId, hw_version: extra && extra.board, name: "Freebox Server" } };
+  Object.keys(hassBox.entities).forEach((id) => { hassBox.entities[id].device_id = "srv"; });
+  if (extra && extra.fan) {
+    hassBox.states["sensor.fan"] = { state: String(extra.fan), attributes: { friendly_name: "Ventilateur 1", unit_of_measurement: "rpm" } };
+    hassBox.entities["sensor.fan"] = { platform: "freebox_homexa", config_entry_id: "entry-demo", translation_key: "fan_rpm", device_id: "srv" };
+  }
+  if (extra && extra.ports) {
+    extra.ports.forEach((up, index) => {
+      const id = `binary_sensor.port_${index + 1}`;
+      hassBox.states[id] = { state: up ? "on" : "off", attributes: { friendly_name: `Lien Ethernet ${index + 1}` } };
+      hassBox.entities[id] = { platform: "freebox_homexa", config_entry_id: "entry-demo", translation_key: "port_link", device_id: "srv" };
+    });
+  }
+  if (extra && extra.media) {
+    hassBox.states["device_tracker.server"] = { state: "home", attributes: { friendly_name: "Freebox Server", connection_type: extra.media } };
+    hassBox.entities["device_tracker.server"] = { platform: "freebox_homexa", config_entry_id: "entry-demo", translation_key: "device_router", device_id: "srv" };
+  }
+  return hassBox;
+}
+
+const deltaHass = boxFixture("Freebox v7 (r1)", { modelId: "fbxgw7-r1/full", board: "fbxgw7r", fan: 1739, ports: [true, true, false, false], media: "ftth" });
+const deltaData = Panel.discoverPanelData(deltaHass, "entry-demo");
+assert.equal(deltaData.family, "delta");
+const deltaPage = Panel.renderPanelHtml(deltaHass, deltaData, {
+  title: "Freebox Homexa", page: "box", narrow: true,
+  tempHistory: { "sensor.freebox_cpu_t": [44, 46, 48, 47] },
+});
+assert.match(deltaPage, /Ma Freebox/);
+const deltaDesktop = Panel.renderPanelHtml(deltaHass, deltaData, { title: "Freebox Homexa", page: "box" });
+assert.match(deltaDesktop, /Ma Freebox/);
+assert.match(deltaDesktop, /mdi:menu|mdi:router-wireless/);
+assert.match(deltaDesktop, /ha-icon/);
+assert.match(deltaPage, /Freebox Delta/);
+assert.match(deltaPage, /Freebox Server v7 · Player Devialet/);
+assert.doesNotMatch(deltaPage, /Server Freebox v7\./);
+assert.match(deltaPage, /Ma box/);
+assert.match(deltaPage, /leader|stroke="rgba\(226,232,240/);
+assert.ok(deltaPage.indexOf('data-page="overview"') < deltaPage.indexOf('data-page="box"'));
+assert.match(deltaPage, /1[\s\u00a0\u202f]?739 rpm/);
+assert.match(deltaPage, /48 °C/);
+assert.match(deltaPage, /2\/4 connectés/);
+assert.match(deltaPage, /Fibre/);
+assert.match(deltaPage, /Ventilateur/);
+assert.match(deltaPage, /Températures/);
+assert.match(deltaPage, /temp-spark/);
+assert.match(deltaPage, /Normal/);
+assert.match(deltaPage, /data-page="box"/);
+assert.equal((deltaPage.match(/data-page="/g) || []).length, 8);
+assert.match(deltaPage, /\/freebox_homexa\/img\/delta_server\.webp/);
+assert.match(deltaPage, /loading="lazy"/);
+assert.match(deltaPage, /data-hero="player"/);
+assert.match(deltaPage, /Player Devialet/);
+assert.doesNotMatch(deltaPage, /class="box-svg"/);
+const playerPage = Panel.renderPanelHtml(deltaHass, deltaData, { title: "Freebox Homexa", page: "box", heroView: "player" });
+assert.match(playerPage, /\/freebox_homexa\/img\/delta_player\.webp/);
+assert.match(playerPage, /35 %/);
+assert.doesNotMatch(playerPage, /1739 rpm|1[\s\u00a0\u202f]?739 rpm/);
+assert.doesNotMatch(deltaPage, /Anomalie/);
+
+const sparse = boxFixture("Freebox v7 (r1)", { modelId: "fbxgw7-r1" });
+const sparseData = Panel.discoverPanelData(sparse, "entry-demo");
+const sparsePage = Panel.renderPanelHtml(sparse, sparseData, { title: "Freebox Homexa", page: "box" });
+assert.doesNotMatch(sparsePage, /rpm/);
+assert.doesNotMatch(sparsePage, /connectés/);
+assert.doesNotMatch(sparsePage, /Fibre/);
+assert.match(sparsePage, /48 °C/);
+
+const unknown = boxFixture("Test");
+const unknownPage = Panel.renderPanelHtml(unknown, Panel.discoverPanelData(unknown, "entry-demo"), { title: "Freebox Homexa", page: "box" });
+assert.match(unknownPage, /Freebox Server/);
+assert.doesNotMatch(unknownPage, /Freebox Delta/);
+
+const popS = Panel.renderPanelHtml(boxFixture("Freebox Pop S"), Panel.discoverPanelData(boxFixture("Freebox Pop S"), "entry-demo"), { title: "Freebox Homexa", page: "box" });
+assert.match(popS, /Freebox Pop S/);
+assert.match(popS, /\/freebox_homexa\/img\/pop_s\.webp/);
+assert.match(source, /Illustration Pop S d'après l'idée d'Alexandre Feraud/);
+const ultra = Panel.renderPanelHtml(boxFixture("Freebox v9 (r1)"), Panel.discoverPanelData(boxFixture("Freebox v9 (r1)"), "entry-demo"), { title: "Freebox Homexa", page: "box" });
+assert.match(ultra, /Freebox Ultra/);
+const revolution = Panel.renderPanelHtml(boxFixture("Freebox Révolution"), Panel.discoverPanelData(boxFixture("Freebox Révolution"), "entry-demo"), { title: "Freebox Homexa", page: "box" });
+assert.match(revolution, /Freebox Révolution/);
+assert.match(revolution, /class="box-svg"/);
+["delta_server.webp", "delta_player.webp", "pop_s.webp"].forEach((name) => {
+  assert.ok(fs.existsSync(path.join(__dirname, "../custom_components/freebox_homexa/frontend/img", name)), name);
+});
+
+assert.match(source, /loadHistory\(this\._hass, id, 24\)/);
+assert.match(source, /\.narrow \.status-row/);
+
 console.log("panel.cjs ok");

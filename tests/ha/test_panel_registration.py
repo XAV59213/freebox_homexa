@@ -1,5 +1,6 @@
 """Régression : le panneau latéral reste enregistré après le vrai setup d'une entrée."""
 
+from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 from homeassistant.core import HomeAssistant
@@ -109,6 +110,27 @@ async def test_panel_removed_when_option_turned_off(hass: HomeAssistant, home_co
     assert PANEL_URL_PATH not in hass.data.get("frontend_panels", {})
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
+
+
+def test_panel_script_exposes_ma_freebox_tab() -> None:
+    source = (
+        Path(__file__).resolve().parents[2]
+        / "custom_components/freebox_homexa/frontend/freebox-homexa-panel.js"
+    ).read_text(encoding="utf-8")
+    assert 'box: "Ma Freebox"' in source
+    assert 'PAGES = ["overview", "box"' in source
+    assert 'navBox: "Ma box"' in source
+    assert "detectBoxFamily" in source
+    assert "history/history_during_period" in source
+    assert "fbxgw7" in source
+    assert "fbxgw8" in source
+    assert "fbxgw9" in source
+    assert "/freebox_homexa/img/delta_server.webp" in source
+    assert "/freebox_homexa/img/delta_player.webp" in source
+    assert "/freebox_homexa/img/pop_s.webp" in source
+    img = Path(__file__).resolve().parents[2] / "custom_components/freebox_homexa/frontend/img"
+    for name in ("delta_server.webp", "delta_player.webp", "pop_s.webp"):
+        assert (img / name).is_file()
 
 
 async def test_options_flow_includes_panel_defaults(hass: HomeAssistant) -> None:

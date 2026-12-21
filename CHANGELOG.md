@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Panneau latéral : refonte visuelle au niveau du panneau Chauffage. Police Home Assistant, icônes MDI, en-tête, indicateurs séparés, graphique de débit, tuiles Maison, appareils en ligne d'abord, appels traduits et groupés, actions groupées. Design adapté du panneau electric_heater de [XAV59213/chauffage](https://github.com/XAV59213/chauffage).
+- Panneau latéral : l'état des volets, détecteurs et caméras est sur sa propre ligne, et les compteurs Maison respectent le singulier et le pluriel.
+
 ## 28.8.117 — 2026-12-21
 
 - Panneau latéral facultatif (barre de gauche), désactivé par défaut. Tableau de bord : connexion, débits, appareils, Wi-Fi, appels, alertes, Player, Freebox Home, répéteurs et enregistrements TV s'ils sont activés. Options `panel_enabled`, `panel_title` et `panel_admin_only`. Plusieurs Freebox : un seul panneau, avec un sélecteur. Design adapté du panneau electric_heater de [XAV59213/chauffage](https://github.com/XAV59213/chauffage).

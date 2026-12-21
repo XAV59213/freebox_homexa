@@ -3,433 +3,174 @@
  * Design adapted from XAV59213/chauffage (electric_heater panel).
  * Tableau de bord : états Home Assistant, historique via history/history_during_period,
  * journal d'appels via la commande existante freebox_homexa/calls. Aucun identifiant.
- * Thèmes clair et sombre (variables CSS HA), mise en page responsive et mode étroit.
+ * Thèmes clair et sombre (variables CSS HA), navigation, tuiles, mobile-first.
  */
 (() => {
   const DOMAIN = "freebox_homexa";
   const LANGS = ["fr", "en", "de", "it", "nl"];
+  const PAGES = ["overview", "network", "devices", "wifi", "phone", "home", "tv"];
 
   const I18N = {
     en: {
-      subtitle: "Freebox dashboard",
-      connected: "Connected",
-      disconnected: "Unreachable",
-      unknown: "Unknown",
-      download: "Download",
-      upload: "Upload",
-      devicesOnline: "Devices online",
-      missed: "Missed calls",
-      alerts: "Alerts",
-      noAlerts: "No active alert",
-      server: "Freebox Server",
-      bandwidth: "Bandwidth, last hour",
-      historyEmpty: "History will appear when recorder has samples.",
-      connection: "Connection",
-      ipv4: "External IP",
-      uptime: "Uptime",
-      temperatures: "Temperatures",
-      fans: "Fans",
-      disks: "Disks",
-      wifi: "Wi-Fi",
-      wifiOn: "Wi-Fi on",
-      wifiOff: "Wi-Fi off",
-      networks: "Networks",
-      clients: "Clients",
-      devices: "Connected devices",
-      search: "Search a device",
-      filterAll: "All",
-      filterOnline: "Online",
-      filterOffline: "Offline",
-      online: "Online",
-      offline: "Offline",
-      noDevice: "No device matches this filter.",
-      phone: "Phone",
-      recentCalls: "Recent calls",
-      voicemail: "Voicemail",
-      unread: "Unread",
-      noCalls: "No recent call.",
-      noVoicemail: "No voicemail.",
-      callsUnavailable: "Call log unavailable.",
-      hiddenNumber: "Number hidden",
-      player: "Player and TV",
-      noPlayer: "No Player detected.",
-      home: "Freebox Home",
-      alarm: "Alarm",
-      noHome: "No Home device.",
-      repeaters: "Repeaters",
-      noRepeater: "No repeater.",
-      pvr: "TV recordings",
-      noPvr: "No scheduled recording.",
-      actions: "Actions",
-      reboot: "Restart Freebox",
-      reload: "Reload Homexa",
-      wifiToggle: "Toggle Wi-Fi",
-      markRead: "Mark calls as read",
-      ringFxs: "Ring FXS",
-      stopFxs: "Stop FXS ring",
-      confirmTitle: "Confirm this action",
+      subtitle: "Freebox dashboard", connection: "Connection", connected: "Connected", disconnected: "Unreachable",
+      download: "Download", upload: "Upload", devicesOnline: "Devices online", missed: "Missed calls",
+      alarm: "Alarm", wifi: "Wi-Fi", wifiOn: "Wi-Fi on", wifiOff: "Wi-Fi off",
+      overview: "Overview", network: "Network", devices: "Devices", phone: "Phone", home: "Home", tv: "TV",
+      server: "Freebox Server", bandwidth: "Bandwidth, last hour", historyEmpty: "History appears once samples exist.",
+      ipv4: "External IP", uptime: "Uptime", temperatures: "Temperatures", fans: "Fans", disks: "Disks",
+      networks: "Networks", clients: "Clients", search: "Search a device", showOffline: "Show offline",
+      hideOffline: "Hide offline", online: "Online", offline: "Offline", noDevice: "No device matches.",
+      recentCalls: "Recent calls", voicemail: "Voicemail", unread: "Unread", noCalls: "No recent call.",
+      noVoicemail: "No voicemail.", callsUnavailable: "Call log unavailable.", hiddenNumber: "Number hidden",
+      incoming: "Incoming", outgoing: "Outgoing", missedCall: "Missed", today: "Today", yesterday: "Yesterday",
+      play: "Play", player: "Player", noPlayer: "No Player detected.", noHome: "No Home device.",
+      repeaters: "Repeaters", noRepeater: "No repeater.", pvr: "TV recordings", noPvr: "No scheduled recording.",
+      actions: "Actions", groupFreebox: "Freebox", groupWifi: "Wi-Fi", groupPhone: "Phone",
+      reboot: "Restart", reload: "Reload", wifiToggle: "Wi-Fi", markRead: "Mark read",
+      ringFxs: "Ring FXS", stopFxs: "Stop FXS", confirmTitle: "Confirm this action",
       confirmReboot: "Restart the Freebox? The network will drop for a few minutes.",
       confirmReload: "Reload Freebox Homexa? Entities will be unavailable briefly.",
       confirmWifiOff: "Turn Wi-Fi off? Wireless clients will disconnect.",
-      confirm: "Confirm",
-      cancel: "Cancel",
-      entry: "Freebox",
-      empty: "No Freebox Homexa entity is available yet.",
-      emptyHint: "Add the integration, then enable this panel in its options.",
-      menu: "Menu",
-      live: "Live",
-      playing: "Playing",
-      paused: "Paused",
-      idle: "Idle",
-      off: "Off",
-      standby: "Standby",
-      on: "On",
-      armed_home: "Armed home",
-      armed_away: "Armed away",
-      disarmed: "Disarmed",
-      triggered: "Triggered",
-      open: "Open",
-      closed: "Closed",
-      unavailable: "Unavailable",
-      problem: "Problem",
-      more: "Details",
+      confirm: "Confirm", cancel: "Cancel", entry: "Freebox", empty: "No Freebox Homexa entity yet.",
+      emptyHint: "Add the integration, then enable this panel in its options.", menu: "Menu", live: "Live",
+      loading: "Loading", open: "Open", close: "Close", stop: "Stop", closed: "Closed", stateOpen: "Open",
+      unavailable: "Unavailable", alerts: "Alerts", noAlerts: "No active alert", signal: "Signal",
+      armed_home: "Home", armed_away: "Away", disarmed: "Disarmed", triggered: "Triggered",
+      playing: "Playing", paused: "Paused", idle: "Idle", off: "Off", standby: "Standby", on: "On", streaming: "Streaming",
+      detectors: "Detectors", shutters: "Shutters", cameras: "Cameras", remote: "Remote",
+      chipOnline: "Online", chipOffline: "Disconnected", voicemailUnread: "Unread voicemail",
+      ethernet: "Ethernet", repeaterLink: "Repeater", legendDown: "Download", legendUp: "Upload",
+      hourAgo: "-60 min", halfHour: "-30 min", now: "Now", shuttersClosedOne: "closed", shuttersClosedMany: "closed", detectorsAlertOne: "open", detectorsAlertMany: "open",
     },
     fr: {
-      subtitle: "Tableau de bord Freebox",
-      connected: "Connectée",
-      disconnected: "Injoignable",
-      unknown: "Inconnu",
-      download: "Téléchargement",
-      upload: "Envoi",
-      devicesOnline: "Appareils en ligne",
-      missed: "Appels manqués",
-      alerts: "Alertes",
-      noAlerts: "Aucune alerte active",
-      server: "Freebox Server",
-      bandwidth: "Débits, dernière heure",
-      historyEmpty: "L'historique apparaîtra dès que l'enregistreur aura des points.",
-      connection: "Connexion",
-      ipv4: "IP externe",
-      uptime: "Durée de fonctionnement",
-      temperatures: "Températures",
-      fans: "Ventilateurs",
-      disks: "Disques",
-      wifi: "Wi-Fi",
-      wifiOn: "Wi-Fi activé",
-      wifiOff: "Wi-Fi désactivé",
-      networks: "Réseaux",
-      clients: "Clients",
-      devices: "Appareils connectés",
-      search: "Rechercher un appareil",
-      filterAll: "Tous",
-      filterOnline: "En ligne",
-      filterOffline: "Hors ligne",
-      online: "En ligne",
-      offline: "Hors ligne",
-      noDevice: "Aucun appareil pour ce filtre.",
-      phone: "Téléphone",
-      recentCalls: "Derniers appels",
-      voicemail: "Messagerie",
-      unread: "Non lus",
-      noCalls: "Aucun appel récent.",
-      noVoicemail: "Aucun message vocal.",
-      callsUnavailable: "Journal d'appels indisponible.",
-      hiddenNumber: "Numéro masqué",
-      player: "Player et TV",
-      noPlayer: "Aucun Player détecté.",
-      home: "Freebox Home",
-      alarm: "Alarme",
-      noHome: "Aucun appareil Home.",
-      repeaters: "Répéteurs",
-      noRepeater: "Aucun répéteur.",
-      pvr: "Enregistrements TV",
-      noPvr: "Aucun enregistrement programmé.",
-      actions: "Actions",
-      reboot: "Redémarrer la Freebox",
-      reload: "Recharger Homexa",
-      wifiToggle: "Basculer le Wi-Fi",
-      markRead: "Marquer les appels comme lus",
-      ringFxs: "Faire sonner le FXS",
-      stopFxs: "Arrêter la sonnerie FXS",
-      confirmTitle: "Confirmer cette action",
+      subtitle: "Tableau de bord Freebox", connection: "Connexion", connected: "Connectée", disconnected: "Injoignable",
+      download: "Téléchargement", upload: "Envoi", devicesOnline: "Appareils en ligne", missed: "Appels manqués",
+      alarm: "Alarme", wifi: "Wi-Fi", wifiOn: "Wi-Fi activé", wifiOff: "Wi-Fi désactivé",
+      overview: "Vue d'ensemble", network: "Réseau", devices: "Appareils", phone: "Téléphone", home: "Maison", tv: "TV",
+      server: "Freebox Server", bandwidth: "Débits, dernière heure", historyEmpty: "L'historique apparaîtra dès les premiers points.",
+      ipv4: "IP externe", uptime: "Durée de fonctionnement", temperatures: "Températures", fans: "Ventilateurs", disks: "Disques",
+      networks: "Réseaux", clients: "Clients", search: "Rechercher un appareil", showOffline: "Afficher hors ligne",
+      hideOffline: "Masquer hors ligne", online: "En ligne", offline: "Hors ligne", noDevice: "Aucun appareil.",
+      recentCalls: "Derniers appels", voicemail: "Messagerie", unread: "Non lu", noCalls: "Aucun appel récent.",
+      noVoicemail: "Aucun message vocal.", callsUnavailable: "Journal d'appels indisponible.", hiddenNumber: "Numéro masqué",
+      incoming: "Entrant", outgoing: "Sortant", missedCall: "Manqué", today: "Aujourd'hui", yesterday: "Hier",
+      play: "Écouter", player: "Player", noPlayer: "Aucun Player détecté.", noHome: "Aucun appareil Home.",
+      repeaters: "Répéteurs", noRepeater: "Aucun répéteur.", pvr: "Enregistrements TV", noPvr: "Aucun enregistrement programmé.",
+      actions: "Actions", groupFreebox: "Freebox", groupWifi: "Wi-Fi", groupPhone: "Téléphone",
+      reboot: "Redémarrer", reload: "Recharger", wifiToggle: "Wi-Fi", markRead: "Marquer lus",
+      ringFxs: "Sonner FXS", stopFxs: "Arrêter FXS", confirmTitle: "Confirmer cette action",
       confirmReboot: "Redémarrer la Freebox ? Le réseau sera coupé quelques minutes.",
       confirmReload: "Recharger Freebox Homexa ? Les entités seront brièvement indisponibles.",
       confirmWifiOff: "Couper le Wi-Fi ? Les clients sans fil seront déconnectés.",
-      confirm: "Confirmer",
-      cancel: "Annuler",
-      entry: "Freebox",
-      empty: "Aucune entité Freebox Homexa n'est encore disponible.",
-      emptyHint: "Ajoutez l'intégration, puis activez ce panneau dans ses options.",
-      menu: "Menu",
-      live: "Direct",
-      playing: "Lecture",
-      paused: "Pause",
-      idle: "Inactif",
-      off: "Éteint",
-      standby: "Veille",
-      on: "Allumé",
-      armed_home: "Armé présent",
-      armed_away: "Armé absent",
-      disarmed: "Désarmé",
-      triggered: "Déclenchée",
-      open: "Ouvert",
-      closed: "Fermé",
-      unavailable: "Indisponible",
-      problem: "Problème",
-      more: "Détails",
+      confirm: "Confirmer", cancel: "Annuler", entry: "Freebox", empty: "Aucune entité Freebox Homexa.",
+      emptyHint: "Ajoutez l'intégration, puis activez ce panneau dans ses options.", menu: "Menu", live: "Direct",
+      loading: "Chargement", open: "Ouvrir", close: "Fermer", stop: "Stop", closed: "Fermé", stateOpen: "Ouvert",
+      unavailable: "Indisponible", alerts: "Alertes", noAlerts: "Aucune alerte active", signal: "Signal",
+      armed_home: "Présent", armed_away: "Absent", disarmed: "Désarmé", triggered: "Déclenchée",
+      playing: "Lecture", paused: "Pause", idle: "Inactif", off: "Éteint", standby: "Veille", on: "Allumé", streaming: "Diffusion",
+      detectors: "Détecteurs", shutters: "Volets", cameras: "Caméras", remote: "Télécommande",
+      chipOnline: "En ligne", chipOffline: "Déconnecté", voicemailUnread: "Messagerie non lue",
+      ethernet: "Ethernet", repeaterLink: "Répéteur", legendDown: "Descendant", legendUp: "Montant",
+      hourAgo: "-60 min", halfHour: "-30 min", now: "Maintenant", shuttersClosedOne: "fermé", shuttersClosedMany: "fermés", detectorsAlertOne: "ouvert", detectorsAlertMany: "ouverts",
     },
     de: {
-      subtitle: "Freebox-Übersicht",
-      connected: "Verbunden",
-      disconnected: "Nicht erreichbar",
-      unknown: "Unbekannt",
-      download: "Download",
-      upload: "Upload",
-      devicesOnline: "Geräte online",
-      missed: "Verpasste Anrufe",
-      alerts: "Warnungen",
-      noAlerts: "Keine aktive Warnung",
-      server: "Freebox Server",
-      bandwidth: "Datenrate, letzte Stunde",
-      historyEmpty: "Der Verlauf erscheint, sobald der Recorder Werte hat.",
-      connection: "Verbindung",
-      ipv4: "Externe IP",
-      uptime: "Laufzeit",
-      temperatures: "Temperaturen",
-      fans: "Lüfter",
-      disks: "Datenträger",
-      wifi: "WLAN",
-      wifiOn: "WLAN ein",
-      wifiOff: "WLAN aus",
-      networks: "Netze",
-      clients: "Clients",
-      devices: "Verbundene Geräte",
-      search: "Gerät suchen",
-      filterAll: "Alle",
-      filterOnline: "Online",
-      filterOffline: "Offline",
-      online: "Online",
-      offline: "Offline",
-      noDevice: "Kein Gerät für diesen Filter.",
-      phone: "Telefon",
-      recentCalls: "Letzte Anrufe",
-      voicemail: "Sprachnachrichten",
-      unread: "Ungelesen",
-      noCalls: "Kein aktueller Anruf.",
-      noVoicemail: "Keine Sprachnachricht.",
-      callsUnavailable: "Anrufliste nicht verfügbar.",
-      hiddenNumber: "Nummer ausgeblendet",
-      player: "Player und TV",
-      noPlayer: "Kein Player erkannt.",
-      home: "Freebox Home",
-      alarm: "Alarm",
-      noHome: "Kein Home-Gerät.",
-      repeaters: "Repeater",
-      noRepeater: "Kein Repeater.",
-      pvr: "TV-Aufnahmen",
-      noPvr: "Keine geplante Aufnahme.",
-      actions: "Aktionen",
-      reboot: "Freebox neu starten",
-      reload: "Homexa neu laden",
-      wifiToggle: "WLAN umschalten",
-      markRead: "Anrufe als gelesen markieren",
-      ringFxs: "FXS klingeln lassen",
-      stopFxs: "FXS-Klingeln stoppen",
-      confirmTitle: "Diese Aktion bestätigen",
+      subtitle: "Freebox-Übersicht", connection: "Verbindung", connected: "Verbunden", disconnected: "Nicht erreichbar",
+      download: "Download", upload: "Upload", devicesOnline: "Geräte online", missed: "Verpasste Anrufe",
+      alarm: "Alarm", wifi: "WLAN", wifiOn: "WLAN ein", wifiOff: "WLAN aus",
+      overview: "Übersicht", network: "Netz", devices: "Geräte", phone: "Telefon", home: "Haus", tv: "TV",
+      server: "Freebox Server", bandwidth: "Datenrate, letzte Stunde", historyEmpty: "Der Verlauf erscheint mit den ersten Werten.",
+      ipv4: "Externe IP", uptime: "Laufzeit", temperatures: "Temperaturen", fans: "Lüfter", disks: "Datenträger",
+      networks: "Netze", clients: "Clients", search: "Gerät suchen", showOffline: "Offline anzeigen",
+      hideOffline: "Offline ausblenden", online: "Online", offline: "Offline", noDevice: "Kein Gerät.",
+      recentCalls: "Letzte Anrufe", voicemail: "Sprachnachrichten", unread: "Ungelesen", noCalls: "Kein aktueller Anruf.",
+      noVoicemail: "Keine Sprachnachricht.", callsUnavailable: "Anrufliste nicht verfügbar.", hiddenNumber: "Nummer ausgeblendet",
+      incoming: "Eingehend", outgoing: "Ausgehend", missedCall: "Verpasst", today: "Heute", yesterday: "Gestern",
+      play: "Abspielen", player: "Player", noPlayer: "Kein Player erkannt.", noHome: "Kein Home-Gerät.",
+      repeaters: "Repeater", noRepeater: "Kein Repeater.", pvr: "TV-Aufnahmen", noPvr: "Keine geplante Aufnahme.",
+      actions: "Aktionen", groupFreebox: "Freebox", groupWifi: "WLAN", groupPhone: "Telefon",
+      reboot: "Neustart", reload: "Neu laden", wifiToggle: "WLAN", markRead: "Gelesen",
+      ringFxs: "FXS klingeln", stopFxs: "FXS stoppen", confirmTitle: "Diese Aktion bestätigen",
       confirmReboot: "Freebox neu starten? Das Netz fällt einige Minuten aus.",
       confirmReload: "Freebox Homexa neu laden? Entitäten sind kurz nicht verfügbar.",
       confirmWifiOff: "WLAN ausschalten? Drahtlose Clients werden getrennt.",
-      confirm: "Bestätigen",
-      cancel: "Abbrechen",
-      entry: "Freebox",
-      empty: "Noch keine Freebox-Homexa-Entität verfügbar.",
-      emptyHint: "Integration hinzufügen und dieses Panel in den Optionen aktivieren.",
-      menu: "Menü",
-      live: "Live",
-      playing: "Wiedergabe",
-      paused: "Pause",
-      idle: "Bereit",
-      off: "Aus",
-      standby: "Standby",
-      on: "Ein",
-      armed_home: "Scharf zu Hause",
-      armed_away: "Scharf abwesend",
-      disarmed: "Unscharf",
-      triggered: "Ausgelöst",
-      open: "Offen",
-      closed: "Geschlossen",
-      unavailable: "Nicht verfügbar",
-      problem: "Problem",
-      more: "Details",
+      confirm: "Bestätigen", cancel: "Abbrechen", entry: "Freebox", empty: "Noch keine Freebox-Homexa-Entität.",
+      emptyHint: "Integration hinzufügen und dieses Panel in den Optionen aktivieren.", menu: "Menü", live: "Live",
+      loading: "Laden", open: "Öffnen", close: "Schließen", stop: "Stopp", closed: "Geschlossen", stateOpen: "Offen",
+      unavailable: "Nicht verfügbar", alerts: "Warnungen", noAlerts: "Keine aktive Warnung", signal: "Signal",
+      armed_home: "Zuhause", armed_away: "Abwesend", disarmed: "Unscharf", triggered: "Ausgelöst",
+      playing: "Wiedergabe", paused: "Pause", idle: "Bereit", off: "Aus", standby: "Standby", on: "Ein", streaming: "Übertragung",
+      detectors: "Melder", shutters: "Rollläden", cameras: "Kameras", remote: "Fernbedienung",
+      chipOnline: "Online", chipOffline: "Getrennt", voicemailUnread: "Ungelesene Sprachnachrichten",
+      ethernet: "Ethernet", repeaterLink: "Repeater", legendDown: "Download", legendUp: "Upload",
+      hourAgo: "-60 Min", halfHour: "-30 Min", now: "Jetzt", shuttersClosedOne: "geschlossen", shuttersClosedMany: "geschlossen", detectorsAlertOne: "offen", detectorsAlertMany: "offen",
     },
     it: {
-      subtitle: "Cruscotto Freebox",
-      connected: "Connessa",
-      disconnected: "Non raggiungibile",
-      unknown: "Sconosciuto",
-      download: "Download",
-      upload: "Upload",
-      devicesOnline: "Dispositivi online",
-      missed: "Chiamate perse",
-      alerts: "Avvisi",
-      noAlerts: "Nessun avviso attivo",
-      server: "Freebox Server",
-      bandwidth: "Banda, ultima ora",
-      historyEmpty: "La cronologia apparirà quando il recorder avrà dei punti.",
-      connection: "Connessione",
-      ipv4: "IP esterno",
-      uptime: "Tempo di attività",
-      temperatures: "Temperature",
-      fans: "Ventole",
-      disks: "Dischi",
-      wifi: "Wi-Fi",
-      wifiOn: "Wi-Fi attivo",
-      wifiOff: "Wi-Fi spento",
-      networks: "Reti",
-      clients: "Client",
-      devices: "Dispositivi connessi",
-      search: "Cerca un dispositivo",
-      filterAll: "Tutti",
-      filterOnline: "Online",
-      filterOffline: "Offline",
-      online: "Online",
-      offline: "Offline",
-      noDevice: "Nessun dispositivo per questo filtro.",
-      phone: "Telefono",
-      recentCalls: "Chiamate recenti",
-      voicemail: "Segreteria",
-      unread: "Non letti",
-      noCalls: "Nessuna chiamata recente.",
-      noVoicemail: "Nessun messaggio vocale.",
-      callsUnavailable: "Registro chiamate non disponibile.",
-      hiddenNumber: "Numero nascosto",
-      player: "Player e TV",
-      noPlayer: "Nessun Player rilevato.",
-      home: "Freebox Home",
-      alarm: "Allarme",
-      noHome: "Nessun dispositivo Home.",
-      repeaters: "Ripetitori",
-      noRepeater: "Nessun ripetitore.",
-      pvr: "Registrazioni TV",
-      noPvr: "Nessuna registrazione programmata.",
-      actions: "Azioni",
-      reboot: "Riavvia la Freebox",
-      reload: "Ricarica Homexa",
-      wifiToggle: "Attiva o disattiva il Wi-Fi",
-      markRead: "Segna le chiamate come lette",
-      ringFxs: "Fai squillare FXS",
-      stopFxs: "Ferma lo squillo FXS",
-      confirmTitle: "Conferma questa azione",
+      subtitle: "Cruscotto Freebox", connection: "Connessione", connected: "Connessa", disconnected: "Non raggiungibile",
+      download: "Download", upload: "Upload", devicesOnline: "Dispositivi online", missed: "Chiamate perse",
+      alarm: "Allarme", wifi: "Wi-Fi", wifiOn: "Wi-Fi attivo", wifiOff: "Wi-Fi spento",
+      overview: "Panoramica", network: "Rete", devices: "Dispositivi", phone: "Telefono", home: "Casa", tv: "TV",
+      server: "Freebox Server", bandwidth: "Banda, ultima ora", historyEmpty: "La cronologia apparirà con i primi punti.",
+      ipv4: "IP esterno", uptime: "Tempo di attività", temperatures: "Temperature", fans: "Ventole", disks: "Dischi",
+      networks: "Reti", clients: "Client", search: "Cerca un dispositivo", showOffline: "Mostra offline",
+      hideOffline: "Nascondi offline", online: "Online", offline: "Offline", noDevice: "Nessun dispositivo.",
+      recentCalls: "Chiamate recenti", voicemail: "Segreteria", unread: "Non letto", noCalls: "Nessuna chiamata recente.",
+      noVoicemail: "Nessun messaggio vocale.", callsUnavailable: "Registro chiamate non disponibile.", hiddenNumber: "Numero nascosto",
+      incoming: "In entrata", outgoing: "In uscita", missedCall: "Persa", today: "Oggi", yesterday: "Ieri",
+      play: "Ascolta", player: "Player", noPlayer: "Nessun Player rilevato.", noHome: "Nessun dispositivo Home.",
+      repeaters: "Ripetitori", noRepeater: "Nessun ripetitore.", pvr: "Registrazioni TV", noPvr: "Nessuna registrazione programmata.",
+      actions: "Azioni", groupFreebox: "Freebox", groupWifi: "Wi-Fi", groupPhone: "Telefono",
+      reboot: "Riavvia", reload: "Ricarica", wifiToggle: "Wi-Fi", markRead: "Segna lette",
+      ringFxs: "Squilla FXS", stopFxs: "Ferma FXS", confirmTitle: "Conferma questa azione",
       confirmReboot: "Riavviare la Freebox? La rete resterà assente per alcuni minuti.",
       confirmReload: "Ricaricare Freebox Homexa? Le entità saranno brevemente non disponibili.",
       confirmWifiOff: "Spegnere il Wi-Fi? I client wireless verranno disconnessi.",
-      confirm: "Conferma",
-      cancel: "Annulla",
-      entry: "Freebox",
-      empty: "Nessuna entità Freebox Homexa è ancora disponibile.",
-      emptyHint: "Aggiungi l'integrazione, poi attiva questo pannello nelle opzioni.",
-      menu: "Menu",
-      live: "Live",
-      playing: "Riproduzione",
-      paused: "Pausa",
-      idle: "Inattivo",
-      off: "Spento",
-      standby: "Standby",
-      on: "Acceso",
-      armed_home: "Armato in casa",
-      armed_away: "Armato fuori",
-      disarmed: "Disarmato",
-      triggered: "Attivato",
-      open: "Aperto",
-      closed: "Chiuso",
-      unavailable: "Non disponibile",
-      problem: "Problema",
-      more: "Dettagli",
+      confirm: "Conferma", cancel: "Annulla", entry: "Freebox", empty: "Nessuna entità Freebox Homexa.",
+      emptyHint: "Aggiungi l'integrazione, poi attiva questo pannello nelle opzioni.", menu: "Menu", live: "Live",
+      loading: "Caricamento", open: "Apri", close: "Chiudi", stop: "Stop", closed: "Chiuso", stateOpen: "Aperto",
+      unavailable: "Non disponibile", alerts: "Avvisi", noAlerts: "Nessun avviso attivo", signal: "Segnale",
+      armed_home: "Casa", armed_away: "Fuori", disarmed: "Disarmato", triggered: "Attivato",
+      playing: "Riproduzione", paused: "Pausa", idle: "Inattivo", off: "Spento", standby: "Standby", on: "Acceso", streaming: "Streaming",
+      detectors: "Rilevatori", shutters: "Tapparelle", cameras: "Telecamere", remote: "Telecomando",
+      chipOnline: "Online", chipOffline: "Disconnesso", voicemailUnread: "Segreteria non letta",
+      ethernet: "Ethernet", repeaterLink: "Ripetitore", legendDown: "Download", legendUp: "Upload",
+      hourAgo: "-60 min", halfHour: "-30 min", now: "Adesso", shuttersClosedOne: "chiusa", shuttersClosedMany: "chiuse", detectorsAlertOne: "aperto", detectorsAlertMany: "aperti",
     },
     nl: {
-      subtitle: "Freebox-overzicht",
-      connected: "Verbonden",
-      disconnected: "Onbereikbaar",
-      unknown: "Onbekend",
-      download: "Download",
-      upload: "Upload",
-      devicesOnline: "Apparaten online",
-      missed: "Gemiste oproepen",
-      alerts: "Meldingen",
-      noAlerts: "Geen actieve melding",
-      server: "Freebox Server",
-      bandwidth: "Bandbreedte, laatste uur",
-      historyEmpty: "Geschiedenis verschijnt zodra de recorder metingen heeft.",
-      connection: "Verbinding",
-      ipv4: "Extern IP",
-      uptime: "Uptime",
-      temperatures: "Temperaturen",
-      fans: "Ventilatoren",
-      disks: "Schijven",
-      wifi: "Wi-Fi",
-      wifiOn: "Wi-Fi aan",
-      wifiOff: "Wi-Fi uit",
-      networks: "Netwerken",
-      clients: "Clients",
-      devices: "Verbonden apparaten",
-      search: "Zoek een apparaat",
-      filterAll: "Alle",
-      filterOnline: "Online",
-      filterOffline: "Offline",
-      online: "Online",
-      offline: "Offline",
-      noDevice: "Geen apparaat voor dit filter.",
-      phone: "Telefoon",
-      recentCalls: "Recente oproepen",
-      voicemail: "Voicemail",
-      unread: "Ongelezen",
-      noCalls: "Geen recente oproep.",
-      noVoicemail: "Geen voicemail.",
-      callsUnavailable: "Oproepgeschiedenis niet beschikbaar.",
-      hiddenNumber: "Nummer verborgen",
-      player: "Player en tv",
-      noPlayer: "Geen Player gevonden.",
-      home: "Freebox Home",
-      alarm: "Alarm",
-      noHome: "Geen Home-apparaat.",
-      repeaters: "Repeaters",
-      noRepeater: "Geen repeater.",
-      pvr: "Tv-opnames",
-      noPvr: "Geen geplande opname.",
-      actions: "Acties",
-      reboot: "Freebox herstarten",
-      reload: "Homexa herladen",
-      wifiToggle: "Wi-Fi schakelen",
-      markRead: "Oproepen als gelezen markeren",
-      ringFxs: "FXS laten overgaan",
-      stopFxs: "FXS-bel stoppen",
-      confirmTitle: "Deze actie bevestigen",
+      subtitle: "Freebox-overzicht", connection: "Verbinding", connected: "Verbonden", disconnected: "Onbereikbaar",
+      download: "Download", upload: "Upload", devicesOnline: "Apparaten online", missed: "Gemiste oproepen",
+      alarm: "Alarm", wifi: "Wi-Fi", wifiOn: "Wi-Fi aan", wifiOff: "Wi-Fi uit",
+      overview: "Overzicht", network: "Netwerk", devices: "Apparaten", phone: "Telefoon", home: "Huis", tv: "Tv",
+      server: "Freebox Server", bandwidth: "Bandbreedte, laatste uur", historyEmpty: "Geschiedenis verschijnt bij de eerste metingen.",
+      ipv4: "Extern IP", uptime: "Uptime", temperatures: "Temperaturen", fans: "Ventilatoren", disks: "Schijven",
+      networks: "Netwerken", clients: "Clients", search: "Zoek een apparaat", showOffline: "Offline tonen",
+      hideOffline: "Offline verbergen", online: "Online", offline: "Offline", noDevice: "Geen apparaat.",
+      recentCalls: "Recente oproepen", voicemail: "Voicemail", unread: "Ongelezen", noCalls: "Geen recente oproep.",
+      noVoicemail: "Geen voicemail.", callsUnavailable: "Oproepgeschiedenis niet beschikbaar.", hiddenNumber: "Nummer verborgen",
+      incoming: "Inkomend", outgoing: "Uitgaand", missedCall: "Gemist", today: "Vandaag", yesterday: "Gisteren",
+      play: "Afspelen", player: "Player", noPlayer: "Geen Player gevonden.", noHome: "Geen Home-apparaat.",
+      repeaters: "Repeaters", noRepeater: "Geen repeater.", pvr: "Tv-opnames", noPvr: "Geen geplande opname.",
+      actions: "Acties", groupFreebox: "Freebox", groupWifi: "Wi-Fi", groupPhone: "Telefoon",
+      reboot: "Herstarten", reload: "Herladen", wifiToggle: "Wi-Fi", markRead: "Gelezen",
+      ringFxs: "FXS bellen", stopFxs: "FXS stoppen", confirmTitle: "Deze actie bevestigen",
       confirmReboot: "Freebox herstarten? Het netwerk valt enkele minuten weg.",
       confirmReload: "Freebox Homexa herladen? Entiteiten zijn kort niet beschikbaar.",
       confirmWifiOff: "Wi-Fi uitzetten? Draadloze clients worden verbroken.",
-      confirm: "Bevestigen",
-      cancel: "Annuleren",
-      entry: "Freebox",
-      empty: "Nog geen Freebox Homexa-entiteit beschikbaar.",
-      emptyHint: "Voeg de integratie toe en zet dit paneel aan in de opties.",
-      menu: "Menu",
-      live: "Live",
-      playing: "Afspelen",
-      paused: "Pauze",
-      idle: "Inactief",
-      off: "Uit",
-      standby: "Stand-by",
-      on: "Aan",
-      armed_home: "Ingeschakeld thuis",
-      armed_away: "Ingeschakeld afwezig",
-      disarmed: "Uitgeschakeld",
-      triggered: "Geactiveerd",
-      open: "Open",
-      closed: "Dicht",
-      unavailable: "Niet beschikbaar",
-      problem: "Probleem",
-      more: "Details",
+      confirm: "Bevestigen", cancel: "Annuleren", entry: "Freebox", empty: "Nog geen Freebox Homexa-entiteit.",
+      emptyHint: "Voeg de integratie toe en zet dit paneel aan in de opties.", menu: "Menu", live: "Live",
+      loading: "Laden", open: "Openen", close: "Sluiten", stop: "Stop", closed: "Dicht", stateOpen: "Open",
+      unavailable: "Niet beschikbaar", alerts: "Meldingen", noAlerts: "Geen actieve melding", signal: "Signaal",
+      armed_home: "Thuis", armed_away: "Afwezig", disarmed: "Uit", triggered: "Geactiveerd",
+      playing: "Afspelen", paused: "Pauze", idle: "Inactief", off: "Uit", standby: "Stand-by", on: "Aan", streaming: "Streamen",
+      detectors: "Detectoren", shutters: "Rolluiken", cameras: "Camera's", remote: "Afstandsbediening",
+      chipOnline: "Online", chipOffline: "Verbroken", voicemailUnread: "Ongelezen voicemail",
+      ethernet: "Ethernet", repeaterLink: "Repeater", legendDown: "Download", legendUp: "Upload",
+      hourAgo: "-60 min", halfHour: "-30 min", now: "Nu", shuttersClosedOne: "dicht", shuttersClosedMany: "dicht", detectorsAlertOne: "open", detectorsAlertMany: "open",
     },
+  };
+
+  const PAGE_ICON = {
+    overview: "mdi:view-dashboard-outline", network: "mdi:lan", devices: "mdi:devices",
+    wifi: "mdi:wifi", phone: "mdi:phone", home: "mdi:home-outline", tv: "mdi:television",
   };
 
   function langOf(hass) {
@@ -437,522 +178,582 @@
     const code = String(raw).toLowerCase().split(/[-_]/)[0];
     return LANGS.includes(code) ? code : "en";
   }
-
   function t(hass, key) {
     const pack = I18N[langOf(hass)] || I18N.en;
     return pack[key] || I18N.en[key] || key;
   }
-
+  function plural(hass, count, oneKey, manyKey) {
+    return t(hass, count === 1 ? oneKey : manyKey);
+  }
+  function stateChip(label, tone) {
+    return `<span class="state-chip ${tone || ""}">${esc(label)}</span>`;
+  }
   function esc(value) {
-    return String(value ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
+    return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
-
-  function registry(hass, entityId) {
-    return ((hass && hass.entities) || {})[entityId] || {};
-  }
-
-  function stateOf(hass, entityId) {
-    if (!hass || !entityId || !hass.states) return null;
-    return hass.states[entityId] || null;
-  }
-
-  function nameOf(hass, entityId) {
-    const st = stateOf(hass, entityId);
+  function icon(name) { return `<ha-icon icon="${esc(name)}"></ha-icon>`; }
+  function badge(name, tone) { return `<span class="ico ${tone || ""}">${icon(name)}</span>`; }
+  function registry(hass, id) { return ((hass && hass.entities) || {})[id] || {}; }
+  function stateOf(hass, id) { return hass && id && hass.states ? hass.states[id] || null : null; }
+  function rawName(hass, id) {
+    const st = stateOf(hass, id);
     const friendly = st && st.attributes && st.attributes.friendly_name;
-    return typeof friendly === "string" && friendly ? friendly : entityId;
+    return typeof friendly === "string" && friendly ? friendly : id;
   }
-
-  function known(st) {
-    return !!st && st.state !== "unavailable" && st.state !== "unknown" && st.state !== "";
+  function displayName(hass, id) {
+    return rawName(hass, id).replace(/\s+en ligne$/i, "").replace(/\s+online$/i, "").trim();
   }
-
-  function num(st) {
-    if (!known(st)) return null;
-    const value = Number(st.state);
-    return Number.isFinite(value) ? value : null;
-  }
-
+  function known(st) { return !!st && st.state !== "unavailable" && st.state !== "unknown" && st.state !== ""; }
+  function num(st) { if (!known(st)) return null; const value = Number(st.state); return Number.isFinite(value) ? value : null; }
   function unit(st, fallback) {
     const value = st && st.attributes && st.attributes.unit_of_measurement;
     return typeof value === "string" && value ? value : fallback;
   }
-
-  function fmtRate(st) {
+  function localeOf(hass) {
+    const lang = langOf(hass);
+    return lang === "en" ? "en-GB" : lang === "fr" ? "fr-FR" : lang;
+  }
+  function fmtRate(hass, st) {
     const value = num(st);
     if (value === null) return "—";
-    return `${value.toLocaleString(undefined, { maximumFractionDigits: 1 })} ${unit(st, "kB/s")}`;
+    const lang = langOf(hass);
+    let amount = value;
+    let label = lang === "fr" ? "ko/s" : "kB/s";
+    if (Math.abs(value) >= 1000) {
+      amount = value / 1000;
+      label = lang === "fr" ? "Mo/s" : "MB/s";
+    }
+    const digits = Number.isInteger(amount) ? 0 : 1;
+    return `${amount.toLocaleString(localeOf(hass), { maximumFractionDigits: digits, minimumFractionDigits: digits ? 1 : 0 })} ${label}`;
   }
-
-  function fmtUptime(st) {
+  function fmtUptime(hass, st) {
     const value = num(st);
     if (value === null || value < 0) return "—";
     const seconds = Math.floor(value);
     const days = Math.floor(seconds / 86400);
     const hours = Math.floor((seconds % 86400) / 3600);
-    const minutes = Math.floor((seconds % 3600) / 60);
-    if (days) return `${days} d ${hours} h`;
-    if (hours) return `${hours} h ${minutes} min`;
-    return `${minutes} min`;
+    const dayUnit = langOf(hass) === "fr" ? "j" : "d";
+    if (days) return `${days} ${dayUnit} ${hours} h`;
+    if (hours) return `${hours} h`;
+    return `${Math.floor((seconds % 3600) / 60)} min`;
   }
-
+  const TYPE_ICON = {
+    device_laptop: "mdi:laptop", device_smartphone: "mdi:cellphone", device_television: "mdi:television",
+    device_vg_console: "mdi:gamepad-variant", device_tablet: "mdi:tablet", device_workstation: "mdi:desktop-tower-monitor",
+    device_printer: "mdi:printer", device_nas: "mdi:nas", device_ip_camera: "mdi:cctv", device_ip_phone: "mdi:phone-voip",
+    device_freebox_player: "mdi:television-guide", device_networking_device: "mdi:wifi-sync",
+  };
+  function deviceIcon(hass, id, name) {
+    const key = String(registry(hass, id).translation_key || "");
+    if (TYPE_ICON[key]) return TYPE_ICON[key];
+    const text = name.toLowerCase();
+    if (/phone|téléphone|telephone|iphone|pixel/.test(text)) return "mdi:cellphone";
+    if (/tv|télé|television/.test(text)) return "mdi:television";
+    if (/xbox|playstation|console|switch/.test(text)) return "mdi:gamepad-variant";
+    if (/portable|laptop|macbook|pc/.test(text)) return "mdi:laptop";
+    return "mdi:devices";
+  }
+  function deviceDetail(hass, id) {
+    const attrs = (stateOf(hass, id) && stateOf(hass, id).attributes) || {};
+    const ip = attrs.ip || attrs.ipv4 || "";
+    let link = "";
+    const parent = String(attrs.connecte_sur || "");
+    if (attrs.connectivity === "ethernet" || attrs.ap_type === "ethernet") link = t(hass, "ethernet");
+    else if (attrs.ap_kind === "repeater" || /r[ée]p[ée]teur|repeater/i.test(parent)) {
+      link = parent ? `${t(hass, "repeaterLink")} · ${parent}` : t(hass, "repeaterLink");
+    } else if (attrs.wifi_band_label) link = `Wi-Fi ${attrs.wifi_band_label}`;
+    else if (attrs.connectivity === "wifi") link = "Wi-Fi";
+    return [ip, link].filter(Boolean).join(" · ");
+  }
+  function boxModel(hass, ids) {
+    const devices = (hass && hass.devices) || {};
+    for (const id of ids) {
+      const deviceId = registry(hass, id).device_id;
+      const device = deviceId && devices[deviceId];
+      if (device && typeof device.model === "string" && device.model) return device.model;
+    }
+    return "";
+  }
+  function looksLikeNumber(value) { return /^\+?\d[\d\s().-]{6,}$/.test(String(value || "").trim()); }
+  function formatPhone(raw) {
+    const text = String(raw || "").trim();
+    if (!text) return "";
+    let digits = text.replace(/\D/g, "");
+    if (digits.startsWith("33") && digits.length >= 11) digits = `0${digits.slice(2)}`;
+    if (digits.length === 10) return digits.replace(/(\d{2})(?=\d)/g, "$1 ").trim();
+    return text;
+  }
+  function callKind(type) {
+    if (type === "missed") return "missedCall";
+    if (type === "outgoing") return "outgoing";
+    return "incoming";
+  }
+  function callIcon(type) {
+    if (type === "missed") return "mdi:phone-missed";
+    if (type === "outgoing") return "mdi:phone-outgoing";
+    return "mdi:phone-incoming";
+  }
+  function stateLabel(hass, st) {
+    if (!st) return t(hass, "unavailable");
+    if (st.state === "unavailable" || st.state === "unknown") return t(hass, "unavailable");
+    if (st.state === "open") return t(hass, "stateOpen");
+    const mapped = t(hass, st.state);
+    return mapped === st.state ? st.state : mapped;
+  }
   function ownIds(hass, entryId) {
     const states = (hass && hass.states) || {};
     const reg = (hass && hass.entities) || {};
     const hasRegistry = Object.keys(reg).length > 0;
     return Object.keys(states).filter((id) => {
       const row = reg[id];
-      if (hasRegistry) {
-        if (!row || row.platform !== DOMAIN) return false;
-        if (entryId && row.config_entry_id && row.config_entry_id !== entryId) return false;
-        return true;
-      }
-      return Boolean(states[id]);
+      if (!hasRegistry) return true;
+      if (!row || row.platform !== DOMAIN) return false;
+      return !(entryId && row.config_entry_id && row.config_entry_id !== entryId);
     });
   }
-
   function entriesOf(hass) {
-    const reg = (hass && hass.entities) || {};
     const ids = [];
-    Object.keys(reg).forEach((entityId) => {
-      const row = reg[entityId];
-      if (!row || row.platform !== DOMAIN || !row.config_entry_id) return;
-      if (!ids.includes(row.config_entry_id)) ids.push(row.config_entry_id);
+    Object.values((hass && hass.entities) || {}).forEach((row) => {
+      if (row && row.platform === DOMAIN && row.config_entry_id && !ids.includes(row.config_entry_id)) ids.push(row.config_entry_id);
     });
     return ids;
   }
-
-  function findKey(hass, ids, keys) {
-    return ids.find((id) => keys.includes(registry(hass, id).translation_key)) || "";
+  function findKey(hass, ids, key) {
+    return ids.find((id) => registry(hass, id).translation_key === key) || "";
   }
-
-  function findDomain(ids, domain) {
-    return ids.filter((id) => id.startsWith(`${domain}.`));
-  }
-
-  function isOnlineTracker(st) {
-    return !!st && (st.state === "home" || st.state === "on");
+  function dedupeByName(items) {
+    const seen = new Map();
+    items.forEach((item) => {
+      const key = item.name.toLocaleLowerCase();
+      const prev = seen.get(key);
+      if (!prev || (!prev.online && item.online)) seen.set(key, item);
+    });
+    return [...seen.values()];
   }
 
   function discoverPanelData(hass, entryId) {
     const ids = ownIds(hass, entryId);
-    const rateDown = findKey(hass, ids, ["rate_down"]);
-    const rateUp = findKey(hass, ids, ["rate_up"]);
-    const ipv4 = findKey(hass, ids, ["ipv4"]);
-    const uptime = findKey(hass, ids, ["uptime"]);
-    const missed = findKey(hass, ids, ["missed"]);
-    const calls = findKey(hass, ids, ["calls_log"]) || ids.find((id) => {
+    const rateDown = findKey(hass, ids, "rate_down");
+    const rateUp = findKey(hass, ids, "rate_up");
+    const wifi = findKey(hass, ids, "wifi") || ids.find((id) => id.startsWith("switch.") && /wifi/i.test(id)) || "";
+    const trackers = ids.filter((id) => id.startsWith("device_tracker.")).map((id) => {
       const st = stateOf(hass, id);
-      return id.startsWith("sensor.") && st && st.attributes && st.attributes.icon === "mdi:phone-log";
-    }) || "";
-    const voicemail = findKey(hass, ids, ["voicemail_unread"]);
-    const wifi = findKey(hass, ids, ["wifi"]) || ids.find((id) => id.startsWith("switch.") && /wifi/i.test(id)) || "";
-    const reboot = findKey(hass, ids, ["reboot"]);
-    const markRead = findKey(hass, ids, ["mark_calls_as_read"]);
-    const ringStart = findKey(hass, ids, ["start_fxs_ring"]);
-    const ringStop = findKey(hass, ids, ["stop_fxs_ring"]);
-    const wifiBox = findKey(hass, ids, ["wifi_box"]);
-    const temperatures = ids.filter((id) => {
-      const st = stateOf(hass, id);
-      return id.startsWith("sensor.") && st && st.attributes && st.attributes.device_class === "temperature";
+      const name = displayName(hass, id);
+      return { id, name, online: !!st && (st.state === "home" || st.state === "on"), icon: deviceIcon(hass, id, name), detail: deviceDetail(hass, id) };
     });
-    const fans = ids.filter((id) => registry(hass, id).translation_key === "fan_rpm");
-    const disks = ids.filter((id) => registry(hass, id).translation_key === "partition_free_space" || /espace_libre|free_space/i.test(id));
-    const trackers = findDomain(ids, "device_tracker");
-    const devices = trackers.map((id) => {
-      const st = stateOf(hass, id);
-      return {
-        id,
-        name: nameOf(hass, id),
-        online: isOnlineTracker(st),
-        state: st ? st.state : "unknown",
-      };
-    }).sort((a, b) => a.name.localeCompare(b.name));
-    const repeaters = ids.filter((id) => registry(hass, id).translation_key === "repeater_online");
-    const players = findDomain(ids, "media_player");
-    const remotes = findDomain(ids, "remote");
-    const alarms = findDomain(ids, "alarm_control_panel");
-    const covers = findDomain(ids, "cover");
-    const cameras = findDomain(ids, "camera");
-    const homeBinary = ids.filter((id) => {
-      if (!id.startsWith("binary_sensor.")) return false;
-      const key = registry(hass, id).translation_key;
-      return key === "tamper" || key === "pir" || key === "dws" || (!key && /pir|contact|porte|fenetre|window/i.test(id));
-    });
-    const pvr = ids.filter((id) => {
-      const st = stateOf(hass, id);
-      return st && st.attributes && typeof st.attributes.homexa_pvr === "string";
-    });
-    const alerts = [];
-    ids.forEach((id) => {
-      const st = stateOf(hass, id);
-      if (!st) return;
-      const key = registry(hass, id).translation_key;
-      if (st.state === "unavailable" && (id === rateDown || id === wifi || id.startsWith("alarm_control_panel."))) {
-        alerts.push({ id, title: nameOf(hass, id), detail: st.state, severity: "error" });
-      }
-      if (id.startsWith("binary_sensor.") && st.state === "on" && (key === "raid_degraded" || key === "tamper" || (st.attributes && st.attributes.device_class === "problem"))) {
-        alerts.push({ id, title: nameOf(hass, id), detail: st.state, severity: "warn" });
-      }
-      if (id.startsWith("alarm_control_panel.") && st.state === "triggered") {
-        alerts.push({ id, title: nameOf(hass, id), detail: st.state, severity: "error" });
-      }
-    });
-    const downState = stateOf(hass, rateDown);
-    const connected = Boolean(downState && downState.state !== "unavailable");
+    const devices = dedupeByName(trackers).sort((a, b) => Number(b.online) - Number(a.online) || a.name.localeCompare(b.name));
+    const cameras = dedupeByName(ids.filter((id) => id.startsWith("camera.")).map((id) => ({
+      id, name: displayName(hass, id), online: known(stateOf(hass, id)),
+    })));
+    const down = stateOf(hass, rateDown);
     return {
-      ids,
-      entries: entriesOf(hass),
-      rateDown,
-      rateUp,
-      ipv4,
-      uptime,
-      missed,
-      calls,
-      voicemail,
-      wifi,
-      reboot,
-      markRead,
-      ringStart,
-      ringStop,
-      wifiBox,
-      temperatures,
-      fans,
-      disks,
-      devices,
-      onlineCount: devices.filter((item) => item.online).length,
-      repeaters,
-      players,
-      remotes,
-      alarms,
-      covers,
+      ids, entries: entriesOf(hass), rateDown, rateUp, model: boxModel(hass, ids),
+      ipv4: findKey(hass, ids, "ipv4"), uptime: findKey(hass, ids, "uptime"),
+      missed: findKey(hass, ids, "missed"),
+      calls: findKey(hass, ids, "calls_log") || ids.find((id) => id.startsWith("sensor.") && stateOf(hass, id)?.attributes?.icon === "mdi:phone-log") || "",
+      voicemail: findKey(hass, ids, "voicemail_unread"),
+      wifi, wifiBox: findKey(hass, ids, "wifi_box"),
+      reboot: findKey(hass, ids, "reboot"), markRead: findKey(hass, ids, "mark_calls_as_read"),
+      ringStart: findKey(hass, ids, "start_fxs_ring"), ringStop: findKey(hass, ids, "stop_fxs_ring"),
+      temperatures: ids.filter((id) => stateOf(hass, id)?.attributes?.device_class === "temperature"),
+      fans: ids.filter((id) => registry(hass, id).translation_key === "fan_rpm"),
+      disks: ids.filter((id) => registry(hass, id).translation_key === "partition_free_space"),
+      devices, onlineCount: devices.filter((item) => item.online).length,
+      repeaters: ids.filter((id) => registry(hass, id).translation_key === "repeater_online"),
+      players: ids.filter((id) => id.startsWith("media_player.")),
+      remotes: ids.filter((id) => String(registry(hass, id).translation_key || "").startsWith("remote_key_")),
+      alarms: ids.filter((id) => id.startsWith("alarm_control_panel.")),
+      covers: ids.filter((id) => id.startsWith("cover.")),
       cameras,
-      homeBinary,
-      pvr,
-      alerts,
-      connected,
+      detectors: ids.filter((id) => {
+        if (!id.startsWith("binary_sensor.")) return false;
+        const key = registry(hass, id).translation_key;
+        return key === "tamper" || key === "pir" || key === "dws" || /pir|contact|porte|fenetre|mouvement/i.test(id);
+      }),
+      pvr: ids.filter((id) => typeof stateOf(hass, id)?.attributes?.homexa_pvr === "string"),
+      alerts: ids.flatMap((id) => {
+        const st = stateOf(hass, id);
+        if (!st) return [];
+        const key = registry(hass, id).translation_key;
+        if (st.state === "unavailable" && (id === rateDown || id.startsWith("alarm_control_panel."))) {
+          return [{ id, title: displayName(hass, id), severity: "error" }];
+        }
+        if (id.startsWith("binary_sensor.") && st.state === "on" && (key === "raid_degraded" || key === "tamper")) {
+          return [{ id, title: displayName(hass, id), severity: "warn" }];
+        }
+        if (id.startsWith("alarm_control_panel.") && st.state === "triggered") {
+          return [{ id, title: displayName(hass, id), severity: "error" }];
+        }
+        return [];
+      }),
+      connected: Boolean(down && down.state !== "unavailable"),
     };
   }
 
-  function spark(series, color) {
-    if (!series || series.length < 2) return "";
-    const width = 320;
-    const height = 72;
-    let min = series[0];
-    let max = series[0];
-    series.forEach((value) => {
-      if (value < min) min = value;
-      if (value > max) max = value;
+  function chartPoints(values, max, left, top, width, height) {
+    return (values || []).map((value, index, list) => {
+      const x = left + (list.length < 2 ? 0 : (index / (list.length - 1)) * width);
+      const y = top + height - (value / max) * height;
+      return [x, y];
     });
-    const span = max - min || 1;
-    const points = series.map((value, index) => {
-      const x = (index / (series.length - 1)) * width;
-      const y = height - 4 - ((value - min) / span) * (height - 8);
+  }
+  function chart(hass, down, up) {
+    const series = [down || [], up || []].filter((item) => item.length > 1);
+    if (!series.length) return "";
+    const width = 640;
+    const height = 188;
+    const left = 46;
+    const top = 12;
+    const plotW = width - left - 12;
+    const plotH = 132;
+    const max = Math.max(...series.flat(), 1);
+    const nice = max >= 1000 ? Math.ceil(max / 100) * 100 : Math.ceil(max / 10) * 10;
+    const path = (values) => chartPoints(values, nice, left, top, plotW, plotH).map((pt, index) => `${index ? "L" : "M"}${pt[0].toFixed(1)},${pt[1].toFixed(1)}`).join(" ");
+    const area = (values, fill) => {
+      const pts = chartPoints(values, nice, left, top, plotW, plotH);
+      if (pts.length < 2) return "";
+      const line = pts.map((pt, index) => `${index ? "L" : "M"}${pt[0].toFixed(1)},${pt[1].toFixed(1)}`).join(" ");
+      return `<path d="${line} L${pts[pts.length - 1][0].toFixed(1)},${top + plotH} L${pts[0][0].toFixed(1)},${top + plotH} Z" fill="${fill}"></path>`;
+    };
+    const yTicks = [0, 0.5, 1].map((ratio) => {
+      const y = top + plotH - ratio * plotH;
+      const label = Math.round(nice * ratio).toLocaleString(localeOf(hass));
+      return `<line x1="${left}" x2="${left + plotW}" y1="${y}" y2="${y}" class="grid"></line><text x="${left - 6}" y="${y + 4}" text-anchor="end">${esc(label)}</text>`;
+    }).join("");
+    const xTicks = [[0, t(hass, "hourAgo")], [0.5, t(hass, "halfHour")], [1, t(hass, "now")]].map(([ratio, label]) => {
+      const x = left + ratio * plotW;
+      return `<text x="${x}" y="${height - 8}" text-anchor="middle">${esc(label)}</text>`;
+    }).join("");
+    const payload = esc(JSON.stringify({ down: down || [], up: up || [], max: nice }));
+    return `<div class="chart-wrap" data-chart="${payload}">
+      <div class="legend"><span><i class="swatch down"></i>${esc(t(hass, "legendDown"))}</span><span><i class="swatch up"></i>${esc(t(hass, "legendUp"))}</span></div>
+      <svg class="chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${esc(t(hass, "bandwidth"))}">
+        <defs>
+          <linearGradient id="downFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="var(--primary-color, #e11d2e)" stop-opacity="0.28"></stop><stop offset="100%" stop-color="var(--primary-color, #e11d2e)" stop-opacity="0.02"></stop></linearGradient>
+          <linearGradient id="upFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="var(--success-color, #16a34a)" stop-opacity="0.22"></stop><stop offset="100%" stop-color="var(--success-color, #16a34a)" stop-opacity="0.02"></stop></linearGradient>
+        </defs>
+        ${yTicks}${xTicks}
+        ${area(down, "url(#downFill)")}${area(up, "url(#upFill)")}
+        <path d="${path(down)}" fill="none" stroke="var(--primary-color, #e11d2e)" stroke-width="2.5"></path>
+        <path d="${path(up)}" fill="none" stroke="var(--success-color, #16a34a)" stroke-width="2.5"></path>
+        <line class="hover-line" x1="0" x2="0" y1="${top}" y2="${top + plotH}" hidden></line>
+      </svg>
+      <div class="chart-tip" hidden></div>
+    </div>`;
+  }
+  function spark(values, color) {
+    if (!values || values.length < 2) return "";
+    const max = Math.max(...values, 1);
+    const pts = values.map((value, index) => {
+      const x = (index / (values.length - 1)) * 120;
+      const y = 34 - (value / max) * 28;
       return `${x.toFixed(1)},${y.toFixed(1)}`;
-    }).join(" ");
-    return `<svg class="chart" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="${color}" stroke-width="2.5" points="${points}"></polyline></svg>`;
-  }
-
-  function historyValues(points) {
-    const values = [];
-    (points || []).forEach((point) => {
-      if (!point) return;
-      const raw = point.s !== undefined && point.s !== null ? point.s : point.state;
-      const value = Number(raw);
-      if (Number.isFinite(value)) values.push(value);
     });
-    return values;
+    return `<svg class="spark" viewBox="0 0 120 36" aria-hidden="true"><polyline fill="none" stroke="${color}" stroke-width="2" points="${pts.join(" ")}"></polyline></svg>`;
   }
-
+  function historyValues(points) {
+    return (points || []).map((point) => Number(point && (point.s ?? point.state))).filter((value) => Number.isFinite(value));
+  }
   async function loadHistory(hass, entityId) {
     if (!hass || !entityId || typeof hass.callWS !== "function") return [];
     const end = new Date();
-    const start = new Date(end.getTime() - 60 * 60 * 1000);
+    const start = new Date(end.getTime() - 3600000);
     try {
       const response = await hass.callWS({
-        type: "history/history_during_period",
-        start_time: start.toISOString(),
-        end_time: end.toISOString(),
-        entity_ids: [entityId],
-        minimal_response: true,
-        no_attributes: true,
+        type: "history/history_during_period", start_time: start.toISOString(), end_time: end.toISOString(),
+        entity_ids: [entityId], minimal_response: true, no_attributes: true,
       });
       if (response && Array.isArray(response[entityId])) return historyValues(response[entityId]);
       if (Array.isArray(response) && Array.isArray(response[0])) return historyValues(response[0]);
-    } catch (err) {
-      return [];
-    }
+    } catch (err) { return []; }
     return [];
   }
-
   async function loadCalls(hass, entityId) {
     if (!hass || !entityId || typeof hass.callWS !== "function") return { calls: [], error: false };
     try {
-      const response = await hass.callWS({
-        type: "freebox_homexa/calls",
-        entity_id: entityId,
-        limit: 12,
-        include_number: false,
-      });
+      const response = await hass.callWS({ type: "freebox_homexa/calls", entity_id: entityId, limit: 20, include_number: true });
       return { calls: Array.isArray(response && response.calls) ? response.calls : [], error: false };
-    } catch (err) {
-      return { calls: [], error: true };
-    }
+    } catch (err) { return { calls: [], error: true }; }
   }
 
-  function stateLabel(hass, st) {
-    if (!st) return t(hass, "unknown");
-    const key = st.state;
-    const translated = t(hass, key);
-    return translated === key ? st.state : translated;
+  function whenLabel(hass, iso) {
+    const date = new Date(iso);
+    if (!iso || Number.isNaN(date.getTime())) return { day: "", time: "" };
+    const now = new Date();
+    const yesterday = new Date(now); yesterday.setDate(now.getDate() - 1);
+    const same = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+    const time = date.toLocaleTimeString(langOf(hass), { hour: "2-digit", minute: "2-digit" });
+    const day = same(date, now) ? t(hass, "today") : same(date, yesterday) ? t(hass, "yesterday") : date.toLocaleDateString(langOf(hass), { weekday: "short", day: "numeric", month: "short" });
+    return { day, time };
+  }
+  function durationLabel(sec) {
+    const value = Number(sec) || 0;
+    if (value <= 0) return "";
+    const minutes = Math.floor(value / 60);
+    return minutes ? `${minutes} min ${String(value % 60).padStart(2, "0")}` : `${value} s`;
   }
 
-  function row(hass, entityId, value) {
-    if (!entityId) return "";
-    return `<button class="row" data-more="${esc(entityId)}"><span>${esc(nameOf(hass, entityId))}</span><strong>${esc(value)}</strong></button>`;
+  function renderCalls(hass, calls) {
+    if (!calls.length) return `<div class="empty-mini">${icon("mdi:phone-outline")}<p>${esc(t(hass, "noCalls"))}</p></div>`;
+    let lastDay = "";
+    return calls.map((call) => {
+      const when = whenLabel(hass, call.datetime);
+      const head = when.day && when.day !== lastDay ? `<div class="day-head">${esc(when.day)}</div>` : "";
+      lastDay = when.day || lastDay;
+      const named = call.name && call.name !== "Inconnu" && !looksLikeNumber(call.name);
+      const title = named ? call.name : (formatPhone(call.number) || t(hass, "hiddenNumber"));
+      const sub = [named && call.number ? formatPhone(call.number) : "", t(hass, callKind(call.type)), durationLabel(call.duration)].filter(Boolean).join(" · ");
+      return `${head}<div class="call ${esc(call.type || "accepted")}">
+        <span class="call-ico">${icon(callIcon(call.type))}</span>
+        <div class="call-main"><div class="call-name">${esc(title)}${call.new ? `<span class="badge">${esc(t(hass, "unread"))}</span>` : ""}</div><div class="muted">${esc(sub)}</div></div>
+        <div class="call-time">${esc(when.time)}</div>
+      </div>`;
+    }).join("");
   }
 
   function renderPanelHtml(hass, data, view) {
     const title = view.title || "Freebox Homexa";
     const narrow = Boolean(view.narrow);
+    const page = PAGES.includes(view.page) ? view.page : "overview";
     if (!data.ids.length) {
-      return `<div class="shell ${narrow ? "narrow" : ""}">
-        <header class="topbar">${narrow ? `<button class="menu-btn" data-action="menu" aria-label="${esc(t(hass, "menu"))}">☰</button>` : ""}
-          <div class="brand"><span class="brand-icon">▣</span><div><h1>${esc(title)}</h1><p class="sub">${esc(t(hass, "subtitle"))}</p></div></div>
-        </header>
-        <div class="card empty"><h2>${esc(t(hass, "empty"))}</h2><p>${esc(t(hass, "emptyHint"))}</p></div>
-      </div>`;
+      return `<div class="shell ${narrow ? "narrow" : ""}"><header class="topbar">${narrow ? `<button class="icon-btn" data-action="menu" aria-label="${esc(t(hass, "menu"))}">${icon("mdi:menu")}</button>` : ""}<div><h1>${esc(title)}</h1><p class="sub">${esc(t(hass, "subtitle"))}</p></div></header><div class="card empty">${icon("mdi:router-wireless")}<h2>${esc(t(hass, "empty"))}</h2><p>${esc(t(hass, "emptyHint"))}</p></div></div>`;
     }
-
     const down = stateOf(hass, data.rateDown);
     const up = stateOf(hass, data.rateUp);
+    const wifi = stateOf(hass, data.wifi);
+    const alarm = data.alarms[0] ? stateOf(hass, data.alarms[0]) : null;
     const missed = stateOf(hass, data.missed);
-    const query = (view.query || "").toLowerCase();
-    const filter = view.filter || "all";
-    const devices = data.devices.filter((item) => {
-      if (filter === "online" && !item.online) return false;
-      if (filter === "offline" && item.online) return false;
-      return !query || item.name.toLowerCase().includes(query);
-    });
-    const entries = data.entries;
-    const entryTabs = entries.length > 1
-      ? `<nav class="tabs">${entries.map((id, index) => `<button class="tab ${id === view.entryId ? "active" : ""}" data-entry="${esc(id)}">${esc(t(hass, "entry"))} ${index + 1}</button>`).join("")}</nav>`
-      : "";
-
+    const nav = `<nav class="nav" aria-label="${esc(title)}">${PAGES.map((id) => `<button class="nav-btn ${page === id ? "active" : ""}" data-page="${id}">${badge(PAGE_ICON[id])}<span>${esc(t(hass, id))}</span></button>`).join("")}</nav>`;
+    const entries = data.entries.length > 1 ? `<div class="entry-tabs">${data.entries.map((id, index) => `<button class="chip ${id === view.entryId ? "active" : ""}" data-entry="${esc(id)}">${esc(t(hass, "entry"))} ${index + 1}</button>`).join("")}</div>` : "";
+    const vmState = stateOf(hass, data.voicemail);
+    const alarmTone = !alarm ? "" : alarm.state === "triggered" ? "bad" : alarm.state === "disarmed" ? "ok" : "warn";
     const kpis = `<section class="kpi-grid">
-      <div class="kpi ${data.connected ? "kpi-ok" : "kpi-alert"}"><div class="kpi-label">${esc(t(hass, "connection"))}</div><div class="kpi-value">${esc(data.connected ? t(hass, "connected") : t(hass, "disconnected"))}</div><div class="kpi-sub">${esc(fmtUptime(stateOf(hass, data.uptime)))}</div></div>
-      <div class="kpi"><div class="kpi-label">${esc(t(hass, "download"))}</div><div class="kpi-value">${esc(fmtRate(down))}</div><div class="kpi-sub">${esc(t(hass, "upload"))} ${esc(fmtRate(up))}</div></div>
-      <div class="kpi"><div class="kpi-label">${esc(t(hass, "devicesOnline"))}</div><div class="kpi-value">${data.onlineCount} <span class="kpi-dim">/ ${data.devices.length}</span></div><div class="kpi-sub">${esc(t(hass, "devices"))}</div></div>
-      <div class="kpi ${data.alerts.length ? "kpi-alert" : "kpi-ok"}"><div class="kpi-label">${esc(t(hass, "alerts"))}</div><div class="kpi-value">${data.alerts.length}</div><div class="kpi-sub">${esc(data.alerts.length ? t(hass, "problem") : t(hass, "noAlerts"))}</div></div>
+      <article class="kpi ${data.connected ? "ok" : "bad"}"><div class="kpi-label">${esc(t(hass, "connection"))}</div><div class="kpi-value">${esc(data.connected ? t(hass, "connected") : t(hass, "disconnected"))}</div><div class="kpi-sub">${esc(fmtUptime(hass, stateOf(hass, data.uptime)))}</div></article>
+      <article class="kpi ok"><div class="kpi-label">${esc(t(hass, "download"))}</div><div class="kpi-value">${esc(fmtRate(hass, down))}</div>${spark(view.historyDown, "var(--primary-color, #e11d2e)")}<div class="kpi-sub">${esc(t(hass, "upload"))} ${esc(fmtRate(hass, up))}</div></article>
+      <article class="kpi ${wifi && wifi.state === "on" ? "ok" : "warn"}"><div class="kpi-label">${esc(t(hass, "wifi"))}</div><div class="kpi-value">${esc(wifi && wifi.state === "on" ? t(hass, "wifiOn") : t(hass, "wifiOff"))}</div><div class="kpi-sub">${esc(t(hass, "devicesOnline"))} · ${data.onlineCount}</div></article>
+      <article class="kpi ${Number(missed && missed.state) > 0 ? "warn" : "ok"}"><div class="kpi-label">${esc(t(hass, "missed"))}</div><div class="kpi-value">${esc(missed ? missed.state : "—")}</div><div class="kpi-sub">${esc(t(hass, "voicemailUnread"))} · ${esc(vmState ? vmState.state : "0")}</div></article>
+      <article class="kpi ${alarmTone}"><div class="kpi-label">${esc(t(hass, "alarm"))}</div><div class="kpi-value">${esc(alarm ? stateLabel(hass, alarm) : "—")}</div><div class="kpi-sub">${icon("mdi:shield-home")} ${esc(t(hass, "home"))}</div></article>
     </section>`;
 
-    const alerts = data.alerts.length
-      ? `<section class="alerts">${data.alerts.map((item) => `<button class="alert ${item.severity === "error" ? "sev-error" : "sev-warn"}" data-more="${esc(item.id)}"><strong>${esc(item.title)}</strong><span>${esc(item.detail)}</span></button>`).join("")}</section>`
-      : "";
+    const chartCard = `<section class="card span-2"><div class="card-title">${badge("mdi:chart-line")} ${esc(t(hass, "bandwidth"))}</div>${view.loading ? `<div class="skeleton"></div>` : (chart(hass, view.historyDown, view.historyUp) || `<p class="muted">${esc(t(hass, "historyEmpty"))}</p>`)}</section>`;
+    const alerts = data.alerts.length ? `<section class="alerts">${data.alerts.map((item) => `<button class="alert ${item.severity}" data-more="${esc(item.id)}">${icon("mdi:alert-outline")}<span>${esc(item.title)}</span></button>`).join("")}</section>` : "";
 
-    const chartDown = spark(view.historyDown, "var(--primary-color, #03a9f4)");
-    const chartUp = spark(view.historyUp, "var(--success-color, #22c55e)");
-    const server = `<section class="card">
-      <div class="card-title">${esc(t(hass, "server"))}</div>
-      ${row(hass, data.ipv4, known(stateOf(hass, data.ipv4)) ? stateOf(hass, data.ipv4).state : "—")}
-      ${row(hass, data.uptime, fmtUptime(stateOf(hass, data.uptime)))}
-      ${row(hass, data.rateDown, fmtRate(down))}
-      ${row(hass, data.rateUp, fmtRate(up))}
-      <div class="chart-wrap"><div class="muted">${esc(t(hass, "bandwidth"))}</div>${chartDown || chartUp ? `${chartDown}${chartUp}` : `<p class="muted">${esc(t(hass, "historyEmpty"))}</p>`}</div>
-      ${data.temperatures.length ? `<div class="muted">${esc(t(hass, "temperatures"))}</div>${data.temperatures.map((id) => row(hass, id, known(stateOf(hass, id)) ? `${stateOf(hass, id).state} ${unit(stateOf(hass, id), "°C")}` : "—")).join("")}` : ""}
-      ${data.fans.length ? `<div class="muted">${esc(t(hass, "fans"))}</div>${data.fans.map((id) => row(hass, id, known(stateOf(hass, id)) ? `${stateOf(hass, id).state} ${unit(stateOf(hass, id), "rpm")}` : "—")).join("")}` : ""}
-      ${data.disks.length ? `<div class="muted">${esc(t(hass, "disks"))}</div>${data.disks.map((id) => row(hass, id, known(stateOf(hass, id)) ? `${stateOf(hass, id).state} ${unit(stateOf(hass, id), "%")}` : "—")).join("")}` : ""}
+    const query = (view.query || "").toLowerCase();
+    const offline = data.devices.filter((item) => !item.online);
+    const visible = data.devices.filter((item) => (view.showOffline || item.online) && (!query || item.name.toLowerCase().includes(query)));
+    const devices = `<section class="card"><div class="card-title">${badge("mdi:devices")} ${esc(t(hass, "devices"))} <span class="chip">${data.onlineCount}/${data.devices.length}</span></div>
+      <input class="search" data-search="1" value="${esc(view.query || "")}" placeholder="${esc(t(hass, "search"))}" />
+      <div class="device-grid">${visible.map((item) => `<button class="device ${item.online ? "on" : ""}" data-more="${esc(item.id)}">${badge(item.icon || "mdi:devices", item.online ? "on" : "")}<span class="device-name">${esc(item.name)}</span><small>${esc(item.detail || (item.online ? t(hass, "online") : t(hass, "offline")))}</small></button>`).join("") || `<div class="empty-mini">${icon("mdi:lan-disconnect")}<p>${esc(t(hass, "noDevice"))}</p></div>`}</div>
+      ${offline.length ? `<button class="text-btn" data-action="offline">${esc(view.showOffline ? t(hass, "hideOffline") : `${t(hass, "showOffline")} (${offline.length})`)}</button>` : ""}
     </section>`;
 
-    const wifiState = stateOf(hass, data.wifi);
     const wifiBox = stateOf(hass, data.wifiBox);
-    const bss = wifiBox && wifiBox.attributes && Array.isArray(wifiBox.attributes.bss) ? wifiBox.attributes.bss : [];
-    const wifi = `<section class="card">
-      <div class="card-head"><div class="card-title">${esc(t(hass, "wifi"))}</div>
-        ${data.wifi ? `<button class="toggle ${wifiState && wifiState.state === "on" ? "on" : ""}" data-action="wifi" data-entity="${esc(data.wifi)}" aria-label="${esc(t(hass, "wifiToggle"))}"><span class="knob"></span></button>` : ""}
-      </div>
-      <p class="muted">${esc(wifiState && wifiState.state === "on" ? t(hass, "wifiOn") : t(hass, "wifiOff"))}</p>
-      ${row(hass, data.wifiBox, wifiBox ? stateLabel(hass, wifiBox) : "—")}
-      ${bss.length ? `<div class="muted">${esc(t(hass, "networks"))}</div>${bss.map((item) => `<div class="row static"><span>${esc(item.ssid || item.name || "Wi-Fi")}</span><strong>${esc(item.band || item.phy_rx || "")}</strong></div>`).join("")}` : ""}
-      ${wifiBox && wifiBox.attributes && wifiBox.attributes.clients !== undefined ? `<div class="row static"><span>${esc(t(hass, "clients"))}</span><strong>${esc(wifiBox.attributes.clients)}</strong></div>` : ""}
-    </section>`;
+    const bss = wifiBox && Array.isArray(wifiBox.attributes?.bss) ? wifiBox.attributes.bss : [];
+    const wifiCard = `<section class="card"><div class="card-head"><div class="card-title">${badge("mdi:wifi")} ${esc(t(hass, "wifi"))}</div>${data.wifi ? `<button class="toggle ${wifi && wifi.state === "on" ? "on" : ""}" data-action="wifi" data-entity="${esc(data.wifi)}"><span></span></button>` : ""}</div>
+      <p class="muted">${esc(wifi && wifi.state === "on" ? t(hass, "wifiOn") : t(hass, "wifiOff"))}</p>
+      <div class="tile-grid">${bss.map((item) => `<div class="tile"><strong>${esc(item.ssid || "Wi-Fi")}</strong><small>${esc(item.band || "")}</small></div>`).join("")}</div>
+      ${wifiBox && wifiBox.attributes?.clients !== undefined ? `<p class="muted">${esc(t(hass, "clients"))} · ${esc(wifiBox.attributes.clients)}</p>` : ""}</section>`;
 
-    const deviceHtml = `<section class="card">
-      <div class="card-title">${esc(t(hass, "devices"))}</div>
-      <div class="toolbar">
-        <input class="search" data-search="1" value="${esc(view.query || "")}" placeholder="${esc(t(hass, "search"))}" />
-        <div class="pills">
-          <button class="pill ${filter === "all" ? "selected" : ""}" data-filter="all">${esc(t(hass, "filterAll"))}</button>
-          <button class="pill ${filter === "online" ? "selected" : ""}" data-filter="online">${esc(t(hass, "filterOnline"))}</button>
-          <button class="pill ${filter === "offline" ? "selected" : ""}" data-filter="offline">${esc(t(hass, "filterOffline"))}</button>
-        </div>
-      </div>
-      ${devices.length ? devices.map((item) => `<button class="row" data-more="${esc(item.id)}"><span>${esc(item.name)}</span><strong class="${item.online ? "ok" : "dim"}">${esc(item.online ? t(hass, "online") : t(hass, "offline"))}</strong></button>`).join("") : `<p class="muted">${esc(t(hass, "noDevice"))}</p>`}
-    </section>`;
-
-    const callRows = (view.calls || []).map((call) => {
-      const label = call.name && call.name !== "Inconnu" ? call.name : (call.number || t(hass, "hiddenNumber"));
-      return `<div class="row static"><span>${esc(label)} · ${esc(call.type || "")}</span><strong>${esc(call.new ? t(hass, "unread") : "")}</strong></div>`;
-    }).join("");
-    const vm = stateOf(hass, data.voicemail);
-    const messages = vm && vm.attributes && Array.isArray(vm.attributes.messages) ? vm.attributes.messages : [];
-    const phone = `<section class="card">
-      <div class="card-title">${esc(t(hass, "phone"))}</div>
-      ${row(hass, data.missed, missed ? missed.state : "—")}
-      <div class="muted">${esc(t(hass, "recentCalls"))}</div>
-      ${view.callsError ? `<p class="muted">${esc(t(hass, "callsUnavailable"))}</p>` : (callRows || `<p class="muted">${esc(t(hass, "noCalls"))}</p>`)}
-      <div class="muted">${esc(t(hass, "voicemail"))} · ${esc(vm ? vm.state : "—")} ${esc(t(hass, "unread"))}</div>
-      ${messages.length ? messages.slice(0, 6).map((item) => {
-        const when = item.date ? new Date(item.date) : null;
-        const label = when && !Number.isNaN(when.getTime()) ? when.toLocaleString() : (item.date || "");
-        return `<div class="row static"><span>${esc(label)}</span><strong>${esc(item.read ? "" : t(hass, "unread"))}</strong></div>`;
-      }).join("") : `<p class="muted">${esc(t(hass, "noVoicemail"))}</p>`}
-    </section>`;
-
-    const players = `<section class="card">
-      <div class="card-title">${esc(t(hass, "player"))}</div>
-      ${data.players.length ? data.players.map((id) => {
+    const repeaters = `<section class="card"><div class="card-title">${badge("mdi:access-point")} ${esc(t(hass, "repeaters"))}</div>
+      ${data.repeaters.length ? `<div class="tile-grid">${data.repeaters.map((id) => {
         const st = stateOf(hass, id);
-        const source = st && st.attributes && st.attributes.source ? ` · ${st.attributes.source}` : "";
-        return row(hass, id, `${stateLabel(hass, st)}${source}`);
-      }).join("") : `<p class="muted">${esc(t(hass, "noPlayer"))}</p>`}
+        const clients = st && st.attributes && st.attributes.clients;
+        const online = st && st.state === "on";
+        return `<button class="tile repeater" data-more="${esc(id)}"><span class="dot ${online ? "on" : ""}"></span><strong>${esc(displayName(hass, id))}</strong><small>${esc(online ? t(hass, "online") : t(hass, "offline"))}${clients !== undefined ? ` · ${esc(clients)} ${esc(t(hass, "clients"))}` : ""}</small></button>`;
+      }).join("")}</div>` : `<div class="empty-mini">${icon("mdi:access-point-off")}<p>${esc(t(hass, "noRepeater"))}</p></div>`}</section>`;
+
+    const network = `<section class="card"><div class="card-title">${badge("mdi:server")} ${esc(t(hass, "server"))}</div>
+      <div class="metric-grid">
+        <div><small>${esc(t(hass, "ipv4"))}</small><strong>${esc(stateOf(hass, data.ipv4)?.state || "—")}</strong></div>
+        <div><small>${esc(t(hass, "uptime"))}</small><strong>${esc(fmtUptime(hass, stateOf(hass, data.uptime)))}</strong></div>
+        <div><small>${esc(t(hass, "download"))}</small><strong>${esc(fmtRate(hass, down))}</strong></div>
+        <div><small>${esc(t(hass, "upload"))}</small><strong>${esc(fmtRate(hass, up))}</strong></div>
+      </div>
+      ${data.temperatures.map((id) => `<div class="line"><span>${icon("mdi:thermometer")} ${esc(displayName(hass, id))}</span><strong>${esc(stateOf(hass, id)?.state || "—")} °C</strong></div>`).join("")}
     </section>`;
 
-    const homeItems = [...data.alarms, ...data.covers, ...data.cameras, ...data.homeBinary];
-    const home = `<section class="card">
-      <div class="card-title">${esc(t(hass, "home"))}</div>
+    const vm = stateOf(hass, data.voicemail);
+    const messages = Array.isArray(vm?.attributes?.messages) ? vm.attributes.messages : [];
+    const phone = `<section class="card phone-card"><div class="card-title">${badge("mdi:phone")} ${esc(t(hass, "recentCalls"))}</div>
+      ${view.callsError ? `<p class="muted">${esc(t(hass, "callsUnavailable"))}</p>` : renderCalls(hass, view.calls || [])}
+      <div class="card-title subhead">${icon("mdi:voicemail")} ${esc(t(hass, "voicemail"))} <span class="chip">${esc(vm ? vm.state : "0")}</span></div>
+      ${messages.length ? messages.slice(0, 6).map((item) => {
+        const when = whenLabel(hass, item.date);
+        return `<div class="call"><span class="call-ico">${icon("mdi:voicemail")}</span><div class="call-main"><div class="call-name">${esc(when.day)} ${esc(when.time)}${item.read ? "" : `<span class="badge">${esc(t(hass, "unread"))}</span>`}</div><div class="muted">${esc(durationLabel(item.duration))}</div></div>${item.id && data.players[0] ? `<button class="icon-btn" data-play="${esc(item.id)}" data-player="${esc(data.players[0])}" aria-label="${esc(t(hass, "play"))}">${icon("mdi:play")}</button>` : ""}</div>`;
+      }).join("") : `<div class="empty-mini">${icon("mdi:voicemail")}<p>${esc(t(hass, "noVoicemail"))}</p></div>`}
+    </section>`;
+
+    const home = `<section class="card"><div class="card-title">${badge("mdi:shield-home", alarmTone)} ${esc(t(hass, "alarm"))}</div>
       ${data.alarms.map((id) => {
         const st = stateOf(hass, id);
-        return `<div class="home-alarm"><div class="row static"><span>${esc(nameOf(hass, id))}</span><strong>${esc(stateLabel(hass, st))}</strong></div>
-          <div class="pills">
-            <button class="pill" data-service="alarm_control_panel" data-svc="alarm_arm_home" data-entity="${esc(id)}">${esc(t(hass, "armed_home"))}</button>
-            <button class="pill" data-service="alarm_control_panel" data-svc="alarm_arm_away" data-entity="${esc(id)}">${esc(t(hass, "armed_away"))}</button>
-            <button class="pill" data-service="alarm_control_panel" data-svc="alarm_disarm" data-entity="${esc(id)}">${esc(t(hass, "disarmed"))}</button>
-          </div></div>`;
-      }).join("")}
-      ${[...data.covers, ...data.cameras, ...data.homeBinary].map((id) => row(hass, id, stateLabel(hass, stateOf(hass, id)))).join("")}
-      ${homeItems.length ? "" : `<p class="muted">${esc(t(hass, "noHome"))}</p>`}
+        return `<div class="alarm-state ${esc(st ? st.state : "")}">${esc(stateLabel(hass, st))}</div><div class="segment ${esc(st ? st.state : "")}">${[["alarm_arm_home", "armed_home"], ["alarm_arm_away", "armed_away"], ["alarm_disarm", "disarmed"]].map(([svc, label]) => `<button class="${st && st.state === label ? "active" : ""}" data-service="alarm_control_panel" data-svc="${svc}" data-entity="${esc(id)}">${esc(t(hass, label))}</button>`).join("")}</div>`;
+      }).join("") || `<p class="muted">${esc(t(hass, "noHome"))}</p>`}
+      <div class="card-title subhead">${icon("mdi:window-shutter")} ${esc(t(hass, "shutters"))}</div>
+      <div class="tile-grid">${data.covers.map((id) => {
+        const st = stateOf(hass, id);
+        const closed = st && st.state === "closed";
+        return `<div class="tile"><strong class="tile-name">${esc(displayName(hass, id))}</strong>${stateChip(closed ? t(hass, "closed") : stateLabel(hass, st), closed ? "ok" : "warn")}<div class="mini-actions"><button data-service="cover" data-svc="open_cover" data-entity="${esc(id)}">${icon("mdi:arrow-up")}</button><button data-service="cover" data-svc="stop_cover" data-entity="${esc(id)}">${icon("mdi:stop")}</button><button data-service="cover" data-svc="close_cover" data-entity="${esc(id)}">${icon("mdi:arrow-down")}</button></div></div>`;
+      }).join("")}</div>
+      <div class="card-title subhead">${icon("mdi:motion-sensor")} ${esc(t(hass, "detectors"))}</div>
+      <div class="tile-grid compact">${data.detectors.map((id) => {
+        const st = stateOf(hass, id);
+        const open = st && st.state === "on";
+        return `<button class="tile ${open ? "hot" : "cool"}" data-more="${esc(id)}"><strong class="tile-name">${esc(displayName(hass, id))}</strong>${stateChip(open ? t(hass, "stateOpen") : t(hass, "closed"), open ? "warn" : "ok")}</button>`;
+      }).join("")}</div>
+      <div class="card-title subhead">${icon("mdi:cctv")} ${esc(t(hass, "cameras"))}</div>
+      <div class="tile-grid">${data.cameras.map((item) => {
+        const st = stateOf(hass, item.id);
+        const picture = st && st.attributes && st.attributes.entity_picture;
+        const tone = !st || st.state === "unavailable" || st.state === "unknown" ? "bad" : "ok";
+        return `<button class="tile camera" data-more="${esc(item.id)}">${picture ? `<img src="${esc(picture)}" alt="" />` : `<span class="cam-fallback">${icon("mdi:cctv")}</span>`}<strong class="tile-name">${esc(item.name)}</strong>${stateChip(stateLabel(hass, st), tone)}</button>`;
+      }).join("")}</div>
     </section>`;
 
-    const repeaters = `<section class="card">
-      <div class="card-title">${esc(t(hass, "repeaters"))}</div>
-      ${data.repeaters.length ? data.repeaters.map((id) => row(hass, id, stateLabel(hass, stateOf(hass, id)))).join("") : `<p class="muted">${esc(t(hass, "noRepeater"))}</p>`}
+    const players = `<section class="card"><div class="card-title">${badge("mdi:television")} ${esc(t(hass, "player"))}</div>
+      ${data.players.length ? data.players.map((id) => {
+        const st = stateOf(hass, id);
+        const attrs = st && st.attributes || {};
+        return `<div class="player"><div><strong>${esc(displayName(hass, id))}</strong><p class="muted">${esc(stateLabel(hass, st))}${attrs.source ? ` · ${esc(attrs.source)}` : ""}${attrs.media_title ? ` · ${esc(attrs.media_title)}` : ""}</p></div>
+          <div class="mini-actions"><button data-service="media_player" data-svc="media_play_pause" data-entity="${esc(id)}">${icon("mdi:play-pause")}</button><button data-service="media_player" data-svc="volume_down" data-entity="${esc(id)}">${icon("mdi:volume-minus")}</button><button data-service="media_player" data-svc="volume_up" data-entity="${esc(id)}">${icon("mdi:volume-plus")}</button></div></div>`;
+      }).join("") : `<div class="empty-mini">${icon("mdi:television-off")}<p>${esc(t(hass, "noPlayer"))}</p></div>`}
+      ${data.remotes.length ? `<div class="remote">${data.remotes.slice(0, 8).map((id) => `<button class="icon-btn" data-press="${esc(id)}" title="${esc(displayName(hass, id))}">${icon("mdi:remote")}</button>`).join("")}</div>` : ""}
     </section>`;
 
-    const pvrRecords = [];
-    data.pvr.forEach((id) => {
-      const st = stateOf(hass, id);
-      const records = st && st.attributes && Array.isArray(st.attributes.records) ? st.attributes.records : [];
-      records.forEach((record) => pvrRecords.push(record));
-    });
-    const pvr = data.pvr.length ? `<section class="card">
-      <div class="card-title">${esc(t(hass, "pvr"))}</div>
-      ${pvrRecords.length ? pvrRecords.slice(0, 8).map((record) => `<div class="row static"><span>${esc(record.name || "")}</span><strong>${esc(record.channel_name || record.state || "")}</strong></div>`).join("") : `<p class="muted">${esc(t(hass, "noPvr"))}</p>`}
-    </section>` : "";
+    const records = [];
+    data.pvr.forEach((id) => (stateOf(hass, id)?.attributes?.records || []).forEach((record) => records.push(record)));
+    const pvr = data.pvr.length ? `<section class="card"><div class="card-title">${icon("mdi:record-rec")} ${esc(t(hass, "pvr"))}</div>${records.length ? records.slice(0, 8).map((record) => `<div class="line"><span>${esc(record.name || "")}</span><strong>${esc(record.channel_name || "")}</strong></div>`).join("") : `<p class="muted">${esc(t(hass, "noPvr"))}</p>`}</section>` : "";
 
-    const actions = `<section class="card">
-      <div class="card-title">${esc(t(hass, "actions"))}</div>
-      <div class="pills">
-        ${data.reboot ? `<button class="pill danger" data-confirm="reboot" data-entity="${esc(data.reboot)}">${esc(t(hass, "reboot"))}</button>` : ""}
-        <button class="pill danger" data-confirm="reload">${esc(t(hass, "reload"))}</button>
-        ${data.wifi ? `<button class="pill" data-action="wifi" data-entity="${esc(data.wifi)}">${esc(t(hass, "wifiToggle"))}</button>` : ""}
-        ${data.markRead ? `<button class="pill" data-press="${esc(data.markRead)}">${esc(t(hass, "markRead"))}</button>` : ""}
-        ${data.ringStart ? `<button class="pill" data-press="${esc(data.ringStart)}">${esc(t(hass, "ringFxs"))}</button>` : ""}
-        ${data.ringStop ? `<button class="pill" data-press="${esc(data.ringStop)}">${esc(t(hass, "stopFxs"))}</button>` : ""}
-      </div>
+    const actions = `<section class="card"><div class="card-title">${badge("mdi:lightning-bolt")} ${esc(t(hass, "actions"))}</div>
+      <div class="action-group"><small>${esc(t(hass, "groupFreebox"))}</small><div class="action-row">${data.reboot ? `<button class="action danger" data-confirm="reboot" data-entity="${esc(data.reboot)}">${icon("mdi:restart")}<span>${esc(t(hass, "reboot"))}</span></button>` : ""}<button class="action" data-confirm="reload">${icon("mdi:reload")}<span>${esc(t(hass, "reload"))}</span></button></div></div>
+      <div class="action-group"><small>${esc(t(hass, "groupWifi"))}</small><div class="action-row">${data.wifi ? `<button class="action" data-action="wifi" data-entity="${esc(data.wifi)}">${icon("mdi:wifi")}<span>${esc(t(hass, "wifiToggle"))}</span></button>` : ""}</div></div>
+      <div class="action-group"><small>${esc(t(hass, "groupPhone"))}</small><div class="action-row">${data.markRead ? `<button class="action" data-press="${esc(data.markRead)}">${icon("mdi:phone-check")}<span>${esc(t(hass, "markRead"))}</span></button>` : ""}${data.ringStart ? `<button class="action" data-press="${esc(data.ringStart)}">${icon("mdi:phone-ring")}<span>${esc(t(hass, "ringFxs"))}</span></button>` : ""}${data.ringStop ? `<button class="action" data-press="${esc(data.ringStop)}">${icon("mdi:phone-hangup")}<span>${esc(t(hass, "stopFxs"))}</span></button>` : ""}</div></div>
     </section>`;
 
-    const dialog = view.confirm ? `<div class="modal"><div class="dialog card">
-      <h2>${esc(t(hass, "confirmTitle"))}</h2>
-      <p>${esc(t(hass, view.confirm === "reboot" ? "confirmReboot" : view.confirm === "reload" ? "confirmReload" : "confirmWifiOff"))}</p>
-      <div class="pills"><button class="pill danger" data-action="confirm-yes">${esc(t(hass, "confirm"))}</button><button class="pill" data-action="confirm-no">${esc(t(hass, "cancel"))}</button></div>
-    </div></div>` : "";
-
+    const closedShutters = data.covers.filter((id) => stateOf(hass, id)?.state === "closed").length;
+    const openDetectors = data.detectors.filter((id) => stateOf(hass, id)?.state === "on").length;
+    const homeSummary = `<section class="card"><div class="card-title">${badge("mdi:shield-home", alarmTone)} ${esc(t(hass, "home"))}</div>
+      ${data.alarms[0] ? `<div class="alarm-state ${esc(alarm ? alarm.state : "")}">${esc(stateLabel(hass, alarm))}</div><div class="segment ${esc(alarm ? alarm.state : "")}">${[["alarm_arm_home", "armed_home"], ["alarm_arm_away", "armed_away"], ["alarm_disarm", "disarmed"]].map(([svc, label]) => `<button class="${alarm && alarm.state === label ? "active" : ""}" data-service="alarm_control_panel" data-svc="${svc}" data-entity="${esc(data.alarms[0])}">${esc(t(hass, label))}</button>`).join("")}</div>` : `<p class="muted">${esc(t(hass, "noHome"))}</p>`}
+      <div class="metric-grid"><div><small>${esc(t(hass, "shutters"))}</small><strong>${closedShutters}/${data.covers.length} ${esc(plural(hass, closedShutters, "shuttersClosedOne", "shuttersClosedMany"))}</strong></div><div><small>${esc(t(hass, "detectors"))}</small><strong>${openDetectors} ${esc(plural(hass, openDetectors, "detectorsAlertOne", "detectorsAlertMany"))}</strong></div></div>
+    </section>`;
+    const phoneSummary = `<section class="card"><div class="card-title">${badge("mdi:phone")} ${esc(t(hass, "recentCalls"))}</div>${view.callsError ? `<p class="muted">${esc(t(hass, "callsUnavailable"))}</p>` : renderCalls(hass, (view.calls || []).slice(0, 3))}</section>`;
+    const pages = {
+      overview: `${kpis}${alerts}<div class="overview-grid">${chartCard}${homeSummary}${phoneSummary}${devices}${actions}</div>`,
+      network: `${network}${repeaters}`,
+      devices,
+      wifi: wifiCard,
+      phone,
+      home,
+      tv: `${players}${pvr}`,
+    };
+    const dialog = view.confirm ? `<div class="modal"><div class="dialog card"><h2>${esc(t(hass, "confirmTitle"))}</h2><p>${esc(t(hass, view.confirm === "reboot" ? "confirmReboot" : view.confirm === "reload" ? "confirmReload" : "confirmWifiOff"))}</p><div class="action-row"><button class="action danger" data-action="confirm-yes">${esc(t(hass, "confirm"))}</button><button class="action" data-action="confirm-no">${esc(t(hass, "cancel"))}</button></div></div></div>` : "";
     return `<div class="shell ${narrow ? "narrow" : ""}">
-      <header class="topbar">
-        <div class="topbar-left">
-          ${narrow ? `<button class="menu-btn" data-action="menu" aria-label="${esc(t(hass, "menu"))}">☰</button>` : ""}
-          <div class="brand"><span class="brand-icon">▣</span><div><h1>${esc(title)}</h1><p class="sub">${esc(t(hass, "subtitle"))}</p></div></div>
-        </div>
-        <div class="live-pill"><span class="live-dot ${data.connected ? "" : "off"}"></span>${esc(t(hass, "live"))}</div>
-      </header>
-      ${entryTabs}${kpis}${alerts}
-      <div class="grid">${server}${wifi}${deviceHtml}${phone}${players}${home}${repeaters}${pvr}${actions}</div>
-      ${dialog}
+      <header class="topbar">${narrow ? `<button class="icon-btn" data-action="menu" aria-label="${esc(t(hass, "menu"))}">${icon("mdi:menu")}</button>` : ""}<div class="brand"><span class="brand-icon">${icon("mdi:router-wireless")}</span><div><h1>${esc(title)}</h1><p class="sub">${esc([data.model, fmtUptime(hass, stateOf(hass, data.uptime))].filter((part) => part && part !== "—").join(" · ") || t(hass, "subtitle"))}</p></div></div><span class="live-pill ${data.connected ? "on" : "off"}"><i></i>${esc(data.connected ? t(hass, "chipOnline") : t(hass, "chipOffline"))}</span></header>
+      ${entries}<div class="layout">${narrow ? "" : nav}<main>${pages[page]}</main></div>${narrow ? nav : ""}${dialog}
     </div>`;
   }
 
   const PANEL_CSS = `
-    :host { display: block; min-height: 100%; background: var(--primary-background-color, #f6f7f9); color: var(--primary-text-color, #1a202c); }
-    .shell { display: flex; flex-direction: column; gap: 16px; padding: 20px 20px 40px; box-sizing: border-box; max-width: 1280px; margin: 0 auto; }
-    .topbar, .card-head, .toolbar, .topbar-left { display: flex; align-items: center; gap: 12px; }
-    .topbar, .card-head { justify-content: space-between; flex-wrap: wrap; }
-    .menu-btn, .pill, .tab, .toggle { cursor: pointer; }
-    .menu-btn { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--divider-color, rgba(128,128,128,.22)); background: var(--card-background-color, #fff); color: inherit; }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-icon { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: linear-gradient(135deg, #ef4444, #b91c1c); color: #fff; font-size: 20px; }
-    h1 { margin: 0; font-size: 22px; } h2 { margin: 0 0 8px; font-size: 17px; }
-    .sub, .muted, .kpi-sub, .kpi-label { color: var(--secondary-text-color, #64748b); }
-    .sub { margin: 2px 0 0; font-size: 12.5px; }
-    .live-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: var(--card-background-color, #fff); border: 1px solid var(--divider-color, rgba(128,128,128,.2)); font-weight: 600; }
-    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success-color, #22c55e); }
-    .live-dot.off { background: var(--error-color, #ef4444); }
-    .kpi-grid, .grid { display: grid; gap: 14px; }
-    .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .kpi, .card { background: var(--card-background-color, #fff); border: 1px solid var(--divider-color, rgba(128,128,128,.18)); border-radius: 16px; padding: 16px 18px; box-shadow: var(--ha-card-box-shadow, 0 2px 8px rgba(15,23,42,.04)); }
-    .kpi-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
-    .kpi-value { font-size: 24px; font-weight: 800; margin: 6px 0 2px; }
-    .kpi-dim { font-size: 15px; font-weight: 500; color: var(--secondary-text-color, #64748b); }
-    .kpi-ok { border-left: 4px solid var(--success-color, #22c55e); }
-    .kpi-alert { border-left: 4px solid var(--warning-color, #f59e0b); }
-    .card-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
-    .row { width: 100%; display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border: 0; border-top: 1px solid var(--divider-color, rgba(128,128,128,.14)); background: transparent; color: inherit; text-align: left; }
-    .row.static { cursor: default; }
-    .ok { color: var(--success-color, #16a34a); } .dim { color: var(--secondary-text-color, #64748b); }
-    .chart { width: 100%; height: 72px; display: block; margin-top: 6px; }
-    .search { flex: 1; min-width: 140px; border-radius: 10px; border: 1px solid var(--divider-color, rgba(128,128,128,.22)); background: var(--secondary-background-color, #f1f5f9); color: inherit; padding: 8px 10px; }
-    .pills, .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-    .pill, .tab { border: 1px solid var(--divider-color, rgba(128,128,128,.24)); background: transparent; color: inherit; padding: 6px 12px; border-radius: 10px; font-weight: 600; }
-    .pill.selected, .tab.active { background: var(--primary-color, #03a9f4); color: #fff; border-color: transparent; }
-    .pill.danger { border-color: var(--error-color, #ef4444); color: var(--error-color, #ef4444); }
-    .toggle { width: 46px; height: 26px; border-radius: 999px; border: 0; padding: 3px; background: var(--divider-color, rgba(128,128,128,.35)); }
-    .toggle.on { background: var(--primary-color, #03a9f4); }
-    .toggle .knob { display: block; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .18s ease; }
-    .toggle.on .knob { transform: translateX(20px); }
-    .alerts { display: flex; flex-direction: column; gap: 8px; }
-    .alert { display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: 12px; border: 1px solid transparent; color: inherit; text-align: left; }
-    .sev-warn { background: rgba(245,158,11,.13); border-color: rgba(245,158,11,.35); }
-    .sev-error { background: rgba(239,68,68,.13); border-color: rgba(239,68,68,.35); }
-    .modal { position: fixed; inset: 0; background: rgba(15,23,42,.45); display: grid; place-items: center; padding: 16px; z-index: 5; }
-    .dialog { max-width: 420px; width: 100%; }
-    .empty { text-align: center; padding: 36px 20px; }
-    @media (max-width: 960px) { .kpi-grid, .grid { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 720px) { .kpi-grid, .grid { grid-template-columns: 1fr; } .shell { padding: 14px 12px 32px; } .kpi-value { font-size: 20px; } }
-    .narrow .kpi-grid, .narrow .grid { grid-template-columns: 1fr; }
+    :host { display:block; min-height:100%; background:var(--primary-background-color,#f4f6f8); color:var(--primary-text-color,#142033); font-family:var(--paper-font-body1_-_font-family, var(--ha-font-family-body, Roboto, system-ui, sans-serif)); }
+    button, input { font-family:inherit; }
+    ha-icon { --mdc-icon-size:20px; width:20px; height:20px; display:inline-flex; vertical-align:middle; color:inherit; }
+    .ico { width:32px; height:32px; border-radius:10px; display:inline-grid; place-items:center; background:color-mix(in srgb, var(--primary-color,#e11d2e) 12%, transparent); color:var(--primary-color,#e11d2e); flex:none; }
+    .ico.on, .ico.ok { background:color-mix(in srgb, var(--success-color,#16a34a) 16%, transparent); color:var(--success-color,#16a34a); }
+    .ico.warn { background:color-mix(in srgb, var(--warning-color,#d97706) 16%, transparent); color:var(--warning-color,#d97706); }
+    .ico.bad { background:color-mix(in srgb, var(--error-color,#dc2626) 16%, transparent); color:var(--error-color,#dc2626); }
+    .shell { max-width:1180px; margin:0 auto; padding: calc(12px + env(safe-area-inset-top)) 12px calc(84px + env(safe-area-inset-bottom)); box-sizing:border-box; }
+    .topbar { position:sticky; top:0; z-index:3; display:flex; align-items:center; gap:10px; padding:8px 0 12px; background:var(--primary-background-color,#f4f6f8); }
+    .brand { display:flex; align-items:center; gap:12px; flex:1; min-width:0; }
+    .brand-icon { width:44px; height:44px; border-radius:14px; display:grid; place-items:center; background:linear-gradient(135deg, #ff7043, #e11d2e); color:#fff; box-shadow:0 6px 16px rgba(225,29,46,.22); }
+    .brand-icon ha-icon { --mdc-icon-size:24px; width:24px; height:24px; color:#fff; }
+    h1 { margin:0; font-size:22px; font-weight:700; letter-spacing:-0.02em; line-height:1.2; } h2 { margin:8px 0; }
+    .sub,.muted,small { color:var(--secondary-text-color,#64748b); } .sub { margin:2px 0 0; font-size:12.5px; }
+    .live-pill { display:inline-flex; align-items:center; gap:8px; padding:6px 12px; border-radius:999px; font-size:13px; font-weight:600; background:var(--card-background-color,#fff); border:1px solid var(--divider-color,rgba(128,128,128,.2)); }
+    .live-pill i { width:8px; height:8px; border-radius:50%; background:var(--success-color,#16a34a); }
+    .live-pill.off i { background:var(--error-color,#dc2626); }
+    .layout { display:grid; grid-template-columns: 188px minmax(0,1fr); gap:14px; align-items:start; }
+    main { display:flex; flex-direction:column; gap:12px; min-width:0; }
+    .nav { display:flex; flex-direction:column; gap:6px; position:sticky; top:64px; }
+    .nav-btn, .chip, .action, .text-btn, .icon-btn, .segment button, .mini-actions button { cursor:pointer; color:inherit; }
+    .nav-btn { display:flex; align-items:center; gap:8px; border:0; background:transparent; padding:10px 12px; border-radius:12px; text-align:left; font-weight:650; }
+    .nav-btn.active { background:var(--card-background-color,#fff); box-shadow:var(--ha-card-box-shadow,0 2px 8px rgba(15,23,42,.06)); color:var(--primary-color,#e11d2e); }
+    .kpi-grid, .metric-grid, .tile-grid, .device-grid { display:grid; gap:10px; }
+    .kpi-grid { grid-template-columns:repeat(5,minmax(0,1fr)); margin-bottom:12px; align-items:stretch; }
+    .kpi, .card, .tile, .device { background:var(--card-background-color,#fff); border:1px solid var(--divider-color,rgba(128,128,128,.16)); border-radius:16px; }
+    .kpi, .card { padding:16px 18px; box-shadow:var(--ha-card-box-shadow,0 2px 8px rgba(15,23,42,.05)); }
+    .kpi { min-height:118px; display:flex; flex-direction:column; }
+    .card { margin-bottom:0; } .card-title { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:700; margin-bottom:12px; }
+    .kpi-label { font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--secondary-text-color,#64748b); }
+    .kpi-value { font-size:26px; font-weight:800; margin:6px 0 2px; letter-spacing:-0.02em; line-height:1.15; }
+    .kpi-sub { font-size:12px; color:var(--secondary-text-color,#64748b); margin-top:auto; display:flex; align-items:center; gap:4px; }
+    .kpi.ok { border-left:4px solid var(--success-color,#16a34a); } .kpi.warn { border-left:4px solid var(--warning-color,#d97706); } .kpi.bad { border-left:4px solid var(--error-color,#dc2626); }
+    .overview-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .span-2 { grid-column:1 / -1; }
+    .chart-wrap { position:relative; }
+    .legend { display:flex; gap:14px; margin-bottom:6px; font-size:12px; font-weight:600; color:var(--secondary-text-color,#64748b); }
+    .legend span { display:inline-flex; align-items:center; gap:6px; }
+    .swatch { width:10px; height:10px; border-radius:50%; display:inline-block; } .swatch.down { background:var(--primary-color,#e11d2e); } .swatch.up { background:var(--success-color,#16a34a); }
+    .chart { width:100%; height:188px; display:block; } .chart text { fill:var(--secondary-text-color,#64748b); font-size:11px; font-family:inherit; } .chart .grid { stroke:var(--divider-color,rgba(128,128,128,.18)); }
+    .chart .hover-line { stroke:var(--secondary-text-color,#64748b); stroke-dasharray:3 3; }
+    .chart .hover-line[hidden] { display:none; }
+    .metric-grid > div { display:flex; flex-direction:column; gap:4px; padding:8px 0; }
+    .metric-grid strong { font-size:16px; }
+    .device-name, .device small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .player { align-items:flex-start; flex-wrap:wrap; }
+    .player p { margin:4px 0 0; }
+    .chart-tip { position:absolute; pointer-events:none; background:var(--card-background-color,#fff); color:var(--primary-text-color,#142033); border:1px solid var(--divider-color,rgba(128,128,128,.2)); border-radius:10px; padding:6px 8px; font-size:12px; box-shadow:var(--ha-card-box-shadow,0 2px 8px rgba(15,23,42,.08)); }
+    .spark { width:120px; height:36px; display:block; margin:4px 0; }
+    .metric-grid, .tile-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .device-grid { grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:10px; }
+    .tile, .device { padding:12px; text-align:left; } .tile { display:flex; flex-direction:column; align-items:flex-start; gap:6px; min-width:0; } .tile.hot { border-color:var(--warning-color,#d97706); } .tile.cool { border-color:var(--success-color,#16a34a); }
+    .tile-name { display:block; width:100%; font-weight:700; line-height:1.3; white-space:normal; overflow-wrap:anywhere; }
+    .state-chip { display:inline-flex; align-items:center; max-width:100%; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; line-height:1.4; background:var(--secondary-background-color,#eef2f6); color:var(--secondary-text-color,#64748b); }
+    .state-chip.ok { background:color-mix(in srgb, var(--success-color,#16a34a) 16%, transparent); color:var(--success-color,#16a34a); }
+    .state-chip.warn { background:color-mix(in srgb, var(--warning-color,#d97706) 18%, transparent); color:var(--warning-color,#d97706); }
+    .state-chip.bad { background:color-mix(in srgb, var(--error-color,#dc2626) 16%, transparent); color:var(--error-color,#dc2626); }
+    .device { display:grid; grid-template-columns:32px 1fr; gap:2px 10px; align-items:center; } .device small { grid-column:2; } .device-name { font-weight:700; }
+    .dot { width:8px; height:8px; border-radius:50%; background:var(--secondary-text-color,#94a3b8); margin-top:6px; } .dot.on, .device.on .dot { background:var(--success-color,#16a34a); }
+    .search { width:100%; box-sizing:border-box; border-radius:12px; border:1px solid var(--divider-color,rgba(128,128,128,.2)); background:var(--secondary-background-color,#eef2f6); color:inherit; padding:10px 12px; }
+    .call { display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--divider-color,rgba(128,128,128,.12)); }
+    .call-ico { width:36px; height:36px; border-radius:12px; display:grid; place-items:center; background:var(--secondary-background-color,#eef2f6); flex:none; }
+    .call.missed .call-ico { color:var(--error-color,#dc2626); } .call.outgoing .call-ico { color:var(--info-color,#0284c7); } .call.accepted .call-ico { color:var(--success-color,#16a34a); }
+    .call-main { flex:1; min-width:0; } .call-name { font-weight:700; display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+    .badge, .chip { font-size:11px; font-weight:700; padding:2px 7px; border-radius:999px; background:var(--secondary-background-color,#eef2f6); }
+    .badge { background:color-mix(in srgb, var(--error-color,#dc2626) 16%, transparent); color:var(--error-color,#dc2626); }
+    .day-head { margin-top:8px; font-size:12px; font-weight:750; color:var(--secondary-text-color,#64748b); }
+    .subhead { margin-top:14px; } .line, .player, .card-head { display:flex; justify-content:space-between; gap:10px; align-items:center; }
+    .line { padding:8px 0; border-top:1px solid var(--divider-color,rgba(128,128,128,.12)); }
+    .segment { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:10px 0; }
+    .segment button, .action, .chip { border:1px solid var(--divider-color,rgba(128,128,128,.2)); background:transparent; border-radius:12px; padding:10px 8px; font-weight:700; }
+    .segment button.active, .chip.active { background:var(--primary-color,#e11d2e); color:#fff; border-color:transparent; }
+    .segment.disarmed button.active { background:var(--success-color,#16a34a); }
+    .segment.triggered button.active { background:var(--error-color,#dc2626); }
+    .alarm-state.disarmed { color:var(--success-color,#16a34a); } .alarm-state.triggered { color:var(--error-color,#dc2626); } .alarm-state.armed_home, .alarm-state.armed_away { color:var(--warning-color,#d97706); }
+    .alarm-state { font-size:22px; font-weight:800; }
+    .mini-actions, .action-row, .remote { display:flex; gap:6px; flex-wrap:wrap; }
+    .mini-actions button, .icon-btn { width:36px; height:36px; border-radius:10px; border:1px solid var(--divider-color,rgba(128,128,128,.2)); background:var(--card-background-color,#fff); display:grid; place-items:center; }
+    .action { display:inline-flex; align-items:center; gap:6px; } .action.danger { color:var(--error-color,#dc2626); border-color:var(--error-color,#dc2626); }
+    .action-group { margin-top:10px; } .action-group small { display:block; margin-bottom:6px; font-weight:700; }
+    .toggle { width:46px; height:26px; border:0; border-radius:999px; background:var(--divider-color,#cbd5e1); padding:3px; } .toggle span { display:block; width:20px; height:20px; border-radius:50%; background:#fff; } .toggle.on { background:var(--primary-color,#e11d2e); } .toggle.on span { transform:translateX(20px); }
+    .camera img, .cam-fallback { width:100%; height:92px; object-fit:cover; border-radius:12px; background:var(--secondary-background-color,#eef2f6); display:grid; place-items:center; }
+    .alerts { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; } .alert { display:flex; gap:8px; align-items:center; border:0; border-radius:12px; padding:10px 12px; text-align:left; }
+    .alert.error { background:color-mix(in srgb, var(--error-color,#dc2626) 14%, transparent); } .alert.warn { background:color-mix(in srgb, var(--warning-color,#d97706) 16%, transparent); }
+    .empty, .empty-mini { text-align:center; padding:18px 8px; } .skeleton { height:140px; border-radius:12px; background:linear-gradient(90deg, var(--secondary-background-color,#eef2f6), var(--card-background-color,#fff), var(--secondary-background-color,#eef2f6)); }
+    .modal { position:fixed; inset:0; background:rgba(15,23,42,.45); display:grid; place-items:center; padding:16px; z-index:5; } .dialog { width:min(420px,100%); }
+    .text-btn { margin-top:10px; border:0; background:transparent; color:var(--primary-color,#e11d2e); font-weight:700; }
+    .narrow .layout, .narrow .overview-grid { grid-template-columns:1fr; } .narrow .span-2 { grid-column:auto; } .narrow .kpi-grid, .narrow .metric-grid, .narrow .tile-grid, .narrow .device-grid { grid-template-columns:1fr 1fr; } .narrow .kpi-value { font-size:20px; }
+    .narrow .nav { position:fixed; left:0; right:0; top:auto; bottom:0; height:auto; z-index:4; flex-direction:row; overflow:auto; gap:0; padding:6px 4px calc(6px + env(safe-area-inset-bottom)); background:var(--card-background-color,#fff); border-top:1px solid var(--divider-color,rgba(128,128,128,.16)); }
+    .narrow .nav-btn { flex:1 0 64px; flex-direction:column; gap:2px; font-size:10px; padding:6px 2px; } .narrow .nav-btn span { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    @media (max-width: 1100px) { .kpi-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    @media (max-width: 860px) { .layout, .overview-grid { grid-template-columns:1fr; } .span-2 { grid-column:auto; } .kpi-grid { grid-template-columns:1fr 1fr; } }
+    @media (max-width: 420px) { .kpi-value { font-size:18px; } .shell { padding-left:10px; padding-right:10px; } }
   `;
 
   class FreeboxHomexaPanel extends HTMLElement {
     constructor() {
       super();
-      this._hass = null;
-      this._narrow = false;
-      this._panel = null;
-      this._entryId = "";
-      this._query = "";
-      this._filter = "all";
-      this._confirm = "";
-      this._confirmEntity = "";
-      this._historyDown = [];
-      this._historyUp = [];
-      this._calls = [];
-      this._callsError = false;
-      this._historyKey = "";
-      this._callsKey = "";
+      this._hass = null; this._narrow = false; this._panel = null; this._entryId = "";
+      this._page = "overview"; this._query = ""; this._showOffline = false; this._confirm = ""; this._confirmEntity = "";
+      this._historyDown = []; this._historyUp = []; this._calls = []; this._callsError = false; this._loading = true;
+      this._historyKey = ""; this._callsKey = "";
       this.attachShadow({ mode: "open" });
       this._styleEl = document.createElement("style");
       this._styleEl.textContent = PANEL_CSS;
@@ -961,152 +762,104 @@
       this._rootEl.addEventListener("click", (ev) => this._onClick(ev));
       this._rootEl.addEventListener("input", (ev) => this._onInput(ev));
     }
-
-    set hass(value) {
-      this._hass = value;
-      this._render();
-      this._refreshRemote();
-    }
-
-    set narrow(value) {
-      this._narrow = Boolean(value);
-      this._render();
-    }
-
-    set panel(value) {
-      this._panel = value;
-      this._render();
-    }
-
-    _title() {
-      return (this._panel && (this._panel.title || (this._panel.config && this._panel.config.title))) || "Freebox Homexa";
-    }
-
+    set hass(value) { this._hass = value; this._render(); this._refreshRemote(); }
+    set narrow(value) { this._narrow = Boolean(value); this._render(); }
+    set panel(value) { this._panel = value; this._render(); }
+    _title() { return (this._panel && (this._panel.title || this._panel.config?.title)) || "Freebox Homexa"; }
     _onInput(ev) {
-      const input = ev.target;
-      if (!input || input.dataset.search !== "1") return;
-      this._query = input.value || "";
+      if (!ev.target || ev.target.dataset.search !== "1") return;
+      this._query = ev.target.value || "";
       this._render();
       const again = this._rootEl.querySelector("[data-search]");
-      if (again) {
-        again.focus();
-        const end = again.value.length;
-        again.setSelectionRange(end, end);
-      }
+      if (again) { again.focus(); again.setSelectionRange(again.value.length, again.value.length); }
     }
-
     _onClick(ev) {
       const btn = ev.target && ev.target.closest ? ev.target.closest("button") : null;
       if (!btn) return;
-      if (btn.dataset.action === "menu") {
-        this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true }));
-        return;
-      }
-      if (btn.dataset.entry) {
-        this._entryId = btn.dataset.entry;
-        this._historyKey = "";
-        this._callsKey = "";
-        this._render();
-        this._refreshRemote();
-        return;
-      }
-      if (btn.dataset.filter) {
-        this._filter = btn.dataset.filter;
-        this._render();
-        return;
-      }
-      if (btn.dataset.more && this._hass) {
-        this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: btn.dataset.more } }));
-        return;
-      }
-      if (btn.dataset.confirm) {
-        this._confirm = btn.dataset.confirm;
-        this._confirmEntity = btn.dataset.entity || "";
-        this._render();
-        return;
-      }
-      if (btn.dataset.action === "confirm-no") {
-        this._confirm = "";
-        this._render();
-        return;
-      }
-      if (btn.dataset.action === "confirm-yes") {
-        this._runConfirm();
-        return;
-      }
+      if (btn.dataset.action === "menu") { this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true })); return; }
+      if (btn.dataset.page) { this._page = btn.dataset.page; this._render(); return; }
+      if (btn.dataset.entry) { this._entryId = btn.dataset.entry; this._historyKey = ""; this._callsKey = ""; this._render(); this._refreshRemote(); return; }
+      if (btn.dataset.action === "offline") { this._showOffline = !this._showOffline; this._render(); return; }
+      if (btn.dataset.more) { this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: btn.dataset.more } })); return; }
+      if (btn.dataset.confirm) { this._confirm = btn.dataset.confirm; this._confirmEntity = btn.dataset.entity || ""; this._render(); return; }
+      if (btn.dataset.action === "confirm-no") { this._confirm = ""; this._render(); return; }
+      if (btn.dataset.action === "confirm-yes") { this._runConfirm(); return; }
       if (!this._hass || !this._hass.callService) return;
+      if (btn.dataset.play && btn.dataset.player) { this._hass.callService(DOMAIN, "play_voicemail", { id: btn.dataset.play, entity_id: btn.dataset.player }); return; }
       if (btn.dataset.action === "wifi" && btn.dataset.entity) {
         const st = stateOf(this._hass, btn.dataset.entity);
-        if (st && st.state === "on") {
-          this._confirm = "wifi";
-          this._confirmEntity = btn.dataset.entity;
-          this._render();
-          return;
-        }
+        if (st && st.state === "on") { this._confirm = "wifi"; this._confirmEntity = btn.dataset.entity; this._render(); return; }
         this._hass.callService("switch", "turn_on", { entity_id: btn.dataset.entity });
         return;
       }
-      if (btn.dataset.press) {
-        this._hass.callService("button", "press", { entity_id: btn.dataset.press });
-        return;
-      }
-      if (btn.dataset.service && btn.dataset.svc && btn.dataset.entity) {
-        this._hass.callService(btn.dataset.service, btn.dataset.svc, { entity_id: btn.dataset.entity });
-      }
+      if (btn.dataset.press) { this._hass.callService("button", "press", { entity_id: btn.dataset.press }); return; }
+      if (btn.dataset.service && btn.dataset.svc && btn.dataset.entity) this._hass.callService(btn.dataset.service, btn.dataset.svc, { entity_id: btn.dataset.entity });
     }
-
     _runConfirm() {
-      const kind = this._confirm;
-      const entityId = this._confirmEntity;
-      this._confirm = "";
-      this._confirmEntity = "";
-      this._render();
+      const kind = this._confirm; const entityId = this._confirmEntity;
+      this._confirm = ""; this._confirmEntity = ""; this._render();
       if (!this._hass || !this._hass.callService) return;
       if (kind === "reboot" && entityId) this._hass.callService("button", "press", { entity_id: entityId });
       if (kind === "reload") this._hass.callService(DOMAIN, "reload", {});
       if (kind === "wifi" && entityId) this._hass.callService("switch", "turn_off", { entity_id: entityId });
     }
-
     async _refreshRemote() {
       if (!this._hass) return;
       const data = discoverPanelData(this._hass, this._entryId);
       if (!this._entryId && data.entries.length) this._entryId = data.entries[0];
       const historyKey = `${data.rateDown}|${data.rateUp}`;
       if (historyKey !== this._historyKey) {
-        this._historyKey = historyKey;
-        const down = await loadHistory(this._hass, data.rateDown);
-        const up = await loadHistory(this._hass, data.rateUp);
-        this._historyDown = down;
-        this._historyUp = up;
-        this._render();
+        this._historyKey = historyKey; this._loading = true; this._render();
+        this._historyDown = await loadHistory(this._hass, data.rateDown);
+        this._historyUp = await loadHistory(this._hass, data.rateUp);
+        this._loading = false; this._render();
       }
       const callState = stateOf(this._hass, data.calls);
       const callsKey = `${data.calls}|${callState ? callState.last_updated : ""}`;
       if (data.calls && callsKey !== this._callsKey) {
         this._callsKey = callsKey;
         const result = await loadCalls(this._hass, data.calls);
-        this._calls = result.calls;
-        this._callsError = result.error;
-        this._render();
+        this._calls = result.calls; this._callsError = result.error; this._render();
       }
     }
-
     _render() {
       if (!this._hass) return;
       const data = discoverPanelData(this._hass, this._entryId);
       if (!this._entryId && data.entries.length) this._entryId = data.entries[0];
       this._rootEl.innerHTML = renderPanelHtml(this._hass, data, {
-        narrow: this._narrow,
-        title: this._title(),
-        query: this._query,
-        filter: this._filter,
-        entryId: this._entryId,
-        historyDown: this._historyDown,
-        historyUp: this._historyUp,
-        calls: this._calls,
-        callsError: this._callsError,
-        confirm: this._confirm,
+        narrow: this._narrow, title: this._title(), query: this._query, showOffline: this._showOffline,
+        entryId: this._entryId, page: this._page, historyDown: this._historyDown, historyUp: this._historyUp,
+        calls: this._calls, callsError: this._callsError, confirm: this._confirm, loading: this._loading,
       });
+      this._bindChart();
+    }
+    _bindChart() {
+      const wrap = this._rootEl.querySelector("[data-chart]");
+      if (!wrap) return;
+      const svg = wrap.querySelector("svg");
+      const tip = wrap.querySelector(".chart-tip");
+      const line = wrap.querySelector(".hover-line");
+      if (!svg || !tip || !line) return;
+      let payload = { down: [], up: [] };
+      try { payload = JSON.parse(wrap.getAttribute("data-chart") || "{}"); } catch (err) { return; }
+      svg.addEventListener("pointermove", (ev) => {
+        const rect = svg.getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (ev.clientX - rect.left) / rect.width));
+        const count = Math.max((payload.down || []).length, (payload.up || []).length, 1);
+        const index = Math.round(ratio * (count - 1));
+        const x = 46 + ratio * (640 - 58);
+        line.removeAttribute("hidden");
+        line.setAttribute("x1", String(x));
+        line.setAttribute("x2", String(x));
+        const down = (payload.down || [])[index];
+        const up = (payload.up || [])[index];
+        tip.hidden = false;
+        tip.style.left = `${Math.min(rect.width - 120, Math.max(8, ev.clientX - rect.left + 8))}px`;
+        tip.style.top = "28px";
+        const show = (value) => value == null ? "—" : Number(value).toLocaleString(localeOf(this._hass), { maximumFractionDigits: 1 });
+        tip.textContent = `${t(this._hass, "legendDown")} ${show(down)} · ${t(this._hass, "legendUp")} ${show(up)}`;
+      });
+      svg.addEventListener("pointerleave", () => { tip.hidden = true; line.setAttribute("hidden", ""); });
     }
   }
 
@@ -1114,10 +867,8 @@
   FreeboxHomexaPanel.renderPanelHtml = renderPanelHtml;
   FreeboxHomexaPanel.t = t;
   FreeboxHomexaPanel.langOf = langOf;
-  FreeboxHomexaPanel.loadHistory = loadHistory;
+  FreeboxHomexaPanel.formatPhone = formatPhone;
+  FreeboxHomexaPanel.fmtRate = fmtRate;
   FreeboxHomexaPanel.I18N = I18N;
-
-  if (!customElements.get("freebox-homexa-panel")) {
-    customElements.define("freebox-homexa-panel", FreeboxHomexaPanel);
-  }
+  if (!customElements.get("freebox-homexa-panel")) customElements.define("freebox-homexa-panel", FreeboxHomexaPanel);
 })();

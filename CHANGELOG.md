@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Panneau latéral, onglet Ma Freebox : vue matérielle selon le modèle détecté (Delta, Révolution, Mini 4K, One, Pop, Pop S, Ultra, Ultra Essentiel), illustration SVG originale en vue éclatée, légendes seulement si le capteur existe, températures avec historique 24 h, tuiles Normal / Anomalie. Design adapté du panneau electric_heater de [XAV59213/chauffage](https://github.com/XAV59213/chauffage).
+- Panneau latéral, onglet Ma Freebox après Accueil : vue matérielle selon le modèle détecté (Delta, Révolution, Mini 4K, One, Pop, Pop S, Ultra, Ultra Essentiel), illustration SVG originale en vue éclatée, légendes reliées aux pièces seulement si le capteur existe, températures avec historique 24 h, tuiles Normal / Anomalie. Design adapté du panneau electric_heater de [XAV59213/chauffage](https://github.com/XAV59213/chauffage).
 
 ## 28.8.119 — 2026-12-21
 

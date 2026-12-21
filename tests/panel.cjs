@@ -259,8 +259,14 @@ const deltaPage = Panel.renderPanelHtml(deltaHass, deltaData, {
 assert.match(deltaPage, /Ma Freebox/);
 const deltaDesktop = Panel.renderPanelHtml(deltaHass, deltaData, { title: "Freebox Homexa", page: "box" });
 assert.match(deltaDesktop, /Ma Freebox/);
+assert.match(deltaDesktop, /mdi:menu|mdi:router-wireless/);
+assert.match(deltaDesktop, /ha-icon/);
 assert.match(deltaPage, /Freebox Delta/);
-assert.match(deltaPage, /Server Freebox v7/);
+assert.match(deltaPage, /Freebox Server v7 · Player Devialet/);
+assert.doesNotMatch(deltaPage, /Server Freebox v7\./);
+assert.match(deltaPage, /Ma box/);
+assert.match(deltaPage, /leader|stroke="rgba\(226,232,240/);
+assert.ok(deltaPage.indexOf('data-page="overview"') < deltaPage.indexOf('data-page="box"'));
 assert.match(deltaPage, /1[\s\u00a0\u202f]?739 rpm/);
 assert.match(deltaPage, /48 °C/);
 assert.match(deltaPage, /2\/4 connectés/);

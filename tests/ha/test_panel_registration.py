@@ -118,7 +118,8 @@ def test_panel_script_exposes_ma_freebox_tab() -> None:
         / "custom_components/freebox_homexa/frontend/freebox-homexa-panel.js"
     ).read_text(encoding="utf-8")
     assert 'box: "Ma Freebox"' in source
-    assert 'PAGES = ["box", "overview"' in source
+    assert 'PAGES = ["overview", "box"' in source
+    assert 'navBox: "Ma box"' in source
     assert "detectBoxFamily" in source
     assert "history/history_during_period" in source
     assert "fbxgw7" in source

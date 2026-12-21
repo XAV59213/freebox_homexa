@@ -69,10 +69,11 @@ function hassFixture(language) {
     "sensor.voicemail": { state: "1", attributes: { friendly_name: "Messagerie", voicemail: true, messages: [{ id: "msg-demo", date: "2026-12-21T08:12:00Z", duration: 12, read: false }] } },
     "switch.freebox_wifi": { state: "on", attributes: { friendly_name: "Wi-Fi" } },
     "binary_sensor.wifi_box": { state: "on", attributes: { friendly_name: "Wi-Fi box", clients: 4, bss: [{ ssid: "Maison", band: "5 GHz" }] } },
-    "device_tracker.phone": { state: "home", attributes: { friendly_name: "Téléphone salon" } },
+    "device_tracker.phone": { state: "home", attributes: { friendly_name: "Téléphone salon", connectivity: "wifi", wifi_band_label: "5 GHz" } },
+    "device_tracker.camera": { state: "home", attributes: { friendly_name: "IPCamera jardin" } },
     "device_tracker.laptop": { state: "not_home", attributes: { friendly_name: "Portable" } },
     "device_tracker.laptop2": { state: "not_home", attributes: { friendly_name: "Portable" } },
-    "media_player.player": { state: "playing", attributes: { friendly_name: "Freebox Player", source: "TF1", media_title: "Journal" } },
+    "media_player.player": { state: "on", attributes: { friendly_name: "Freebox Player", source: "TF1", media_title: "Journal", volume_level: 0.35, is_volume_muted: false, player_id: 1, supported_features: 152461 } },
     "alarm_control_panel.home": { state: "disarmed", attributes: { friendly_name: "Alarme" } },
     "cover.shutter": { state: "closed", attributes: { friendly_name: "Volet salon" } },
     "binary_sensor.door": { state: "on", attributes: { friendly_name: "Porte entrée" } },
@@ -80,6 +81,12 @@ function hassFixture(language) {
     "camera.salon2": { state: "unavailable", attributes: { friendly_name: "Caméra salon" } },
     "binary_sensor.repeater": { state: "on", attributes: { friendly_name: "Répéteur salon En ligne", clients: 3 } },
     "button.reboot": { state: "unknown", attributes: { friendly_name: "Redémarrer" } },
+    "binary_sensor.dect_hook": { state: "off", attributes: { friendly_name: "Combiné 1", handset_id: "1" } },
+    "binary_sensor.dect_ring": { state: "off", attributes: { friendly_name: "Combiné 1 sonne", handset_id: "1" } },
+    "button.dect_on": { state: "unknown", attributes: { friendly_name: "Sonner DECT" } },
+    "button.dect_off": { state: "unknown", attributes: { friendly_name: "Arrêter DECT" } },
+    "button.fxs_on": { state: "unknown", attributes: { friendly_name: "Sonner FXS" } },
+    "button.fxs_off": { state: "unknown", attributes: { friendly_name: "Arrêter FXS" } },
     "sensor.pvr": { state: "1", attributes: { friendly_name: "Enregistrements", homexa_pvr: "scheduled", records: [{ name: "Journal", channel_name: "France 2" }] } },
   };
   const entities = {};
@@ -88,6 +95,9 @@ function hassFixture(language) {
     "sensor.freebox_uptime": "uptime", "sensor.missed": "missed", "sensor.calls": "calls_log",
     "sensor.voicemail": "voicemail_unread", "switch.freebox_wifi": "wifi", "binary_sensor.wifi_box": "wifi_box",
     "binary_sensor.repeater": "repeater_online", "binary_sensor.door": "dws", "button.reboot": "reboot",
+    "binary_sensor.dect_hook": "dect_off_hook", "binary_sensor.dect_ring": "dect_ringing",
+    "button.dect_on": "start_dect_ring", "button.dect_off": "stop_dect_ring",
+    "button.fxs_on": "start_fxs_ring", "button.fxs_off": "stop_fxs_ring",
   };
   Object.keys(states).forEach((id) => {
     entities[id] = { platform: "freebox_homexa", config_entry_id: entry, translation_key: keys[id] || "" };
@@ -100,8 +110,8 @@ function hassFixture(language) {
 const hass = hassFixture("fr");
 const data = Panel.discoverPanelData(hass, "entry-demo");
 assert.equal(data.rateDown, "sensor.freebox_download");
-assert.equal(data.devices.length, 2);
-assert.equal(data.onlineCount, 1);
+assert.equal(data.devices.length, 3);
+assert.equal(data.onlineCount, 2);
 assert.equal(data.cameras.length, 1);
 assert.equal(data.players.length, 1);
 assert.equal(data.pvr.length, 1);
@@ -115,6 +125,7 @@ const overview = Panel.renderPanelHtml(hass, data, {
 assert.match(overview, /Freebox Homexa/);
 assert.match(overview, /Téléchargement/);
 assert.match(overview, /Redémarrer/);
+assert.match(overview, /Wi-Fi activé/);
 assert.match(overview, /842,4 ko\/s/);
 assert.match(overview, /Messagerie non lue/);
 assert.match(overview, /mdi:shield-home/);
@@ -127,6 +138,10 @@ assert.doesNotMatch(overview, /kB\/s/);
 
 const devices = Panel.renderPanelHtml(hass, data, { title: "Freebox Homexa", page: "devices" });
 assert.match(devices, /Téléphone salon/);
+assert.match(devices, /mdi:cellphone/);
+assert.match(devices, /mdi:cctv/);
+assert.match(devices, /data-sort="seen"/);
+assert.match(devices, /data-link="wifi5"/);
 assert.doesNotMatch(devices, /Portable/);
 const offline = Panel.renderPanelHtml(hass, data, { title: "Freebox Homexa", page: "devices", showOffline: true, query: "port" });
 assert.match(offline, /Portable/);
@@ -137,6 +152,14 @@ const phone = Panel.renderPanelHtml(hass, data, {
   calls: [{ name: "Atelier", type: "missed", new: true, number: "0612345678", datetime: "2026-12-21T08:10:00Z", duration: 42 }],
 });
 assert.match(phone, /Manqué/);
+assert.doesNotMatch(phone, /data-phone-host/);
+assert.match(phone, /Sur le Player/);
+assert.match(phone, /Sur mon téléphone/);
+assert.match(phone, /Supprimer/);
+assert.match(phone, /Combiné 1 · Raccroché/);
+assert.match(phone, /Sonner FXS/);
+assert.doesNotMatch(phone, /Décroché \?/);
+assert.doesNotMatch(phone, /Ajoutez un lecteur/);
 assert.match(phone, /Atelier/);
 assert.match(phone, /06 12 34 56 78/);
 assert.doesNotMatch(phone, /\+33/);
@@ -152,12 +175,21 @@ assert.match(home, /Caméra Salon/);
 assert.equal((home.match(/Caméra [Ss]alon/g) || []).length, 1);
 
 const network = Panel.renderPanelHtml(hass, data, { title: "Freebox Homexa", page: "network" });
+assert.match(network, /data-server-host/);
+assert.doesNotMatch(network, /Freebox Server/);
 assert.match(network, /Répéteur salon/);
 assert.doesNotMatch(network, /Répéteur salon En ligne/);
 
 const tv = Panel.renderPanelHtml(hass, data, { title: "Freebox Homexa", page: "tv" });
-assert.match(tv, /Journal/);
-assert.match(tv, /TF1/);
+assert.match(tv, /data-tnt-host/);
+assert.match(tv, /embed-card/);
+assert.match(tv, /Freebox Player/);
+assert.match(tv, /35 %/);
+assert.match(tv, />YT</);
+assert.match(tv, /data-remote="ok"/);
+assert.match(tv, /Accueil/);
+assert.doesNotMatch(tv, /mdi:remote"><\/ha-icon><\/button><button/);
+assert.match(source, /homexa-tnt-card/);
 
 const english = Panel.renderPanelHtml(hassFixture("en"), data, { title: "Freebox Homexa", page: "overview" });
 assert.match(english, /Download/);
@@ -179,6 +211,8 @@ assert.match(source, /--paper-font-body1_-_font-family, var\(--ha-font-family-bo
 assert.match(source, /--primary-background-color/);
 assert.match(source, /--card-background-color/);
 assert.match(source, /safe-area-inset/);
+assert.match(source, /\.narrow \.nav \{[^}]*overflow:hidden/);
+assert.doesNotMatch(source, /\.narrow \.nav \{[^}]*overflow:auto/);
 assert.match(source, /history\/history_during_period/);
 assert.match(source, /freebox_homexa\/calls/);
 

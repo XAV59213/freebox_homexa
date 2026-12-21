@@ -165,7 +165,7 @@ function _configEvent(config) {
   return { type: "config-changed", detail, bubbles: true, composed: true };
 }
 
-const STYLES = `
+const SERVER_STYLES = `
   ha-card { padding: 14px 14px 10px; }
   .head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
   .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--disabled-text-color, #888); }
@@ -475,7 +475,7 @@ class FreeboxServerCard extends HTMLElement {
 
   _render() {
     const html = this._markup();
-    if (this.shadowRoot) this.shadowRoot.innerHTML = `<style>${STYLES}</style>${html}`;
+    if (this.shadowRoot) this.shadowRoot.innerHTML = `<style>${SERVER_STYLES}</style>${html}`;
     this._bind();
     return html;
   }

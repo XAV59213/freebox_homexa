@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 28.8.119 — 2026-12-21
 
 - Panneau latéral, onglet TV : carrousel Homexa TNT (Carrousel, Favoris, Guide TV, Top films, Enregistrements), commandes Player (volume, Muet, YouTube, Netflix, Prime Video) et télécommande libellée. La barre d'onglets tient sur un iPhone sans couper TV.
 - Panneau latéral : carte Serveur et guide TNT dans des cartes du panneau, sans doublon. L'onglet Téléphone reste natif : combinés DECT, sonneries, appels, et messagerie avec écoute, lecture sur le Player, marquer lu et supprimer. Ports LAN, piles, alertes, icônes d'appareils, tri et filtres de connexion. Le bouton Wi-Fi des actions affiche l'état.

@@ -308,7 +308,23 @@ Erreurs affichées (au lieu d’un échec silencieux) : aucun Player détecté, 
 
 ## Documentation détaillée
 
-[Guide utilisateur : installation, options, six actions, fréquences, modèles/limites, dépannage et suppression](docs/guide-utilisateur.md). Il documente le projet custom, sans certification officielle HA.
+| Rubrique | Lien |
+|---|---|
+| Sommaire de la documentation | [docs/Home.md](docs/Home.md) |
+| Installation (HACS, manuelle, appairage, droits Freebox OS) | [docs/Installation.md](docs/Installation.md) |
+| Configuration et options (LAN, TNT, profils, répéteurs, PVR) | [docs/Configuration.md](docs/Configuration.md) |
+| Entités, actions et événements | [docs/Entites.md](docs/Entites.md) |
+| Cartes Lovelace et panneau latéral | [docs/Cartes-Lovelace.md](docs/Cartes-Lovelace.md) |
+| Exemples d’automatisations | [docs/Automatisations.md](docs/Automatisations.md) |
+| Compatibilité et prérequis | [docs/Compatibilite.md](docs/Compatibilite.md) |
+| FAQ | [docs/FAQ.md](docs/FAQ.md) |
+| Dépannage | [docs/Depannage.md](docs/Depannage.md) |
+| Player et HDMI | [docs/Player.md](docs/Player.md) |
+| Guide utilisateur complet | [docs/guide-utilisateur.md](docs/guide-utilisateur.md) |
+| English overview | [docs/English.md](docs/English.md) |
+
+Navigation rapide : [Wiki GitHub](https://github.com/XAV59213/freebox_homexa/wiki) · Guide illustré : [Vitrine Forum Domotique](https://xav59213.github.io/forumdomotique/sujets/4008-guide-utilisateur-freebox-homexa-de-linstallation-a-lutilisation-v28824/messages.html).  
+*Projet indépendant, sans certification officielle Home Assistant et non affilié à Free.*
 
 ## Disponibilité et journal
 

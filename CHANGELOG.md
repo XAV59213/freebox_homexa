@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Lecture TV dans Home Assistant : la playlist officielle est retentée sur le nom local de la Freebox, l'échec indique l'étape et le statut HTTP sans adresse, et seul le flux IPTV fbxtv_pub est ouvert. Une chaîne présente seulement en TNT affiche qu'une antenne TNT doit être branchée sur le Player, sans attendre le tuner.
+
 ## 28.8.123 — 2026-12-22
 
 - Carrousel TV : les tuiles d'une même rangée ont la même hauteur, le titre et les infos restent sur deux lignes, et les boutons de lecture restent alignés en bas.

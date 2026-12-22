@@ -250,8 +250,9 @@ async def test_fetch_playlist_and_stream_setup_paths(hass):
         def __init__(self, response):
             self._response = response
 
-        async def get(self, url):
+        async def get(self, url, allow_redirects=True):
             assert url.startswith("http://")
+            assert allow_redirects is True
             return self._response
 
     with patch.object(tv_stream, "async_get_clientsession", return_value=_Session(_Resp(200, PLAYLIST))):
@@ -271,6 +272,100 @@ async def test_fetch_playlist_and_stream_setup_paths(hass):
             await tv_stream._async_ensure_stream_component(hass)
     with patch.object(tv_stream, "async_setup_component", new=AsyncMock(return_value=True)):
         await tv_stream._async_ensure_stream_component(hass)
+
+
+async def test_playlist_failure_logs_http_status_without_host(hass, caplog):
+    from custom_components.freebox_homexa import tv_stream
+
+    class _Resp:
+        status = 404
+
+        async def text(self):
+            return ""
+
+        def release(self):
+            return None
+
+    class _Session:
+        async def get(self, url, allow_redirects=True):
+            return _Resp()
+
+    with patch.object(tv_stream, "async_get_clientsession", return_value=_Session()):
+        with pytest.raises(tv_stream.TvStreamError):
+            await tv_stream.async_fetch_playlist(hass, HOST)
+    joined = " ".join(record.getMessage() for record in caplog.records)
+    assert "HTTP 404" in joined
+    assert "PlaylistFetchError" in joined
+    assert HOST not in joined
+    assert "http://" not in joined
+
+
+async def test_hls_failure_returns_a_specific_french_message(hass, hass_ws_client):
+    from custom_components.freebox_homexa.tv_stream import async_register_tv_stream_websocket
+
+    entry = MockConfigEntry(
+        domain="freebox_homexa",
+        data={"host": HOST},
+        options={CONF_TV_HA_PLAYBACK: True},
+    )
+    entry.add_to_hass(hass)
+    async_register_tv_stream_websocket(hass)
+    stream = MagicMock()
+    stream.start = AsyncMock()
+    stream.stop = AsyncMock()
+    provider = MagicMock()
+    provider.recv = AsyncMock(return_value=False)
+    stream.add_provider.return_value = provider
+    with (
+        patch(
+            "custom_components.freebox_homexa.tv_stream.async_fetch_playlist",
+            new=AsyncMock(return_value=PLAYLIST),
+        ),
+        patch(
+            "custom_components.freebox_homexa.tv_stream._async_ensure_stream_component",
+            new=AsyncMock(),
+        ),
+        patch("homeassistant.components.stream.create_stream", return_value=stream),
+    ):
+        client = await hass_ws_client(hass)
+        await client.send_json_auto_id(
+            {"type": "freebox_homexa/tv_stream_start", "channel_id": "France2.fr"}
+        )
+        failed = await client.receive_json()
+    assert failed["success"] is False
+    assert "convertir ce flux TV en HLS" in failed["error"]["message"]
+    assert "Flux HLS indisponible" not in failed["error"]["message"]
+
+
+async def test_tnt_only_channel_asks_for_an_antenna_without_opening_fbxdvb(hass, hass_ws_client):
+    from pathlib import Path
+
+    from custom_components.freebox_homexa.tv_stream import async_register_tv_stream_websocket
+
+    playlist = (Path(__file__).resolve().parents[1] / "fixtures" / "freebox_playlist.m3u").read_text()
+    entry = MockConfigEntry(
+        domain="freebox_homexa",
+        data={"host": "mafreebox.freebox.fr"},
+        options={CONF_TV_HA_PLAYBACK: True},
+    )
+    entry.add_to_hass(hass)
+    async_register_tv_stream_websocket(hass)
+    with (
+        patch(
+            "custom_components.freebox_homexa.tv_stream.async_fetch_playlist",
+            new=AsyncMock(return_value=playlist),
+        ),
+        patch("homeassistant.components.stream.create_stream") as create_stream,
+    ):
+        client = await hass_ws_client(hass)
+        await client.send_json_auto_id(
+            {"type": "freebox_homexa/tv_stream_start", "channel_id": "TF1.fr"}
+        )
+        failed = await client.receive_json()
+    assert failed["success"] is False
+    assert "antenne TNT" in failed["error"]["message"]
+    assert "Flux HLS indisponible" not in failed["error"]["message"]
+    create_stream.assert_not_called()
 
 
 async def test_websocket_start_error_paths(hass, hass_ws_client):
@@ -318,6 +413,19 @@ def test_realistic_playlist_maps_france2_sd_and_tf1_tnt():
     tf1 = match_playlist_channel(channels, "TF1.fr")
     assert tf1 is not None
     assert "/fbxdvb/" in tf1.source
+    mixed = parse_playlist(
+        text
+        + "\n#EXTINF:0,1 - TF1\n"
+        + "rtsp://mafreebox.freebox.fr/fbxtv_pub/stream?namespace=1&service=118&flavour=sd\n",
+        "mafreebox.freebox.fr",
+    )
+    tf1_iptv = match_playlist_channel(mixed, "TF1.fr")
+    assert tf1_iptv is not None
+    assert "/fbxtv_pub/" in tf1_iptv.source
+    assert is_allowed_tv_source(
+        "rtsp://192.168.1.10/fbxtv_pub/stream?namespace=1&service=201&flavour=sd",
+        "mafreebox.freebox.fr",
+    )
     assert is_allowed_tv_source(tf1.source, "mafreebox.freebox.fr")
     assert not is_allowed_tv_source(
         "rtsp://evil.test/fbxdvb/stream?sid=1537",

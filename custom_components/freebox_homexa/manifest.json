@@ -2,6 +2,7 @@
   "domain": "freebox_homexa",
   "name": "Freebox Homexa",
   "after_dependencies": [
+    "stream",
     "zeroconf"
   ],
   "codeowners": [

@@ -77,6 +77,9 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     async_register_voicemail_websocket_api(hass)
     async_register_voicemail_view(hass)
     async_register_player_audio_view(hass)
+    from .tv_stream import async_register_tv_stream_websocket
+
+    async_register_tv_stream_websocket(hass)
     try:
         await async_setup_reminders(hass)
     except Exception:  # noqa: BLE001
@@ -404,6 +407,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: FreeboxConfigEntry) -> 
             router.resume_reads_after_failed_unload()
         return False
     async_unload_bundled_tnt(hass, entry)
+    from .tv_stream import async_stop_tv_stream
+
+    await async_stop_tv_stream(hass)
     from .pvr_setup import async_unload_pvr
 
     await async_unload_pvr(hass, entry)

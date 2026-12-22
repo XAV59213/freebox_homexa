@@ -85,6 +85,7 @@ from .tnt_const import (
     CONF_NOTIFY_TARGET,
     CONF_REMINDER_PROFILES,
     CONF_TMDB_API_KEY,
+    CONF_TV_HA_PLAYBACK,
     CONF_TNT_CHANNELS,
     CONF_TNT_CHANNELS_BELGIQUE,
     CONF_TNT_CHANNELS_FRANCE,
@@ -872,7 +873,12 @@ class FreeboxFlowHandler(ConfigFlow, domain=DOMAIN):
         return await self.async_step_user()
 
 
-def _tnt_schema(schema_factory: Callable[[object], _SchemaT], channels_default: list[str], tmdb_api_key_default: str | None) -> _SchemaT:
+def _tnt_schema(
+    schema_factory: Callable[[object], _SchemaT],
+    channels_default: list[str],
+    tmdb_api_key_default: str | None,
+    tv_ha_playback_default: bool = False,
+) -> _SchemaT:
     """Formulaire « Guide TNT » (adapted from cyclope205/programme-tnt-fr, MIT)."""
     france_options = [
         selector.SelectOptionDict(value=channel_id, label=name)
@@ -898,6 +904,7 @@ def _tnt_schema(schema_factory: Callable[[object], _SchemaT], channels_default: 
         fields[vol.Optional(CONF_TMDB_API_KEY, default=tmdb_api_key_default)] = tmdb_selector
     else:
         fields[vol.Optional(CONF_TMDB_API_KEY)] = tmdb_selector
+    fields[vol.Required(CONF_TV_HA_PLAYBACK, default=tv_ha_playback_default is True)] = bool
     return schema_factory(fields)
 
 
@@ -1201,12 +1208,15 @@ class FreeboxOptionsFlowHandler(OptionsFlowWithReload):
             else:
                 current[CONF_TNT_CHANNELS] = channels
                 current[CONF_TMDB_API_KEY] = (user_input.get(CONF_TMDB_API_KEY) or "").strip()
+                current[CONF_TV_HA_PLAYBACK] = user_input.get(CONF_TV_HA_PLAYBACK) is True
                 return self.async_create_entry(title="", data=current)
         return self.async_show_form(
             step_id="tnt",
             data_schema=_tnt_schema(
                 type(cv.PLATFORM_SCHEMA),
-                selected_channels(current), current.get(CONF_TMDB_API_KEY) or None
+                selected_channels(current),
+                current.get(CONF_TMDB_API_KEY) or None,
+                current.get(CONF_TV_HA_PLAYBACK) is True,
             ),
             errors=errors,
         )

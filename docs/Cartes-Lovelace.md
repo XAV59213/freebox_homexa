@@ -41,7 +41,7 @@ show_calls: false
 ```
 
 ### Carte « Homexa TNT » (`custom:homexa-tnt-card`)
-Affiche le guide des programmes TNT configurés et permet de programmer des rappels (éditeur visuel intégré).
+Affiche le guide des programmes TNT configurés et permet de programmer des rappels (éditeur visuel intégré). Si l’option **Lire la TV dans Home Assistant** est activée, chaque tuile du carrousel propose **Lire sur le Freebox Player** ou **Lire dans Home Assistant**.
 
 ```yaml
 type: custom:homexa-tnt-card

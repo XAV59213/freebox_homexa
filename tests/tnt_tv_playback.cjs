@@ -95,6 +95,11 @@ assert.equal(player._tvPlaybackError({ message: "Playlist TV Freebox indisponibl
 assert.equal(player._tvPlaybackError({ message: "Playlist HLS HTTP 404" }), "Home Assistant n'a pas pu préparer la lecture de cette chaîne.");
 assert.doesNotMatch(player._tvPlaybackError({ message: "Playlist HLS HTTP 404" }), /404/);
 assert.equal(player._tvPlaybackError({ error: { message: "Chaîne introuvable" } }), "Chaîne introuvable");
+assert.equal(
+  player._tvPlaybackError({ message: "Unable to update the stream in go2rtc" }),
+  "Home Assistant n'a pas pu préparer le flux TV dans go2rtc."
+);
+assert.doesNotMatch(player._tvPlaybackError({ message: "Unable to update the stream in go2rtc" }), /Unable to update/);
 context.navigator = { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)", platform: "iPhone", maxTouchPoints: 5 };
 assert.equal(player._usesNativeHls({ canPlayType: () => "" }), true);
 assert.equal(player._usesNativeHls({ canPlayType: () => "maybe" }), true);

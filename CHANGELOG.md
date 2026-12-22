@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Lecture TV dans le panneau : la caméra masquée remet à go2rtc une source RTSP UDP sans espace. go2rtc refusait l'ancienne source ffmpeg, qui contenait des blancs, avec « streams: source with spaces may be insecure », et le panneau affichait « Unable to update the stream in go2rtc ». La vidéo H.264 est copiée, et Home Assistant ajoute lui-même l'audio Opus. Une chaîne IPTV n'emprunte plus l'étape journalisée « tnt ». L'échec go2rtc est affiché en français. Les échecs de détection des codecs et de go2rtc sont journalisés en warning, avec le schéma et les paramètres de la source, sans URL, hôte, adresse ni jeton.
+
 ## 28.8.126 — 2026-12-22
 
 - Lecture TV dans le panneau : les codecs du flux IPTV sont détectés en RTSP UDP. go2rtc copie la vidéo H.264, transcode les autres codecs vidéo en H.264, et envoie l'audio en Opus pour WebRTC, le chemin commun à l'iPhone et au bureau. Le lecteur attend une image réelle et affiche une erreur en français si aucune image n'arrive. Les journaux de diagnostic restent en debug, sans adresse ni URL.

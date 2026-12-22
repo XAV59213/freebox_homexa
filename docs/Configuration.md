@@ -34,7 +34,7 @@ Une entrée peut être modifiée sans tout supprimer via **Reconfigurer** (même
 | **Chaînes françaises (TNT + supplémentaires)** | `tnt_channels_france` | Sélection des chaînes françaises suivies. Les capteurs des chaînes décochées sont supprimés. |
 | **Chaînes belges (RTBF)** | `tnt_channels_belgique` | Sélection des chaînes belges suivies. |
 | **Clé API TMDB personnelle (facultatif)** | `tnt_tmdb_api_key` | Permet de récupérer les affiches de programmes. Sans clé personnelle, aucune affiche n’est téléchargée (aucune clé partagée n’est fournie). |
-| **Lire la TV dans Home Assistant** | `tv_ha_playback` | **Désactivé par défaut.** Ajoute sur le carrousel TV le choix de lire la chaîne dans Home Assistant. Avec go2rtc, la lecture passe en WebRTC et l'audio est transcodé en AAC. Sans go2rtc, Home Assistant convertit le flux en HLS. Si la lecture dans le panneau échoue, « Ouvrir dans VLC » propose le flux IPTV, uniquement sur le réseau local de la Freebox. « Ouvrir Free TV » ouvre le site officiel https://tv.free.fr. Home Assistant doit être sur le réseau local de la Freebox. |
+| **Lire la TV dans Home Assistant** | `tv_ha_playback` | **Désactivé par défaut.** Ajoute sur le carrousel TV le choix de lire la chaîne dans Home Assistant. Avec go2rtc, la lecture passe en WebRTC, la vidéo H.264 est copiée et l'audio est transcodé en Opus. Sans go2rtc, Home Assistant convertit le flux en HLS. Si la lecture dans le panneau échoue, « Ouvrir dans VLC » propose le flux IPTV, uniquement sur le réseau local de la Freebox. « Ouvrir Free TV » ouvre le site officiel https://tv.free.fr. Home Assistant doit être sur le réseau local de la Freebox. |
 
 ## 4. Profils de rappel TV (`profiles` / `add_profile`)
 

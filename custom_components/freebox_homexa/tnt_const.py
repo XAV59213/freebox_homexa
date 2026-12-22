@@ -209,5 +209,5 @@ CHANNEL_ORDER = {
 }
 
 # Version de la carte homexa-tnt-card.js (doit correspondre à CARD_VERSION du JS)
-TNT_CARD_VERSION = "3.0.8-homexa.4"
+TNT_CARD_VERSION = "3.0.8-homexa.5"
 TNT_CARD_FILENAME = "homexa-tnt-card.js"

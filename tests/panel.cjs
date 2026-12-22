@@ -212,6 +212,13 @@ assert.match(tv, /Accueil/);
 assert.doesNotMatch(tv, /mdi:remote"><\/ha-icon><\/button><button/);
 assert.match(source, /homexa-tnt-card/);
 assert.match(source, /removeChild/);
+const tntSource = fs.readFileSync(
+  path.join(__dirname, "../custom_components/freebox_homexa/frontend/homexa-tnt-card.js"),
+  "utf8"
+);
+assert.match(tntSource, /slotKey === "current"/);
+assert.match(tntSource, /_tvHaEnabled && slotKey === "current"/);
+assert.doesNotMatch(tntSource, /slotKey === "next"[\s\S]{0,80}_buildWatchActions/);
 assert.match(tv, /Journal/);
 assert.match(tv, /TF1/);
 assert.match(tv, /player-art-ph/);

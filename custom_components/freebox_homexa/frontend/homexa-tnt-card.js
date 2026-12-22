@@ -55,7 +55,7 @@ function _tntSwitchRow(label, sw, padding) {
 
 
 
-const CARD_VERSION = "3.0.8-homexa.4";
+const CARD_VERSION = "3.0.8-homexa.5";
 
 // Numéros Freebox (LCN) — alignés sur FREEBOX_CHANNEL_NUMBERS Python.
 const FREEBOX_CHANNEL_NUMBERS = {
@@ -1054,7 +1054,7 @@ if (progDate) metaParts.push(progDate);
       var tile = document.createElement("div");
       tile.className = "poster-tile";
       tile.appendChild(btn);
-      if (self._tvHaEnabled) {
+      if (self._tvHaEnabled && slotKey === "current") {
         tile.appendChild(self._buildWatchActions(channelLabel, channelId));
       }
       return tile;

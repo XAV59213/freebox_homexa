@@ -376,7 +376,7 @@ async def test_hls_failure_returns_a_specific_french_message(hass, hass_ws_clien
     assert "Flux HLS indisponible" not in failed["error"]["message"]
 
 
-async def test_go2rtc_playback_uses_ffmpeg_aac_and_skips_hls(hass):
+async def test_go2rtc_playback_uses_ffmpeg_opus_and_skips_hls(hass):
     from types import SimpleNamespace
 
     from custom_components.freebox_homexa.tv_stream import (
@@ -413,14 +413,19 @@ async def test_go2rtc_playback_uses_ffmpeg_aac_and_skips_hls(hass):
             new=AsyncMock(return_value=PLAYLIST),
         ),
         patch("homeassistant.components.stream.create_stream") as create_stream,
+        patch(
+            "custom_components.freebox_homexa.tv_stream.async_probe_tv_codecs",
+            new=AsyncMock(return_value=("h264", ("aac",))),
+        ),
     ):
         result = await async_start_tv_stream(hass, "France2.fr")
     assert result["mode"] == "webrtc"
     assert result["entity_id"] == "camera.freebox_tv_home_assistant"
     assert camera.source == go2rtc_ffmpeg_source(
-        "rtsp://freebox.test/fbxtv_pub/stream?namespace=1&service=202&flavour=sd"
+        "rtsp://freebox.test/fbxtv_pub/stream?namespace=1&service=202&flavour=sd",
+        "h264",
     )
-    assert "#video=copy#audio=aac" in camera.source
+    assert "#video=copy#audio=opus" in camera.source
     assert "-rtsp_transport udp" in camera.source
     assert "tcp" not in camera.source
     create_stream.assert_not_called()
@@ -477,6 +482,10 @@ async def test_go2rtc_does_not_fall_back_to_hls_when_webrtc_is_unavailable(hass)
             new=AsyncMock(),
         ),
         patch("homeassistant.components.stream.create_stream", return_value=stream),
+        patch(
+            "custom_components.freebox_homexa.tv_stream.async_probe_tv_codecs",
+            new=AsyncMock(return_value=("h264", ("aac",))),
+        ),
     ):
         with pytest.raises(TvStreamError, match="go2rtc"):
             await async_start_tv_stream(hass, "France2.fr")
@@ -666,6 +675,30 @@ async def test_websocket_start_error_paths(hass, hass_ws_client):
         assert failed["error"]["code"] == "home_assistant_error"
         assert "Playlist TV Freebox indisponible" in failed["error"]["message"]
     await async_stop_tv_stream(hass)
+
+
+def test_ffprobe_codecs_and_go2rtc_source_follow_the_video_codec():
+    from custom_components.freebox_homexa.tv_stream import (
+        go2rtc_ffmpeg_source,
+        parse_ffprobe_codecs,
+    )
+
+    video, audio = parse_ffprobe_codecs(
+        {
+            "streams": [
+                {"codec_type": "video", "codec_name": "h264"},
+                {"codec_type": "audio", "codec_name": "aac"},
+                {"codec_type": "audio", "codec_name": "aac"},
+                {"codec_type": "subtitle", "codec_name": "dvb_teletext"},
+            ]
+        }
+    )
+    assert video == "h264"
+    assert audio == ("aac",)
+    source = go2rtc_ffmpeg_source("rtsp://freebox.test/fbxtv_pub/stream", "mpeg2video")
+    assert "#video=h264#audio=opus" in source
+    assert "-rtsp_transport udp" in source
+    assert "freebox.test" in source
 
 
 def test_realistic_playlist_maps_france2_sd_and_tf1_tnt():

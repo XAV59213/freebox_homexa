@@ -55,7 +55,7 @@ function _tntSwitchRow(label, sw, padding) {
 
 
 
-const CARD_VERSION = "3.0.8-homexa.10";
+const CARD_VERSION = "3.0.8-homexa.11";
 
 // Numéros Freebox (LCN) — alignés sur FREEBOX_CHANNEL_NUMBERS Python.
 const FREEBOX_CHANNEL_NUMBERS = {
@@ -1241,6 +1241,7 @@ if (progDate) metaParts.push(progDate);
         });
         if (result && result.mode === "webrtc" && result.entity_id) {
           await this._playWebrtc(result.entity_id);
+          await this._waitForTvFrames(this._els.playerVideo);
           this._setTvPlayerStatus("");
           return;
         }
@@ -1249,6 +1250,7 @@ if (progDate) metaParts.push(progDate);
         var absolute = this._tvPlayerUrl(url);
         await this._waitForHlsPlaylist(absolute);
         await this._attachTvPlayer(absolute);
+        await this._waitForTvFrames(this._els.playerVideo);
         this._setTvPlayerStatus("");
       } catch (err) {
         this._setTvPlayerStatus(this._tvPlaybackError(err));
@@ -1427,6 +1429,20 @@ if (progDate) metaParts.push(progDate);
         this._tvPeer = null;
       }
       this._tvWebrtcSession = null;
+    }
+
+    async _waitForTvFrames(video) {
+      var deadline = Date.now() + 15000;
+      var startTime = video && typeof video.currentTime === "number" ? video.currentTime : 0;
+      while (Date.now() < deadline) {
+        if (this._tvHlsAbort) throw new Error("Lecture interrompue");
+        var hasPicture = video && video.videoWidth > 0 && video.readyState >= 2;
+        var advanced = video && typeof video.currentTime === "number" && video.currentTime > startTime;
+        var playing = video && video.paused === false;
+        if (hasPicture && (advanced || playing)) return;
+        await new Promise(function (resolve) { setTimeout(resolve, 250); });
+      }
+      throw new Error("Aucune image reçue. Le flux TV n'arrive pas jusqu'au lecteur.");
     }
 
     async _playWebrtc(entityId) {

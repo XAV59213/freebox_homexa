@@ -272,11 +272,15 @@ function installAndroidMse() {
     playerTitle: { textContent: "" },
     playerStatus: { hidden: true, textContent: "" },
     playerVideo: {
-      play: async () => {},
-      pause() {},
+      play: async function () { this.paused = false; },
+      pause() { this.paused = true; },
       load() {},
       removeAttribute() {},
       srcObject: null,
+      paused: true,
+      videoWidth: 640,
+      readyState: 2,
+      currentTime: 1,
     },
   };
   webrtcPlayer._ensureDom = () => {};
@@ -300,7 +304,9 @@ function installAndroidMse() {
       },
     },
   };
+  webrtcPlayer._waitForTvFrames = async () => {};
   await webrtcPlayer._playInHomeAssistant("France2.fr", "France 2");
+  webrtcPlayer._els.playerVideo.paused = false;
   assert.equal(webrtcPlayer._els.playerStatus.hidden, true);
   assert.ok(webrtcCalls.includes("camera/webrtc/get_client_config"));
   assert.ok(webrtcCalls.includes("camera/webrtc/offer"));
@@ -362,6 +368,15 @@ function installAndroidMse() {
   assert.equal(actions.children[0].href, "https://tv.free.fr");
   assert.equal(vlcPlayer._els.playerVlcNote.textContent, "Free TV ouvre le site officiel.");
   assert.doesNotMatch(vlcPlayer._els.playerVlcNote.textContent, /VLC/);
+
+  const framePlayer = Object.create(Card.prototype);
+  framePlayer._tvHlsAbort = false;
+  const started = Date.now();
+  await assert.rejects(
+    () => framePlayer._waitForTvFrames({ videoWidth: 0, readyState: 0, currentTime: 0, paused: true }),
+    /Aucune image reçue/
+  );
+  assert.ok(Date.now() - started >= 14000);
   console.log("tnt tv playback ok");
 })().catch((err) => {
   console.error(err);

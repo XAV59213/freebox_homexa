@@ -47,6 +47,8 @@ STREAM_PATH = "/fbxtv_pub/stream"
 TNT_STREAM_PATH = "/fbxdvb/stream"
 PLAYLIST_FALLBACK_HOST = "mafreebox.freebox.fr"
 DATA_TV_STREAM = "tv_stream"
+DATA_TV_HEALTH = "tv_health_task"
+_TV_HEALTH_INTERVAL = 30
 DATA_TV_CAMERA = "tv_playback_camera"
 DATA_TV_VLC = "tv_vlc_tokens"
 GO2RTC_DOMAIN = "go2rtc"
@@ -324,10 +326,12 @@ def go2rtc_ffmpeg_source(rtsp_url: str, video_codec: str = "h264") -> str:
     La vidéo H.264 est copiée ; un autre codec vidéo est transcodé en H.264.
     L'audio est passé en Opus. Home Assistant ajoute aussi sa source
     ``ffmpeg:<entité>#audio=opus``, qui relit le flux local une fois que
-    cette source principale produit du média.
+    cette source principale produit du média. ``#async`` demande à go2rtc
+    d'horodater avec l'horloge locale, sans espace, seule option de
+    tampon utilisable : go2rtc refuse une source qui contient un blanc.
     """
     video = "copy" if video_codec == "h264" else "h264"
-    return f"ffmpeg:{rtsp_url}#input=rtsp/udp#video={video}#audio=opus"
+    return f"ffmpeg:{rtsp_url}#input=rtsp/udp#video={video}#audio=opus#async"
 
 
 def redact_go2rtc_source(source: str) -> str:
@@ -568,9 +572,58 @@ async def _async_ensure_stream_component(hass: HomeAssistant) -> None:
         raise TvStreamError("stream_setup", "Composant stream indisponible")
 
 
+def _cancel_tv_health(hass: HomeAssistant) -> None:
+    store = hass.data.setdefault(DOMAIN, {})
+    task = store.pop(DATA_TV_HEALTH, None)
+    cancel = getattr(task, "cancel", None)
+    if callable(cancel):
+        cancel()
+
+
+async def _async_tv_health_loop(hass: HomeAssistant, entry_id: str) -> None:
+    """Journalise en debug la santé du flux go2rtc, sans URL."""
+    warned = False
+    while True:
+        await asyncio.sleep(_TV_HEALTH_INTERVAL)
+        camera = _tv_playback_camera(hass, entry_id)
+        identifier = _go2rtc_camera_identifier(camera) if camera is not None else None
+        streams = _go2rtc_streams_add(hass)
+        list_streams = getattr(streams, "list", None)
+        if identifier is None or not callable(list_streams):
+            continue
+        try:
+            listed = await list_streams()
+        except Exception as err:
+            _LOGGER.debug(
+                "Lecture TV: santé go2rtc illisible (%s)",
+                type(err).__name__,
+            )
+            continue
+        stream = listed.get(identifier) if isinstance(listed, dict) else None
+        producers, medias = _stream_producer_counts(stream) if stream is not None else (0, 0)
+        _LOGGER.debug(
+            "Lecture TV: santé flux producteurs=%s medias=%s",
+            producers,
+            medias,
+        )
+        if producers == 0 and not warned:
+            warned = True
+            _LOGGER.warning("Lecture TV: go2rtc n'a plus de producteur pendant la lecture")
+        elif producers:
+            warned = False
+
+
+def _start_tv_health(hass: HomeAssistant, entry_id: str) -> None:
+    _cancel_tv_health(hass)
+    hass.data.setdefault(DOMAIN, {})[DATA_TV_HEALTH] = hass.async_create_task(
+        _async_tv_health_loop(hass, entry_id)
+    )
+
+
 async def async_stop_tv_stream(hass: HomeAssistant) -> None:
     """Arrête le flux TV Homexa en cours, s'il existe."""
     store = hass.data.setdefault(DOMAIN, {})
+    _cancel_tv_health(hass)
     active = store.pop(DATA_TV_STREAM, None)
     if not isinstance(active, _ActiveStream):
         return
@@ -861,6 +914,7 @@ async def async_start_tv_stream(hass: HomeAssistant, channel_id: str) -> dict[st
             hass.data.setdefault(DOMAIN, {})[DATA_TV_STREAM] = _ActiveStream(
                 channel_id, camera_entry_id=entry_id
             )
+            _start_tv_health(hass, entry_id)
             _LOGGER.debug(
                 "Lecture TV: chemin=webrtc video=%s audio=%s video_mode=%s",
                 video_codec,

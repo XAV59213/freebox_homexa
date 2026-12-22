@@ -285,6 +285,8 @@ function installAndroidMse() {
       pause() { this.paused = true; },
       load() {},
       removeAttribute() {},
+      addEventListener() {},
+      removeEventListener() {},
       srcObject: null,
       paused: true,
       videoWidth: 640,
@@ -377,6 +379,41 @@ function installAndroidMse() {
   assert.equal(actions.children[0].href, "https://tv.free.fr");
   assert.equal(vlcPlayer._els.playerVlcNote.textContent, "Free TV ouvre le site officiel.");
   assert.doesNotMatch(vlcPlayer._els.playerVlcNote.textContent, /VLC/);
+
+  const playingPlayer = Object.create(Card.prototype);
+  playingPlayer._els = {
+    playerOverlay: { hidden: true },
+    playerTitle: { textContent: "" },
+    playerStatus: { hidden: true, textContent: "" },
+    playerVlc: { hidden: false },
+    playerVlcActions: { innerHTML: "", children: [], appendChild() {} },
+    playerVlcNote: { textContent: "" },
+    playerVideo: {
+      play: async function () { this.paused = false; },
+      pause() { this.paused = true; },
+      load() {},
+      removeAttribute() {},
+      addEventListener() {},
+      removeEventListener() {},
+      srcObject: null,
+      paused: true,
+      videoWidth: 640,
+      readyState: 2,
+      currentTime: 1,
+    },
+  };
+  playingPlayer._ensureDom = () => {};
+  playingPlayer._hass = webrtcPlayer._hass;
+  playingPlayer._playWebrtc = async () => {
+    playingPlayer._els.playerVideo.paused = false;
+    playingPlayer._els.playerVideo.currentTime = 2;
+  };
+  playingPlayer._tvStallMs = 50;
+  await playingPlayer._playInHomeAssistant("France2.fr", "France 2");
+  assert.equal(playingPlayer._els.playerStatus.hidden, true);
+  assert.equal(playingPlayer._els.playerVlc.hidden, true);
+  assert.notEqual(playingPlayer._els.playerStatus.textContent, "Lecture interrompue");
+  playingPlayer._stopTvPlayerMedia();
 
   const framePlayer = Object.create(Card.prototype);
   framePlayer._tvHlsAbort = false;

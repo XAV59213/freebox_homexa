@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Lecture TV dans le panneau : les codecs du flux IPTV sont détectés en RTSP UDP. go2rtc copie la vidéo H.264, transcode les autres codecs vidéo en H.264, et envoie l'audio en Opus pour WebRTC, le chemin commun à l'iPhone et au bureau. Le lecteur attend une image réelle et affiche une erreur en français si aucune image n'arrive. Les journaux de diagnostic restent en debug, sans adresse ni URL.
+
 ## 28.8.125 — 2026-12-22
 
 - Lecture TV dans Home Assistant : quand go2rtc est disponible, la chaîne IPTV est lue tout de suite en WebRTC. go2rtc ouvre le RTSP en UDP, copie la vidéo et transcode l'audio en AAC. Le composant stream n'est plus essayé dans ce cas : il ne remuxe aucun flux fbxtv_pub. Sans go2rtc, un seul essai HLS en UDP est conservé, sans repli TCP. Une caméra masquée sert uniquement de point d'accès WebRTC, et seulement si l'option de lecture TV est activée.

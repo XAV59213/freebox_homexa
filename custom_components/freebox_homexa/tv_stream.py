@@ -11,9 +11,12 @@ import asyncio
 from collections.abc import Mapping
 from dataclasses import dataclass
 import ipaddress
+import json
 import logging
+import os
 import re
 import secrets
+import shutil
 import time
 import unicodedata
 from urllib.parse import parse_qs, urlparse
@@ -308,17 +311,110 @@ def playback_available(hass: HomeAssistant) -> bool:
     return _entry_for_playback(hass) is not None
 
 
-def go2rtc_ffmpeg_source(rtsp_url: str) -> str:
-    """Source go2rtc : RTSP UDP uniquement, vidéo copiée, audio AAC.
+def go2rtc_ffmpeg_source(rtsp_url: str, video_codec: str = "h264") -> str:
+    """Source go2rtc : RTSP UDP, H.264, audio Opus pour WebRTC.
 
-    La Freebox refuse le RTSP TCP. L'entrée ffmpeg force donc
-    ``-rtsp_transport udp``. L'URL n'est jamais journalisée par l'appelant.
+    La Freebox refuse le RTSP TCP. La vidéo H.264 est copiée ; un autre
+    codec vidéo est transcodé en H.264. L'URL n'est jamais journalisée.
     """
+    video = "copy" if video_codec == "h264" else "h264"
     return (
         f"ffmpeg:{rtsp_url}"
         "#input=-rtsp_transport udp -i {input}"
-        "#video=copy#audio=aac"
+        f"#video={video}#audio=opus"
     )
+
+
+def _ffprobe_binary(hass: HomeAssistant) -> str | None:
+    """Chemin ffprobe à côté du ffmpeg de Home Assistant, s'il existe."""
+    try:
+        from homeassistant.components.ffmpeg import get_ffmpeg_manager
+
+        ffmpeg_bin = get_ffmpeg_manager(hass).binary
+    except Exception:  # noqa: BLE001
+        ffmpeg_bin = ""
+    if isinstance(ffmpeg_bin, str) and ffmpeg_bin.endswith("ffmpeg"):
+        candidate = ffmpeg_bin[: -len("ffmpeg")] + "ffprobe"
+        if os.path.isfile(candidate):
+            return candidate
+    found = shutil.which("ffprobe")
+    return found
+
+
+def parse_ffprobe_codecs(payload: object) -> tuple[str, tuple[str, ...]]:
+    """Extrait le codec vidéo et les codecs audio d'une réponse ffprobe."""
+    if not isinstance(payload, dict):
+        return "unknown", ()
+    streams = payload.get("streams")
+    if not isinstance(streams, list):
+        return "unknown", ()
+    video = "unknown"
+    audio: list[str] = []
+    for item in streams:
+        if not isinstance(item, dict):
+            continue
+        codec = item.get("codec_name")
+        kind = item.get("codec_type")
+        if not isinstance(codec, str) or not codec:
+            continue
+        if kind == "video" and video == "unknown":
+            video = codec
+        elif kind == "audio" and codec not in audio:
+            audio.append(codec)
+    return video, tuple(audio)
+
+
+async def async_probe_tv_codecs(
+    hass: HomeAssistant, rtsp_url: str
+) -> tuple[str, tuple[str, ...]]:
+    """Lit les codecs du flux IPTV en UDP. L'URL n'est pas journalisée."""
+    binary = _ffprobe_binary(hass)
+    if not binary:
+        _LOGGER.debug("Lecture TV: ffprobe indisponible, codecs inconnus")
+        return "unknown", ()
+    started = time.monotonic()
+    proc = await asyncio.create_subprocess_exec(
+        binary,
+        "-v",
+        "error",
+        "-rtsp_transport",
+        "udp",
+        "-show_entries",
+        "stream=codec_type,codec_name",
+        "-of",
+        "json",
+        rtsp_url,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    try:
+        stdout, _stderr = await asyncio.wait_for(proc.communicate(), timeout=8)
+    except TimeoutError:
+        proc.kill()
+        await proc.communicate()
+        _LOGGER.debug("Lecture TV: détection des codecs expirée")
+        return "unknown", ()
+    elapsed_ms = int((time.monotonic() - started) * 1000)
+    if proc.returncode != 0:
+        _LOGGER.debug(
+            "Lecture TV: détection des codecs échouée (code %s, %s ms)",
+            proc.returncode,
+            elapsed_ms,
+        )
+        return "unknown", ()
+    try:
+        payload = json.loads(stdout.decode("utf-8", errors="replace"))
+    except json.JSONDecodeError:
+        _LOGGER.debug("Lecture TV: réponse ffprobe illisible")
+        return "unknown", ()
+    video, audio = parse_ffprobe_codecs(payload)
+    _LOGGER.debug(
+        "Lecture TV: codecs video=%s audio=%s (%s ms)",
+        video,
+        ",".join(audio) if audio else "none",
+        elapsed_ms,
+    )
+    return video, audio
 
 
 def register_tv_playback_camera(hass: HomeAssistant, entry_id: str, camera: object) -> None:
@@ -434,7 +530,7 @@ async def _async_clear_tv_camera(hass: HomeAssistant, entry_id: str) -> None:
 
 
 async def _async_prepare_go2rtc(
-    hass: HomeAssistant, entry_id: str, rtsp_url: str
+    hass: HomeAssistant, entry_id: str, rtsp_url: str, video_codec: str
 ) -> str | None:
     """Prépare la caméra WebRTC. Renvoie l'entity_id, ou None pour le repli HLS."""
     if not go2rtc_available(hass):
@@ -445,7 +541,7 @@ async def _async_prepare_go2rtc(
     refresh = getattr(camera, "async_refresh_providers", None)
     if not isinstance(entity_id, str) or not entity_id or not callable(setter) or not callable(refresh):
         return None
-    setter(go2rtc_ffmpeg_source(rtsp_url))
+    setter(go2rtc_ffmpeg_source(rtsp_url, video_codec))
     await refresh()
     capabilities = getattr(camera, "camera_capabilities", None)
     stream_types = getattr(capabilities, "frontend_stream_types", None)
@@ -511,12 +607,20 @@ async def async_start_tv_stream(hass: HomeAssistant, channel_id: str) -> dict[st
     # Dès que go2rtc est chargé, on ne passe pas par le composant stream :
     # celui-ci ne remuxe aucun flux fbxtv_pub.
     if go2rtc_available(hass):
-        webrtc_entity = await _async_prepare_go2rtc(hass, entry_id, candidates[0].source)
+        video_codec, audio_codecs = await async_probe_tv_codecs(hass, candidates[0].source)
+        webrtc_entity = await _async_prepare_go2rtc(
+            hass, entry_id, candidates[0].source, video_codec
+        )
         if webrtc_entity:
             hass.data.setdefault(DOMAIN, {})[DATA_TV_STREAM] = _ActiveStream(
                 channel_id, camera_entry_id=entry_id
             )
-            _LOGGER.debug("Flux TV Home Assistant préparé via go2rtc")
+            _LOGGER.debug(
+                "Lecture TV: chemin=webrtc video=%s audio=%s video_mode=%s",
+                video_codec,
+                ",".join(audio_codecs) if audio_codecs else "none",
+                "copy" if video_codec == "h264" else "h264",
+            )
             label = ALL_CHANNELS[channel_id]
             return {
                 "mode": "webrtc",

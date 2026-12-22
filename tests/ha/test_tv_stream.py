@@ -425,11 +425,10 @@ async def test_go2rtc_playback_uses_udp_rtsp_and_skips_hls(hass):
         "rtsp://freebox.test/fbxtv_pub/stream?namespace=1&service=202&flavour=sd",
         "h264",
     )
-    assert camera.source.endswith("#transport=udp#backchannel=0")
-    assert camera.source.startswith("rtsp://")
+    assert camera.source.startswith("ffmpeg:rtsp://")
+    assert camera.source.endswith("#input=rtsp/udp#video=copy#audio=opus")
     assert " " not in camera.source
     assert "{input}" not in camera.source
-    assert "#audio=opus" not in camera.source
     assert "tcp" not in camera.source
     create_stream.assert_not_called()
     await async_stop_tv_stream(hass)
@@ -699,9 +698,8 @@ def test_ffprobe_codecs_and_go2rtc_source_follow_the_video_codec():
     assert video == "h264"
     assert audio == ("aac",)
     source = go2rtc_ffmpeg_source("rtsp://freebox.test/fbxtv_pub/stream", "mpeg2video")
-    assert source == "ffmpeg:rtsp://freebox.test/fbxtv_pub/stream#input=rtsp/udp#video=h264"
+    assert source == "ffmpeg:rtsp://freebox.test/fbxtv_pub/stream#input=rtsp/udp#video=h264#audio=opus"
     assert " " not in source
-    assert "#audio=opus" not in source
     assert "{input}" not in source
 
 
@@ -756,9 +754,14 @@ def test_go2rtc_source_form_matches_builtin_server_rules():
         "h264",
     )
     assert go2rtc_rejects_source(accepted) is None
-    assert describe_go2rtc_source(accepted) == "scheme=rtsp params=transport=udp,backchannel=0"
+    assert describe_go2rtc_source(accepted) == "scheme=ffmpeg params=input=rtsp/udp,video=copy,audio=opus"
     assert "freebox.test" not in describe_go2rtc_source(accepted)
-    assert "fbxtv_pub" not in describe_go2rtc_source(accepted)
+    from custom_components.freebox_homexa.tv_stream import redact_go2rtc_source
+
+    redacted_source = redact_go2rtc_source(accepted)
+    assert "freebox.test" not in redacted_source
+    assert "[host]" in redacted_source
+    assert "#input=rtsp/udp#video=copy#audio=opus" in redacted_source
     redacted = redact_go2rtc_text(
         "streams: source with spaces may be insecure rtsp://192.168.1.10/fbxtv_pub/stream?token=abc"
     )
@@ -848,6 +851,17 @@ async def test_go2rtc_add_accept_and_reject_are_logged_without_secrets(hass, cap
             self.calls.append((name, list(sources)))
             if self.error is not None:
                 raise self.error
+            self.listed = {
+                name: {
+                    "producers": [
+                        {"url": sources[0], "medias": None},
+                        {"url": sources[1], "medias": None},
+                    ]
+                }
+            }
+
+        async def list(self) -> dict[str, object]:
+            return getattr(self, "listed", {})
 
     streams = _Streams()
     go2rtc_entry = MockConfigEntry(domain="go2rtc", data={})
@@ -873,11 +887,10 @@ async def test_go2rtc_add_accept_and_reject_are_logged_without_secrets(hass, cap
         assert streams.calls
         name, sources = streams.calls[0]
         assert name == f"freebox_homexa_{entry.entry_id}_tv_ha_playback"
-        assert sources[0].startswith("rtsp://")
-        assert sources[0].endswith("#transport=udp#backchannel=0")
+        assert sources[0].startswith("ffmpeg:rtsp://")
+        assert sources[0].endswith("#input=rtsp/udp#video=copy#audio=opus")
         assert " " not in sources[0]
         assert sources[1] == f"ffmpeg:{name}#audio=opus#query=log_level=debug"
-        assert "#audio=opus" not in sources[0]
         create_stream.assert_not_called()
 
         streams.calls.clear()
@@ -886,13 +899,14 @@ async def test_go2rtc_add_accept_and_reject_are_logged_without_secrets(hass, cap
             await async_start_tv_stream(hass, "France2.fr")
     assert camera.source is None
     joined = " ".join(record.getMessage() for record in caplog.records)
-    assert "scheme=rtsp params=transport=udp,backchannel=0" in joined
+    assert "scheme=ffmpeg params=input=rtsp/udp,video=copy,audio=opus" in joined
+    assert "rtsp://[host]" in joined
     assert "HTTP 400" in joined
     assert "source with spaces may be insecure" in joined
     assert "192.168.1.44" not in joined
-    assert "rtsp://" not in joined
+    assert "freebox.test" not in joined
     assert "secret-token" not in joined
-    assert "fbxtv_pub" not in joined
+    assert "producteurs=2" in joined
     await async_stop_tv_stream(hass)
     hass.config.components.remove("go2rtc")
 
@@ -914,3 +928,33 @@ async def test_probe_failure_is_logged_at_warning_without_url(hass, caplog):
     assert "ffprobe indisponible" in joined
     assert "rtsp://" not in joined
     assert "freebox.test" not in joined
+
+
+async def test_client_playback_error_is_logged_redacted(hass, hass_ws_client, caplog):
+    from custom_components.freebox_homexa.tv_stream import async_register_tv_stream_websocket
+
+    entry = MockConfigEntry(
+        domain="freebox_homexa",
+        data={"host": HOST},
+        options={CONF_TV_HA_PLAYBACK: True},
+    )
+    entry.add_to_hass(hass)
+    async_register_tv_stream_websocket(hass)
+    caplog.set_level("WARNING")
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id(
+        {
+            "type": "freebox_homexa/tv_stream_client_error",
+            "detail": (
+                "webrtc DESCRIBE failed rtsp://127.0.0.1:18554/"
+                "freebox_homexa_entry?audio&source=ffmpeg:freebox_homexa_entry"
+            ),
+        }
+    )
+    reply = await client.receive_json()
+    assert reply["success"] is True
+    joined = " ".join(record.getMessage() for record in caplog.records)
+    assert "échec" in joined
+    assert "127.0.0.1" not in joined
+    assert "rtsp://" not in joined
+    assert "18554" not in joined

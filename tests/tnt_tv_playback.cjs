@@ -97,9 +97,13 @@ assert.doesNotMatch(player._tvPlaybackError({ message: "Playlist HLS HTTP 404" }
 assert.equal(player._tvPlaybackError({ error: { message: "Chaîne introuvable" } }), "Chaîne introuvable");
 assert.equal(
   player._tvPlaybackError({ message: "Unable to update the stream in go2rtc" }),
-  "Home Assistant n'a pas pu préparer le flux TV dans go2rtc."
+  "Le flux TV ne démarre pas dans go2rtc."
 );
 assert.doesNotMatch(player._tvPlaybackError({ message: "Unable to update the stream in go2rtc" }), /Unable to update/);
+const rawGo2rtc = "webrtc: streams: exec/rtsp method DESCRIBE failed: 404 (Not Found) Error opening input file rtsp://127.0.0.1:18554/freebox_homexa_entry?audio&source=ffmpeg:freebox_homexa_entry";
+assert.equal(player._tvPlaybackError({ message: rawGo2rtc }), "Le flux TV ne démarre pas dans go2rtc.");
+assert.doesNotMatch(player._tvPlaybackError({ message: rawGo2rtc }), /127\.0\.0\.1|rtsp:\/\/|freebox_homexa_entry|DESCRIBE/);
+assert.equal(player._tvPlaybackError({ message: "something unexpected from the backend" }), "La lecture de cette chaîne a échoué.");
 context.navigator = { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)", platform: "iPhone", maxTouchPoints: 5 };
 assert.equal(player._usesNativeHls({ canPlayType: () => "" }), true);
 assert.equal(player._usesNativeHls({ canPlayType: () => "maybe" }), true);

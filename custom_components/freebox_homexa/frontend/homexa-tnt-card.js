@@ -1179,13 +1179,55 @@ if (progDate) metaParts.push(progDate);
       else if (err.message) raw = String(err.message);
       else if (err.error && err.error.message) raw = String(err.error.message);
       if (!raw) return "Lecture impossible";
+      var known = [
+        "Lecture impossible",
+        "Playlist TV Freebox indisponible",
+        "Chaîne introuvable",
+        "Chaîne invalide",
+        "Lecture TV dans Home Assistant désactivée",
+        "Cette chaîne nécessite une antenne TNT branchée sur le Player.",
+        "La lecture TV par go2rtc n'a pas pu démarrer.",
+        "Home Assistant n'a pas pu préparer le flux TV dans go2rtc.",
+        "Le flux TV ne démarre pas dans go2rtc.",
+        "Composant stream indisponible",
+        "Flux TV indisponible sur le réseau local",
+        "Home Assistant n'a pas pu convertir ce flux TV en HLS. Le codec audio ou les horodatages ne sont pas pris en charge.",
+        "Home Assistant n'a pas pu préparer la lecture de cette chaîne.",
+        "Délai WebRTC dépassé",
+        "Lecture WebRTC impossible",
+        "Lecture WebRTC indisponible dans ce navigateur",
+        "Réponse de lecture sans URL HLS",
+        "Playlist VLC indisponible",
+        "Lecture interrompue",
+        "Aucune image reçue. Le flux TV n'arrive pas jusqu'au lecteur."
+      ];
+      if (known.indexOf(raw) !== -1) return raw;
+      if (raw.indexOf("antenne TNT") !== -1) {
+        return "Cette chaîne nécessite une antenne TNT branchée sur le Player.";
+      }
       if (/Playlist HLS HTTP \d+/i.test(raw) || /Playlist HLS indisponible/i.test(raw) || /Playlist HLS invalide/i.test(raw)) {
         return "Home Assistant n'a pas pu préparer la lecture de cette chaîne.";
       }
-      if (/Unable to update the stream in go2rtc/i.test(raw) || /Stream source is not supported by go2rtc/i.test(raw) || /Camera has no stream source/i.test(raw) || /go2rtc_webrtc_offer_failed/i.test(raw)) {
-        return "Home Assistant n'a pas pu préparer le flux TV dans go2rtc.";
+      if (/go2rtc|webrtc|ffmpeg|rtsp:\/\/|DESCRIBE|exec\/rtsp|127\.0\.0\.1|Unable to update the stream/i.test(raw)) {
+        return "Le flux TV ne démarre pas dans go2rtc.";
       }
-      return raw;
+      return "La lecture de cette chaîne a échoué.";
+    }
+
+    _logTvPlaybackFailure(err) {
+      var raw = "";
+      if (typeof err === "string") raw = err;
+      else if (err && err.message) raw = String(err.message);
+      else if (err && err.error && err.error.message) raw = String(err.error.message);
+      if (!raw || !this._hass || !this._hass.connection) return;
+      var detail = raw
+        .replace(/\b(?:ffmpeg:)?(?:rtsp|rtsps|https?):[^\s]+/gi, "[url]")
+        .replace(/\b\d{1,3}(?:\.\d{1,3}){3}\b/g, "[ip]")
+        .slice(0, 240);
+      this._hass.connection.sendMessagePromise({
+        type: "freebox_homexa/tv_stream_client_error",
+        detail: detail
+      }).catch(function () {});
     }
 
     _usesNativeHls(video) {
@@ -1256,6 +1298,7 @@ if (progDate) metaParts.push(progDate);
         await this._waitForTvFrames(this._els.playerVideo);
         this._setTvPlayerStatus("");
       } catch (err) {
+        this._logTvPlaybackFailure(err);
         this._setTvPlayerStatus(this._tvPlaybackError(err));
         await this._offerPlaybackFallbacks(channelId, err);
       }

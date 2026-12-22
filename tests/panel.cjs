@@ -610,6 +610,13 @@ server.listen(0, "127.0.0.1", async () => {
       carouselReady = !!(probe.result && probe.result.result && probe.result.result.value);
       if (!carouselReady) await new Promise((resolve) => setTimeout(resolve, 100));
     }
+    await send("Runtime.evaluate", {
+      expression: `(() => {
+        const style = document.createElement("style");
+        style.textContent = ".carousel { scroll-behavior: auto !important; }";
+        document.head.appendChild(style);
+      })()`,
+    });
     const evaluated = await send("Runtime.evaluate", {
       awaitPromise: true,
       returnByValue: true,

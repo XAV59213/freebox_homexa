@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 28.8.123 — 2026-12-22
 
 - Carrousel TV : les tuiles d'une même rangée ont la même hauteur, le titre et les infos restent sur deux lignes, et les boutons de lecture restent alignés en bas.
 - Télécommande du panneau : touches Volume -, Muet et Volume +, envoyées comme les touches vol_dec, mute et vol_inc de la télécommande réseau.

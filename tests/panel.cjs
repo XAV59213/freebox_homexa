@@ -641,6 +641,9 @@ server.listen(0, "127.0.0.1", async () => {
         if (!carousel) return { error: "carousel missing" };
         carousel.scrollLeft = 240;
         window.scrollTo(0, 180);
+        const overlay = card._els && card._els.playerOverlay;
+        const video = card._els && card._els.playerVideo;
+        if (overlay) overlay.hidden = false;
         const before = carousel.scrollLeft;
         const pageBefore = window.scrollY;
         const hass = panel._hass;
@@ -657,6 +660,8 @@ server.listen(0, "127.0.0.1", async () => {
             pageBefore,
             pageAfter: window.scrollY,
             sameCard: panel._tntCard === card,
+            sameVideo: panel._tntCard._els && panel._tntCard._els.playerVideo === video,
+            overlayOpen: Boolean(panel._tntCard._els && panel._tntCard._els.playerOverlay && panel._tntCard._els.playerOverlay.hidden === false),
             view: panel._tntCard._view,
             scrollWidth: carousel.scrollWidth,
             clientWidth: carousel.clientWidth
@@ -670,6 +675,8 @@ server.listen(0, "127.0.0.1", async () => {
     assert.ok(result.before > 0, "carousel did not scroll " + JSON.stringify(result));
     assert.equal(result.after, result.before);
     assert.equal(result.sameCard, true);
+    assert.equal(result.sameVideo, true);
+    assert.equal(result.overlayOpen, true);
     assert.equal(result.view, "carousel");
     assert.equal(result.pageAfter, result.pageBefore);
     console.log("panel.cjs ok");

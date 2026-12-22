@@ -1661,7 +1661,9 @@
         tempHistory: this._tempHistory, heroView: this._heroView,
       });
       const tntHost = this._rootEl.querySelector("[data-tnt-host]");
-      if (html === this._lastPanelHtml && tntHost && this._tntCard && tntHost.contains(this._tntCard)) {
+      const playerOverlay = this._tntCard && this._tntCard._els && this._tntCard._els.playerOverlay;
+      const tvPlayerOpen = this._page === "tv" && playerOverlay && playerOverlay.hidden === false;
+      if ((html === this._lastPanelHtml || tvPlayerOpen) && tntHost && this._tntCard && tntHost.contains(this._tntCard)) {
         this._tntCard.hass = this._hass;
         if (this._serverCard) this._serverCard.hass = this._hass;
         return;

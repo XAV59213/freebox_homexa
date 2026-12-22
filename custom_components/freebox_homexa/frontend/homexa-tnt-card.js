@@ -2989,19 +2989,29 @@ if (progDate) metaParts.push(progDate);
       }
       this._render();
       this.restoreViewState();
+      this._resumeTvPlayerAfterReconnect();
       this._checkVersion();
+    }
+
+    _resumeTvPlayerAfterReconnect() {
+      var overlay = this._els && this._els.playerOverlay;
+      var video = this._els && this._els.playerVideo;
+      if (!overlay || overlay.hidden || !video) return;
+      if (!video.srcObject && !video.getAttribute("src")) return;
+      if (video.paused) video.play().catch(function () {});
     }
 
     disconnectedCallback() {
       // Le panneau peut retirer la carte le temps de redessiner la page.
       // Le navigateur remet alors scrollLeft à 0 : on garde la position.
+      // Un délai court laisse le remontage synchrone annuler la fermeture.
       this.captureViewState();
       var self = this;
       if (this._disconnectTimer) clearTimeout(this._disconnectTimer);
       this._disconnectTimer = setTimeout(function () {
         self._disconnectTimer = null;
         if (!self.isConnected) self._closeTvPlayer();
-      }, 0);
+      }, 1000);
     }
 
     async _checkVersion() {

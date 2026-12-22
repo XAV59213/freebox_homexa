@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Lecture TV dans le panneau : le bandeau « Lecture interrompue » et les boutons de secours ne restent plus affichés pendant que l'image avance. Ce message venait de l'arrêt du lecteur précédent, encore marqué comme interrompu au démarrage WebRTC. Un vrai blocage n'affiche le secours qu'après quatre secondes sans progression. La source go2rtc garde la copie vidéo et ajoute `#async`, l'horodatage go2rtc utilisable sans espace.
+- Lecture TV dans le panneau : le bandeau « Lecture interrompue » et les boutons de secours ne restent plus affichés pendant que l'image avance. Ce message venait de l'arrêt du lecteur précédent, encore marqué comme interrompu au démarrage WebRTC. Un vrai blocage n'affiche le secours qu'après quatre secondes sans progression. Tant que le lecteur est ouvert, une mise à jour du panneau ne retire plus la carte TV. La source go2rtc garde la copie vidéo et ajoute `#async`, l'horodatage go2rtc utilisable sans espace. La santé du flux est journalisée en debug toutes les 30 secondes, sans URL.
 
 ## 28.8.128 — 2026-12-22
 

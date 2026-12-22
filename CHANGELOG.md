@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Panneau latéral, onglet TV : la carte Player affiche l'image de la diffusion en cours (affiche du programme, logo de chaîne ou logo d'application), comme la carte Homexa Player. Titre et chaîne sous l'image ; emplacement vide si le Player est éteint ou sans image. À l'arrêt, « Aucune diffusion » n'apparaît que dans cet emplacement.
+- Panneau latéral, carte Player : raccourcis YouTube, Netflix, Disney+, Prime Video, Navigateur, Canal+, Max et Apple TV, avec logos. Ouverture par la même URL que les boutons d'application déjà fournis par l'intégration.
+- Panneau latéral, carte Player : bouton marche/arrêt à droite de l'état du Player. Il utilise `media_player.turn_on` / `turn_off` si l'entité les propose, sinon la touche télécommande `power`. La télécommande du panneau a aussi la touche Marche/Arrêt.
+
 ## 28.8.120 — 2026-12-21
 
 - Panneau latéral, onglet Ma Freebox après Accueil : vue matérielle selon le modèle détecté (Delta, Révolution, Mini 4K, One, Pop, Pop S, Ultra, Ultra Essentiel). Delta et Pop S utilisent les rendus fournis ; les autres modèles gardent l'illustration SVG. Légendes reliées aux pièces seulement si le capteur existe, températures avec historique 24 h, tuiles Normal / Anomalie. Illustration Pop S d'après l'idée d'Alexandre Feraud (groupe Home Assistant - France). Référence matérielle Delta : « Dans les entrailles de la Freebox Delta » de Deus Ex Silicium. Design adapté du panneau electric_heater de [XAV59213/chauffage](https://github.com/XAV59213/chauffage).

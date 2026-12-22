@@ -1,7 +1,7 @@
 """Lecture TV Freebox dans Home Assistant.
 
 Sources officielles uniquement : playlist Freebox TV et flux ``fbxtv_pub``.
-Quand go2rtc est chargé, une caméra masquée expose le flux RTSP UDP en WebRTC.
+Quand go2rtc est chargé, une caméra masquée expose le flux via ffmpeg en RTSP UDP.
 Home Assistant ajoute lui-même la source ``ffmpeg:<entité>#audio=opus``.
 Sinon le composant stream sert le HLS via ``/api/hls``.
 """
@@ -319,15 +319,29 @@ def playback_available(hass: HomeAssistant) -> bool:
 def go2rtc_ffmpeg_source(rtsp_url: str, video_codec: str = "h264") -> str:
     """Source remise à la caméra HA pour le serveur go2rtc intégré.
 
-    La Freebox refuse le RTSP TCP. Une vidéo H.264 est lue en RTSP UDP natif
-    et copiée. Un autre codec vidéo passe par ffmpeg, entrée ``rtsp/udp``,
-    puis transcodage H.264. L'audio Opus n'est pas demandé ici : HA ajoute
-    ``ffmpeg:<entité>#audio=opus``. La source ne contient ni espace ni
-    ``{input}``, deux formes que go2rtc refuse à l'ajout du flux.
+    La Freebox refuse le RTP interleaved TCP (SETUP 461). L'entrée ffmpeg
+    intégrée ``rtsp/udp`` ouvre ce RTSP en UDP, sans espace dans la source.
+    La vidéo H.264 est copiée ; un autre codec vidéo est transcodé en H.264.
+    L'audio est passé en Opus. Home Assistant ajoute aussi sa source
+    ``ffmpeg:<entité>#audio=opus``, qui relit le flux local une fois que
+    cette source principale produit du média.
     """
-    if video_codec == "h264":
-        return f"{rtsp_url}#transport=udp#backchannel=0"
-    return f"ffmpeg:{rtsp_url}#input=rtsp/udp#video=h264"
+    video = "copy" if video_codec == "h264" else "h264"
+    return f"ffmpeg:{rtsp_url}#input=rtsp/udp#video={video}#audio=opus"
+
+
+def redact_go2rtc_source(source: str) -> str:
+    """Source go2rtc avec hôte et adresse remplacés, paramètres conservés."""
+    def _hide_host(match: re.Match[str]) -> str:
+        return f"{match.group(1)}[host]"
+
+    hidden = re.sub(
+        r"((?:ffmpeg:)?rtsps?://)(\[[^\]]+\]|[^/:?#]+)",
+        _hide_host,
+        source,
+        flags=re.IGNORECASE,
+    )
+    return _IPV4_IN_TEXT.sub("[host]", hidden)
 
 
 def describe_go2rtc_source(source: str) -> str:
@@ -534,7 +548,7 @@ async def async_fetch_playlist(hass: HomeAssistant, host: str) -> str:
                 status = err.status if isinstance(err, PlaylistFetchError) else None
                 if isinstance(status, int):
                     _LOGGER.debug(
-                        "Playlist TV : un hôte a répondu HTTP %s, essai de l'hôte suivant",
+                        "Playlist TV : l'hôte configuré a répondu HTTP %s, essai du nom local officiel",
                         status,
                     )
                 else:
@@ -645,11 +659,80 @@ def _log_go2rtc_failure(err: BaseException) -> None:
     )
 
 
+def _stream_producer_counts(stream: object) -> tuple[int, int]:
+    """Nombre de producteurs et de médias annoncés, sans lire les URL."""
+    producers = getattr(stream, "producers", None)
+    if producers is None and isinstance(stream, dict):
+        producers = stream.get("producers")
+    if not isinstance(producers, list):
+        return 0, 0
+    medias_found = 0
+    for producer in producers:
+        medias = getattr(producer, "medias", None)
+        if medias is None and isinstance(producer, dict):
+            medias = producer.get("medias")
+        if isinstance(medias, list):
+            medias_found += len(medias)
+    return len(producers), medias_found
+
+
+async def _async_check_go2rtc_stream(streams: object, identifier: str) -> None:
+    """Relit le flux ajouté et journalise producteurs et médias, sans URL."""
+    list_streams = getattr(streams, "list", None)
+    if not callable(list_streams):
+        return
+    try:
+        listed = await list_streams()
+    except Exception as err:
+        _log_go2rtc_failure(err)
+        return
+    if not isinstance(listed, dict):
+        _LOGGER.debug("Lecture TV: go2rtc liste de flux illisible nom=%s", identifier)
+        return
+    stream = listed.get(identifier)
+    if stream is None:
+        _LOGGER.warning(
+            "Lecture TV: go2rtc n'a pas le flux après ajout nom=%s",
+            identifier,
+        )
+        raise TvStreamError(
+            "go2rtc",
+            "Le flux TV ne démarre pas dans go2rtc.",
+        )
+    producers, medias = _stream_producer_counts(stream)
+    _LOGGER.debug(
+        "Lecture TV: go2rtc flux nom=%s producteurs=%s medias=%s",
+        identifier,
+        producers,
+        medias,
+    )
+    if producers == 0:
+        _LOGGER.warning(
+            "Lecture TV: go2rtc flux sans producteur nom=%s",
+            identifier,
+        )
+        raise TvStreamError(
+            "go2rtc",
+            "Le flux TV ne démarre pas dans go2rtc.",
+        )
+    if medias == 0:
+        _LOGGER.debug(
+            "Lecture TV: go2rtc flux nom=%s sans média annoncé avant lecture",
+            identifier,
+        )
+
+
 async def _async_publish_go2rtc_source(
     hass: HomeAssistant, camera: object, source: str
 ) -> None:
     """Enregistre la source auprès de go2rtc et journalise un refus."""
-    _LOGGER.debug("Lecture TV: source go2rtc %s", describe_go2rtc_source(source))
+    identifier = _go2rtc_camera_identifier(camera)
+    _LOGGER.debug(
+        "Lecture TV: source go2rtc nom=%s %s source=%s",
+        identifier or "-",
+        describe_go2rtc_source(source),
+        redact_go2rtc_source(source),
+    )
     rejected = go2rtc_rejects_source(source)
     if rejected is not None:
         _LOGGER.warning(
@@ -661,7 +744,6 @@ async def _async_publish_go2rtc_source(
             "Home Assistant n'a pas pu préparer le flux TV dans go2rtc.",
         )
     streams = _go2rtc_streams_add(hass)
-    identifier = _go2rtc_camera_identifier(camera)
     add = getattr(streams, "add", None)
     if streams is None or identifier is None or not callable(add):
         return
@@ -679,6 +761,8 @@ async def _async_publish_go2rtc_source(
             "go2rtc",
             "Home Assistant n'a pas pu préparer le flux TV dans go2rtc.",
         ) from err
+    _LOGGER.debug("Lecture TV: go2rtc a accepté le flux nom=%s réponse=HTTP 200", identifier)
+    await _async_check_go2rtc_stream(streams, identifier)
 
 
 async def _async_prepare_go2rtc(
@@ -765,7 +849,7 @@ async def async_start_tv_stream(hass: HomeAssistant, channel_id: str) -> dict[st
     """Démarre la lecture d'une chaîne : WebRTC go2rtc, sinon HLS."""
     entry_id, candidates = await async_resolve_tv_iptv_candidates(hass, channel_id)
     await async_stop_tv_stream(hass)
-    # go2rtc ouvre le RTSP en UDP et copie la vidéo H.264. HA ajoute l'Opus.
+    # ffmpeg ouvre le RTSP Freebox en UDP et copie la vidéo H.264. HA ajoute l'Opus.
     # Dès que go2rtc est chargé, on ne passe pas par le composant stream :
     # celui-ci ne remuxe aucun flux fbxtv_pub.
     if go2rtc_available(hass):
@@ -917,6 +1001,7 @@ def async_register_tv_stream_websocket(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, websocket_tv_stream_start)
     websocket_api.async_register_command(hass, websocket_tv_stream_stop)
     websocket_api.async_register_command(hass, websocket_tv_stream_vlc)
+    websocket_api.async_register_command(hass, websocket_tv_stream_client_error)
     _register_vlc_view(hass)
 
 
@@ -1034,3 +1119,30 @@ async def websocket_tv_stream_vlc(
         _message_id(msg),
         {"playlist": f"/api/freebox_homexa/tv_vlc/{token}"},
     )
+
+
+@websocket_command(
+    {
+        "type": "freebox_homexa/tv_stream_client_error",
+        "detail": str,
+    }
+)
+@websocket_api.async_response
+async def websocket_tv_stream_client_error(
+    hass: HomeAssistant, connection: ActiveConnection, msg: dict[str, object]
+) -> None:
+    """Journalise un échec de lecture signalé par le panneau, sans URL."""
+    if _entry_for_playback(hass) is None:
+        connection.send_error(
+            _message_id(msg), "not_allowed", "Lecture TV dans Home Assistant désactivée"
+        )
+        return
+    detail = msg.get("detail")
+    if not isinstance(detail, str) or not detail.strip():
+        connection.send_error(_message_id(msg), "invalid_format", "Détail invalide")
+        return
+    _LOGGER.warning(
+        "Lecture TV: le lecteur a reçu un échec (%s)",
+        redact_go2rtc_text(detail),
+    )
+    connection.send_result(_message_id(msg), {"logged": True})

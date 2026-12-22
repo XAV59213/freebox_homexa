@@ -42,6 +42,7 @@ PLAYLIST_FALLBACK_HOST = "mafreebox.freebox.fr"
 DATA_TV_STREAM = "tv_stream"
 _PLAYLIST_TIMEOUT = 8
 _HLS_READY_TIMEOUT = 20
+_TNT_HLS_READY_TIMEOUT = 6
 _HOST_RE = re.compile(r"^[A-Za-z0-9._:-]+$")
 _CHANNEL_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$")
 _FLAVOUR_RANK = {"sd": 0, "hd": 1, "ld": 2, "auto": 3, "": 4}
@@ -84,7 +85,24 @@ class TvStreamError(Exception):
         self.step = step
 
 
+class PlaylistFetchError(RuntimeError):
+    """Échec de playlist, avec le statut HTTP s'il est connu."""
+
+    def __init__(self, status: int | None) -> None:
+        super().__init__("playlist_unavailable")
+        self.status = status
+
+
 def _log_step_failure(step: str, err: BaseException) -> None:
+    status = err.status if isinstance(err, PlaylistFetchError) else None
+    if isinstance(status, int):
+        _LOGGER.warning(
+            "Lecture TV dans Home Assistant échouée à l'étape %s (HTTP %s, %s)",
+            step,
+            status,
+            type(err).__name__,
+        )
+        return
     _LOGGER.warning(
         "Lecture TV dans Home Assistant échouée à l'étape %s (%s)",
         step,
@@ -162,7 +180,8 @@ def is_allowed_tv_source(source: str, host: str) -> bool:
     query = parse_qs(parsed.query)
     if parsed.path == STREAM_PATH:
         allowed = {host.casefold(), PLAYLIST_FALLBACK_HOST}
-        if source_host not in allowed:
+        # La playlist officielle peut publier fbxtv_pub sur l'adresse locale de la box.
+        if source_host not in allowed and not _is_private_host(source_host):
             return False
         service = query.get("service", [""])[0]
         if not service.isdigit():
@@ -229,12 +248,12 @@ def _channel_aliases(channel_id: str) -> set[str]:
     return {alias for alias in aliases if alias}
 
 
-def match_playlist_channel(
+def match_playlist_channels(
     channels: list[PlaylistChannel], channel_id: str
-) -> PlaylistChannel | None:
-    """Associe un channel_id Homexa à une entrée de playlist (SD d'abord)."""
+) -> list[PlaylistChannel]:
+    """Entrées playlist de la chaîne, IPTV fbxtv_pub d'abord, TNT fbxdvb en dernier."""
     if channel_id not in ALL_CHANNELS:
-        return None
+        return []
     number = FREEBOX_CHANNEL_NUMBERS.get(channel_id)
     aliases = _channel_aliases(channel_id)
     ranked: list[tuple[int, int, int, PlaylistChannel]] = []
@@ -247,10 +266,23 @@ def match_playlist_channel(
         item_alias = _normalize_name(item.name)
         if item_alias and item_alias in aliases:
             ranked.append((1, source_rank, flavour_rank, item))
-    if not ranked:
-        return None
     ranked.sort(key=lambda row: (row[0], row[1], row[2]))
-    return ranked[0][3]
+    ordered: list[PlaylistChannel] = []
+    seen: set[str] = set()
+    for _match, _source, _flavour, item in ranked:
+        if item.source in seen:
+            continue
+        seen.add(item.source)
+        ordered.append(item)
+    return ordered
+
+
+def match_playlist_channel(
+    channels: list[PlaylistChannel], channel_id: str
+) -> PlaylistChannel | None:
+    """Associe un channel_id Homexa à une entrée de playlist (IPTV SD d'abord)."""
+    matched = match_playlist_channels(channels, channel_id)
+    return matched[0] if matched else None
 
 
 def _entry_for_playback(hass: HomeAssistant) -> tuple[str, str] | None:
@@ -273,16 +305,20 @@ async def _async_fetch_playlist_from_host(hass: HomeAssistant, host: str) -> str
     session = async_get_clientsession(hass)
     url = playlist_http_url(host)
     async with asyncio.timeout(_PLAYLIST_TIMEOUT):
-        response = await session.get(url)
+        response = await session.get(url, allow_redirects=True)
         try:
-            if response.status != 200:
-                raise RuntimeError("playlist_unavailable")
+            status = response.status
+            if status != 200:
+                raise PlaylistFetchError(status)
             text = await response.text()
         finally:
             response.release()
-    if not isinstance(text, str) or "#EXTM3U" not in text:
-        raise RuntimeError("playlist_unavailable")
-    return text
+    if not isinstance(text, str):
+        raise PlaylistFetchError(200)
+    cleaned = text.lstrip("\ufeff").strip()
+    if "#EXTM3U" not in cleaned:
+        raise PlaylistFetchError(200)
+    return cleaned
 
 
 async def async_fetch_playlist(hass: HomeAssistant, host: str) -> str:
@@ -334,8 +370,8 @@ async def async_start_tv_stream(hass: HomeAssistant, channel_id: str) -> dict[st
         _log_step_failure("playlist", err)
         raise TvStreamError("playlist", "Playlist TV Freebox indisponible") from err
     playlist = parse_playlist(playlist_text, host)
-    matched = match_playlist_channel(playlist, channel_id)
-    if matched is None:
+    candidates = match_playlist_channels(playlist, channel_id)
+    if not candidates:
         _LOGGER.warning(
             "Lecture TV dans Home Assistant : aucune entrée playlist pour la chaîne demandée"
         )
@@ -353,36 +389,59 @@ async def async_start_tv_stream(hass: HomeAssistant, channel_id: str) -> dict[st
 
     await async_stop_tv_stream(hass)
     # La passerelle RTSP Freebox refuse souvent le TCP interleaved (461).
-    # UDP est le transport qui ouvre réellement fbxtv_pub.
-    try:
-        stream = create_stream(
-            hass,
-            matched.source,
-            {CONF_RTSP_TRANSPORT: "udp"},
-            _TvStreamSettings(),
-            stream_label=f"freebox_homexa_tv_{channel_id}",
+    # UDP est le transport qui ouvre réellement fbxtv_pub. TCP n'est tenté
+    # que si UDP n'a pas produit de HLS.
+    tried_tnt = False
+    tried_iptv = False
+    for candidate in candidates:
+        tnt = TNT_STREAM_PATH in candidate.source
+        tried_tnt = tried_tnt or tnt
+        tried_iptv = tried_iptv or not tnt
+        transports = ("udp",) if tnt else ("udp", "tcp")
+        timeout = _TNT_HLS_READY_TIMEOUT if tnt else _HLS_READY_TIMEOUT
+        for transport in transports:
+            stream = None
+            try:
+                stream = create_stream(
+                    hass,
+                    candidate.source,
+                    {CONF_RTSP_TRANSPORT: transport},
+                    _TvStreamSettings(),
+                    stream_label=f"freebox_homexa_tv_{channel_id}",
+                )
+                provider = stream.add_provider(HLS_PROVIDER)
+                await stream.start()
+                ready = False
+                try:
+                    async with asyncio.timeout(timeout):
+                        ready = bool(await provider.recv())
+                except TimeoutError:
+                    ready = False
+                if ready:
+                    url = stream.endpoint_url(HLS_PROVIDER)
+                    hass.data.setdefault(DOMAIN, {})[DATA_TV_STREAM] = _ActiveStream(
+                        channel_id, stream
+                    )
+                    _LOGGER.debug("Flux TV Home Assistant démarré pour une chaîne")
+                    label = ALL_CHANNELS[channel_id]
+                    return {"url": url, "channel_id": channel_id, "channel_name": label}
+                await stream.stop()
+            except Exception as err:
+                _log_step_failure("stream", err)
+                stop = getattr(stream, "stop", None)
+                if callable(stop):
+                    await stop()
+    if tried_iptv:
+        raise TvStreamError(
+            "hls",
+            "Home Assistant n'a pas pu convertir ce flux TV en HLS. Le codec audio ou les horodatages ne sont pas pris en charge.",
         )
-        provider = stream.add_provider(HLS_PROVIDER)
-        await stream.start()
-        ready = False
-        try:
-            async with asyncio.timeout(_HLS_READY_TIMEOUT):
-                ready = bool(await provider.recv())
-        except TimeoutError:
-            ready = False
-        if not ready:
-            await stream.stop()
-            raise TvStreamError("hls", "Flux HLS indisponible")
-        url = stream.endpoint_url(HLS_PROVIDER)
-    except TvStreamError:
-        raise
-    except Exception as err:
-        _log_step_failure("stream", err)
-        raise TvStreamError("stream", "Flux TV indisponible") from err
-    hass.data.setdefault(DOMAIN, {})[DATA_TV_STREAM] = _ActiveStream(channel_id, stream)
-    _LOGGER.debug("Flux TV Home Assistant démarré pour une chaîne")
-    label = ALL_CHANNELS[channel_id]
-    return {"url": url, "channel_id": channel_id, "channel_name": label}
+    if tried_tnt:
+        raise TvStreamError(
+            "hls",
+            "Le tuner TNT du Player ne répond pas. Cette chaîne n'a pas de flux IPTV Freebox utilisable.",
+        )
+    raise TvStreamError("hls", "Flux HLS indisponible")
 
 
 def _message_id(msg: dict[str, object]) -> int:

@@ -141,6 +141,8 @@ CONF_TNT_CHANNELS_BELGIQUE = "tnt_channels_belgique"
 # Clé TMDB personnelle : stockée dès maintenant, utilisée pour les affiches.
 # Aucune clé par défaut n'est fournie.
 CONF_TMDB_API_KEY = "tnt_tmdb_api_key"
+# Lecture TV dans Home Assistant (carrousel). Désactivée par défaut.
+CONF_TV_HA_PLAYBACK = "tv_ha_playback"
 
 
 def selected_channels(options: Mapping[str, object]) -> list[str]:
@@ -207,5 +209,5 @@ CHANNEL_ORDER = {
 }
 
 # Version de la carte homexa-tnt-card.js (doit correspondre à CARD_VERSION du JS)
-TNT_CARD_VERSION = "3.0.8-homexa.2"
+TNT_CARD_VERSION = "3.0.8-homexa.3"
 TNT_CARD_FILENAME = "homexa-tnt-card.js"

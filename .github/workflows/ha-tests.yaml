@@ -34,6 +34,7 @@ jobs:
           node tests/phone_card.cjs
           node tests/server_card.cjs
           node tests/panel.cjs
+          node tests/tnt_tv_playback.cjs
       - name: Quality Scale inventory validation
         run: python -B tests/validate_quality_scale.py
       - name: HA tests (device network blocked by test plugin)

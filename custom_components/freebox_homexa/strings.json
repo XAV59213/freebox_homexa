@@ -137,7 +137,11 @@
         "data": {
           "tnt_channels_france": "French channels (TNT + extra)",
           "tnt_channels_belgique": "Belgian channels (RTBF)",
-          "tnt_tmdb_api_key": "Personal TMDB API key (optional)"
+          "tnt_tmdb_api_key": "Personal TMDB API key (optional)",
+          "tv_ha_playback": "Watch TV in Home Assistant"
+        },
+        "data_description": {
+          "tv_ha_playback": "Off by default. Adds a choice on each TV carousel channel to watch it in Home Assistant. Home Assistant must be on the Freebox local network. Protected channels may stay unavailable."
         }
       },
       "profiles": {

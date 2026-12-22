@@ -1,0 +1,301 @@
+"""TV playback in Home Assistant: playlist parsing, opt-in, mocked stream."""
+from unittest.mock import AsyncMock, MagicMock, patch
+
+import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.freebox_homexa.tv_stream import (
+    CONF_TV_HA_PLAYBACK,
+    async_start_tv_stream,
+    async_stop_tv_stream,
+    is_allowed_tv_source,
+    match_playlist_channel,
+    parse_playlist,
+    playback_available,
+    sanitize_freebox_host,
+    tv_ha_playback_enabled,
+)
+
+HOST = "freebox.test"
+PLAYLIST = """#EXTM3U
+#EXTINF:0,1 - TF1 HD
+rtsp://mafreebox.freebox.fr/fbxtv_pub/stream?namespace=1&service=201&flavour=hd
+#EXTINF:0,1 - TF1
+rtsp://mafreebox.freebox.fr/fbxtv_pub/stream?namespace=1&service=201&flavour=sd
+#EXTINF:0,2 - France 2
+rtsp://freebox.test/fbxtv_pub/stream?namespace=1&service=202&flavour=sd
+#EXTINF:0,10001 - Europe 1
+#EXTVLCOPT:no-video
+rtsp://mafreebox.freebox.fr/fbxtv_pub/stream?namespace=1&service=100001
+#EXTINF:0,Bad
+rtsp://evil.test/fbxtv_pub/stream?namespace=1&service=201&flavour=sd
+#EXTINF:0,Also bad
+http://freebox.test/freeboxtv/playlist.m3u
+"""
+
+
+def test_option_is_opt_in_and_host_is_sanitized():
+    assert tv_ha_playback_enabled({}) is False
+    assert tv_ha_playback_enabled({CONF_TV_HA_PLAYBACK: False}) is False
+    assert tv_ha_playback_enabled({CONF_TV_HA_PLAYBACK: True}) is True
+    assert sanitize_freebox_host("freebox.test") == "freebox.test"
+    assert sanitize_freebox_host("http://freebox.test") is None
+    assert sanitize_freebox_host("freebox.test/path") is None
+    assert sanitize_freebox_host("") is None
+
+
+def test_playlist_keeps_official_tv_sources_and_prefers_sd():
+    channels = parse_playlist(PLAYLIST, HOST)
+    assert [item.flavour for item in channels] == ["hd", "sd", "sd"]
+    tf1 = match_playlist_channel(channels, "TF1.fr")
+    assert tf1 is not None
+    assert tf1.flavour == "sd"
+    france2 = match_playlist_channel(channels, "France2.fr")
+    assert france2 is not None
+    assert france2.number == 2
+    assert match_playlist_channel(channels, "Unknown.fr") is None
+    assert is_allowed_tv_source(
+        "rtsp://mafreebox.freebox.fr/fbxtv_pub/stream?namespace=1&service=201&flavour=sd",
+        HOST,
+    )
+    assert not is_allowed_tv_source(
+        "rtsp://evil.test/fbxtv_pub/stream?namespace=1&service=201&flavour=sd",
+        HOST,
+    )
+
+
+async def test_info_and_start_require_opt_in(hass, hass_ws_client):
+    from custom_components.freebox_homexa.tv_stream import async_register_tv_stream_websocket
+
+    entry = MockConfigEntry(
+        domain="freebox_homexa",
+        data={"host": HOST},
+        options={},
+    )
+    entry.add_to_hass(hass)
+    async_register_tv_stream_websocket(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "freebox_homexa/tv_stream_info"})
+    response = await client.receive_json()
+    assert response["result"] == {"enabled": False}
+    await client.send_json_auto_id(
+        {"type": "freebox_homexa/tv_stream_start", "channel_id": "TF1.fr"}
+    )
+    refused = await client.receive_json()
+    assert refused["success"] is False
+    assert refused["error"]["code"] == "not_allowed"
+    assert playback_available(hass) is False
+
+
+async def test_start_uses_mocked_playlist_and_stream(hass, hass_ws_client, caplog):
+    from custom_components.freebox_homexa.tv_stream import async_register_tv_stream_websocket
+
+    entry = MockConfigEntry(
+        domain="freebox_homexa",
+        data={"host": HOST},
+        options={CONF_TV_HA_PLAYBACK: True},
+    )
+    entry.add_to_hass(hass)
+    async_register_tv_stream_websocket(hass)
+
+    stream = MagicMock()
+    stream.start = AsyncMock()
+    stream.stop = AsyncMock()
+    stream.endpoint_url.return_value = "/api/hls/synthetic-token/master_playlist.m3u8"
+
+    with (
+        patch(
+            "custom_components.freebox_homexa.tv_stream.async_fetch_playlist",
+            new=AsyncMock(return_value=PLAYLIST),
+        ),
+        patch(
+            "custom_components.freebox_homexa.tv_stream._async_ensure_stream_component",
+            new=AsyncMock(),
+        ),
+        patch(
+            "homeassistant.components.stream.create_stream",
+            return_value=stream,
+        ) as create_stream,
+    ):
+        client = await hass_ws_client(hass)
+        await client.send_json_auto_id({"type": "freebox_homexa/tv_stream_info"})
+        info = await client.receive_json()
+        assert info["result"]["enabled"] is True
+        await client.send_json_auto_id(
+            {"type": "freebox_homexa/tv_stream_start", "channel_id": "TF1.fr"}
+        )
+        started = await client.receive_json()
+        assert started["success"] is True
+        assert started["result"]["channel_id"] == "TF1.fr"
+        assert started["result"]["url"].startswith("/api/hls/")
+        create_stream.assert_called_once()
+        source = create_stream.call_args.args[1]
+        assert "flavour=sd" in source
+        await client.send_json_auto_id({"type": "freebox_homexa/tv_stream_stop"})
+        stopped = await client.receive_json()
+        assert stopped["result"] == {"stopped": True}
+        stream.stop.assert_awaited()
+
+    joined = " ".join(
+        record.getMessage()
+        for record in caplog.records
+        if record.name.startswith("custom_components.freebox_homexa")
+    )
+    assert "rtsp://" not in joined
+    assert "mafreebox" not in joined
+    assert "/api/hls/" not in joined
+
+
+async def test_start_unknown_channel_and_fetch_errors(hass):
+    entry = MockConfigEntry(
+        domain="freebox_homexa",
+        data={"host": HOST},
+        options={CONF_TV_HA_PLAYBACK: True},
+    )
+    entry.add_to_hass(hass)
+    with pytest.raises(ValueError):
+        await async_start_tv_stream(hass, "Nope.fr")
+    with patch(
+        "custom_components.freebox_homexa.tv_stream.async_fetch_playlist",
+        new=AsyncMock(return_value=PLAYLIST),
+    ):
+        with pytest.raises(LookupError):
+            await async_start_tv_stream(hass, "M6.fr")
+    await async_stop_tv_stream(hass)
+
+
+async def test_tnt_options_store_opt_in_flag(hass):
+    from homeassistant.data_entry_flow import FlowResultType
+
+    entry = MockConfigEntry(
+        domain="freebox_homexa",
+        data={"host": HOST},
+        options={"tnt_channels": ["TF1.fr"], "home_poll_interval": 20},
+    )
+    entry.add_to_hass(hass)
+    with patch.object(hass.config_entries, "async_reload", new=AsyncMock(return_value=True)):
+        result = await hass.config_entries.options.async_init(entry.entry_id)
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"], {"next_step_id": "tnt"}
+        )
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"],
+            {
+                "tnt_channels_france": ["TF1.fr"],
+                "tnt_channels_belgique": [],
+                "tv_ha_playback": True,
+            },
+        )
+        await hass.async_block_till_done()
+    assert result["type"] == FlowResultType.CREATE_ENTRY
+    assert entry.options["tv_ha_playback"] is True
+    assert entry.options["home_poll_interval"] == 20
+
+
+def test_playlist_parser_edge_cases_and_source_guards():
+    from custom_components.freebox_homexa.tv_stream import playlist_http_url
+
+    assert playlist_http_url(HOST).endswith("/freeboxtv/playlist.m3u")
+    messy = (
+        "#EXTM3U\n"
+        "\n"
+        "#EXTINF:0\n"
+        "rtsp://freebox.test/fbxtv_pub/stream?namespace=1&service=203&flavour=ld\n"
+        "#EXTINF:0,4 - Canal+\n"
+        "#EXTVLCOPT:no-video\n"
+        "rtsp://freebox.test/fbxtv_pub/stream?namespace=1&service=204&flavour=sd\n"
+        "#EXTINF:0,Name only HD\n"
+        "rtsp://user:pass@freebox.test/fbxtv_pub/stream?namespace=1&service=205&flavour=sd\n"
+        "rtsp://freebox.test/other?service=1\n"
+        "rtsp://freebox.test/fbxtv_pub/stream?namespace=1&service=abc&flavour=sd\n"
+        "rtsp://freebox.test/fbxtv_pub/stream?namespace=1&service=206&flavour=xx\n"
+        "#EXTINF:0,M6 (bas débit)\n"
+        "rtsp://freebox.test/fbxtv_pub/stream?namespace=1&service=207\n"
+    )
+    channels = parse_playlist(messy, HOST)
+    assert any(item.flavour == "ld" for item in channels)
+    assert match_playlist_channel(channels, "M6.fr") is not None
+    assert not is_allowed_tv_source("rtsp://freebox.test/fbxtv_pub/stream", HOST)
+    assert sanitize_freebox_host("bad host") is None
+
+
+async def test_playback_unavailable_when_host_invalid(hass):
+    entry = MockConfigEntry(
+        domain="freebox_homexa",
+        data={"host": "bad host"},
+        options={CONF_TV_HA_PLAYBACK: True},
+    )
+    entry.add_to_hass(hass)
+    assert playback_available(hass) is False
+
+
+async def test_fetch_playlist_and_stream_setup_paths(hass):
+    from custom_components.freebox_homexa import tv_stream
+
+    class _Resp:
+        def __init__(self, status, text):
+            self.status = status
+            self._text = text
+
+        async def text(self):
+            return self._text
+
+        def release(self):
+            return None
+
+    class _Session:
+        def __init__(self, response):
+            self._response = response
+
+        async def get(self, url):
+            assert url.startswith("http://")
+            return self._response
+
+    with patch.object(tv_stream, "async_get_clientsession", return_value=_Session(_Resp(200, PLAYLIST))):
+        assert "#EXTM3U" in await tv_stream.async_fetch_playlist(hass, HOST)
+    with patch.object(tv_stream, "async_get_clientsession", return_value=_Session(_Resp(404, ""))):
+        with pytest.raises(RuntimeError):
+            await tv_stream.async_fetch_playlist(hass, HOST)
+    with patch.object(tv_stream, "async_get_clientsession", return_value=_Session(_Resp(200, "nope"))):
+        with pytest.raises(RuntimeError):
+            await tv_stream.async_fetch_playlist(hass, HOST)
+
+    hass.config.components.add("stream")
+    await tv_stream._async_ensure_stream_component(hass)
+    hass.config.components.remove("stream")
+    with patch.object(tv_stream, "async_setup_component", new=AsyncMock(return_value=False)):
+        with pytest.raises(RuntimeError):
+            await tv_stream._async_ensure_stream_component(hass)
+    with patch.object(tv_stream, "async_setup_component", new=AsyncMock(return_value=True)):
+        await tv_stream._async_ensure_stream_component(hass)
+
+
+async def test_websocket_start_error_paths(hass, hass_ws_client):
+    from custom_components.freebox_homexa.tv_stream import async_register_tv_stream_websocket
+
+    entry = MockConfigEntry(
+        domain="freebox_homexa",
+        data={"host": HOST},
+        options={CONF_TV_HA_PLAYBACK: True},
+    )
+    entry.add_to_hass(hass)
+    async_register_tv_stream_websocket(hass)
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "freebox_homexa/tv_stream_start", "channel_id": ""})
+    empty = await client.receive_json()
+    assert empty["success"] is False
+    await client.send_json_auto_id(
+        {"type": "freebox_homexa/tv_stream_start", "channel_id": "Nope.fr"}
+    )
+    missing = await client.receive_json()
+    assert missing["error"]["code"] == "not_found"
+    with patch(
+        "custom_components.freebox_homexa.tv_stream.async_fetch_playlist",
+        new=AsyncMock(side_effect=RuntimeError("playlist_unavailable")),
+    ):
+        await client.send_json_auto_id(
+            {"type": "freebox_homexa/tv_stream_start", "channel_id": "TF1.fr"}
+        )
+        failed = await client.receive_json()
+        assert failed["error"]["code"] == "home_assistant_error"
+    await async_stop_tv_stream(hass)

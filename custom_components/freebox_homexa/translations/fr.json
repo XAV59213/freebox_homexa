@@ -137,7 +137,11 @@
         "data": {
           "tnt_channels_france": "Chaînes françaises (TNT + supplémentaires)",
           "tnt_channels_belgique": "Chaînes belges (RTBF)",
-          "tnt_tmdb_api_key": "Clé API TMDB personnelle (facultatif)"
+          "tnt_tmdb_api_key": "Clé API TMDB personnelle (facultatif)",
+          "tv_ha_playback": "Lire la TV dans Home Assistant"
+        },
+        "data_description": {
+          "tv_ha_playback": "Désactivé par défaut. Ajoute sur chaque chaîne du carrousel TV le choix de la lire dans Home Assistant. Home Assistant doit être sur le réseau local de la Freebox. Les chaînes protégées peuvent rester indisponibles."
         }
       },
       "profiles": {

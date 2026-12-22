@@ -34,6 +34,7 @@ Une entrée peut être modifiée sans tout supprimer via **Reconfigurer** (même
 | **Chaînes françaises (TNT + supplémentaires)** | `tnt_channels_france` | Sélection des chaînes françaises suivies. Les capteurs des chaînes décochées sont supprimés. |
 | **Chaînes belges (RTBF)** | `tnt_channels_belgique` | Sélection des chaînes belges suivies. |
 | **Clé API TMDB personnelle (facultatif)** | `tnt_tmdb_api_key` | Permet de récupérer les affiches de programmes. Sans clé personnelle, aucune affiche n’est téléchargée (aucune clé partagée n’est fournie). |
+| **Lire la TV dans Home Assistant** | `tv_ha_playback` | **Désactivé par défaut.** Ajoute sur le carrousel TV le choix de lire la chaîne dans Home Assistant (HLS via le composant stream). Home Assistant doit être sur le réseau local de la Freebox. |
 
 ## 4. Profils de rappel TV (`profiles` / `add_profile`)
 

@@ -137,7 +137,11 @@
         "data": {
           "tnt_channels_france": "Französische Sender (TNT + weitere)",
           "tnt_channels_belgique": "Belgische Sender (RTBF)",
-          "tnt_tmdb_api_key": "Persönlicher TMDB-API-Schlüssel (optional)"
+          "tnt_tmdb_api_key": "Persönlicher TMDB-API-Schlüssel (optional)",
+          "tv_ha_playback": "TV in Home Assistant ansehen"
+        },
+        "data_description": {
+          "tv_ha_playback": "Standardmäßig aus. Fügt im TV-Karussell für jeden Sender die Wiedergabe in Home Assistant hinzu. Home Assistant muss im lokalen Freebox-Netz sein. Geschützte Sender können fehlen."
         }
       },
       "profiles": {

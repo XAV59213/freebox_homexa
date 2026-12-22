@@ -55,7 +55,7 @@ function _tntSwitchRow(label, sw, padding) {
 
 
 
-const CARD_VERSION = "3.0.8-homexa.2";
+const CARD_VERSION = "3.0.8-homexa.3";
 
 // Numéros Freebox (LCN) — alignés sur FREEBOX_CHANNEL_NUMBERS Python.
 const FREEBOX_CHANNEL_NUMBERS = {
@@ -91,7 +91,22 @@ const FREEBOX_CHANNEL_NUMBERS = {
     ".carousel { display: flex; gap: 12px; overflow-x: auto; overflow-y: hidden; padding: 2px 2px 2px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }",
     ".carousel::-webkit-scrollbar { display: none; }",
     ".carousel { scrollbar-width: none; }",
-    ".poster-card { position: relative; flex: 0 0 calc((100% - (var(--tntfr-columns, 2) - 1) * 12px) / var(--tntfr-columns, 2)); width: calc((100% - (var(--tntfr-columns, 2) - 1) * 12px) / var(--tntfr-columns, 2)); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; border: none; padding: 0; margin: 0; cursor: pointer; scroll-snap-align: start; background: none; transition: transform 0.15s ease; font-family: inherit; -webkit-tap-highlight-color: transparent; }",
+    ".poster-tile { flex: 0 0 calc((100% - (var(--tntfr-columns, 2) - 1) * 12px) / var(--tntfr-columns, 2)); width: calc((100% - (var(--tntfr-columns, 2) - 1) * 12px) / var(--tntfr-columns, 2)); display: flex; flex-direction: column; gap: 8px; scroll-snap-align: start; min-width: 0; }",
+    ".poster-card { position: relative; width: 100%; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; border: none; padding: 0; margin: 0; cursor: pointer; background: none; transition: transform 0.15s ease; font-family: inherit; -webkit-tap-highlight-color: transparent; }",
+    ".poster-watch { display: flex; flex-direction: column; gap: 6px; }",
+    ".poster-watch-btn { border: none; border-radius: 10px; padding: 8px 10px; font-family: inherit; font-size: 0.72em; font-weight: 700; line-height: 1.25; cursor: pointer; text-align: center; }",
+    ".poster-watch-btn.player { background: var(--secondary-background-color, #2a2a2a); color: var(--primary-text-color); }",
+    ".poster-watch-btn.ha { background: var(--primary-color, #3f6fe0); color: #fff; }",
+    ".poster-watch-btn:active { transform: scale(0.98); }",
+    ".tv-player-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: flex; align-items: center; justify-content: center; z-index: 1100; padding: 16px; }",
+    ".tv-player-overlay[hidden] { display: none; }",
+    ".tv-player-dialog { background: var(--card-background-color, #fff); color: var(--primary-text-color); border-radius: 16px; width: min(920px, 100%); max-height: 92vh; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 18px 48px rgba(0,0,0,0.45); }",
+    ".tv-player-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; }",
+    ".tv-player-title { font-weight: 700; font-size: 1em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }",
+    ".tv-player-close { border: none; background: var(--secondary-background-color, #2a2a2a); color: var(--primary-text-color); width: 36px; height: 36px; border-radius: 50%; cursor: pointer; font-size: 1.3em; line-height: 1; }",
+    ".tv-player-video { width: 100%; background: #000; aspect-ratio: 16 / 9; }",
+    ".tv-player-status { padding: 10px 16px 14px; font-size: 0.85em; opacity: 0.85; }",
+    ".tv-player-status[hidden] { display: none; }",
     ".poster-card:active { transform: scale(0.97); }",
     ".poster-card:disabled { cursor: default; opacity: 0.55; }",
     ".poster-image-wrap { position: relative; width: 100%; aspect-ratio: 2 / 3; overflow: hidden; flex-shrink: 0; border-radius: 18px; box-shadow: 0 8px 20px rgba(0,0,0,0.35); }",
@@ -458,6 +473,7 @@ var SLOT_DEFS = [
     
       if (firstHass) {
         loadBackendChannelOrder(this);
+        this._loadTvHaPlayback();
       }
     }
 
@@ -633,6 +649,24 @@ var SLOT_DEFS = [
         "</div>";
       this.appendChild(overlay);
 
+      var playerOverlay = document.createElement("div");
+      playerOverlay.className = "tv-player-overlay";
+      playerOverlay.hidden = true;
+      playerOverlay.innerHTML =
+        "<div class=\"tv-player-dialog\" role=\"dialog\" aria-modal=\"true\">" +
+        "<div class=\"tv-player-head\"><div class=\"tv-player-title\"></div>" +
+        "<button type=\"button\" class=\"tv-player-close\" aria-label=\"Fermer\">×</button></div>" +
+        "<video class=\"tv-player-video\" controls playsinline></video>" +
+        "<div class=\"tv-player-status\" hidden></div>" +
+        "</div>";
+      this.appendChild(playerOverlay);
+      playerOverlay.addEventListener("click", function (e) {
+        if (e.target === playerOverlay) self._closeTvPlayer();
+      });
+      playerOverlay.querySelector(".tv-player-close").addEventListener("click", function () {
+        self._closeTvPlayer();
+      });
+
       overlay.addEventListener("click", function (e) {
         if (e.target === overlay) self._closeModal();
       });
@@ -661,7 +695,11 @@ var SLOT_DEFS = [
         modalNotifyBtns: overlay.querySelectorAll(".modal-notify-btn"),
         modalNotifyCancelBtn: overlay.querySelector(".modal-notify-cancel-btn"),
         modalNotifyStatus: overlay.querySelector(".modal-notify-status"),
-        modalNotifyProfile: overlay.querySelector(".modal-notify-profile")
+        modalNotifyProfile: overlay.querySelector(".modal-notify-profile"),
+        playerOverlay: playerOverlay,
+        playerTitle: playerOverlay.querySelector(".tv-player-title"),
+        playerVideo: playerOverlay.querySelector(".tv-player-video"),
+        playerStatus: playerOverlay.querySelector(".tv-player-status")
       };
       this._built = true;
       this._activeReminders = {};
@@ -779,7 +817,7 @@ var SLOT_DEFS = [
       var favoritesOnly = this._view === "favorites";
 
       var carIds = this._resolveEntities(favoritesOnly);
-      var carSig = favoritesOnly + "|" + carIds.map(function (id) {
+      var carSig = favoritesOnly + "|" + (this._tvHaEnabled ? "ha1" : "ha0") + "|" + carIds.map(function (id) {
         var st = hass.states[id];
         return id + ":" + (st ? st.last_changed + ":" + JSON.stringify(st.attributes) : "");
       }).join("|");
@@ -1013,7 +1051,203 @@ if (progDate) metaParts.push(progDate);
         self._openModal(channelLabel, prog, channelId);
       });
 
-      return btn;
+      var tile = document.createElement("div");
+      tile.className = "poster-tile";
+      tile.appendChild(btn);
+      if (self._tvHaEnabled) {
+        tile.appendChild(self._buildWatchActions(channelLabel, channelId));
+      }
+      return tile;
+    }
+
+    _buildWatchActions(channelLabel, channelId) {
+      var self = this;
+      var row = document.createElement("div");
+      row.className = "poster-watch";
+      if (this._canZapChannel(channelId, null)) {
+        var playerBtn = document.createElement("button");
+        playerBtn.type = "button";
+        playerBtn.className = "poster-watch-btn player";
+        playerBtn.textContent = "Lire sur le Freebox Player";
+        playerBtn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          self._zapToChannel(channelId, channelLabel, null);
+        });
+        row.appendChild(playerBtn);
+      }
+      var haBtn = document.createElement("button");
+      haBtn.type = "button";
+      haBtn.className = "poster-watch-btn ha";
+      haBtn.textContent = "Lire dans Home Assistant";
+      haBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        self._playInHomeAssistant(channelId, channelLabel);
+      });
+      row.appendChild(haBtn);
+      return row;
+    }
+
+    async _loadTvHaPlayback() {
+      if (!this._hass || !this._hass.connection) return;
+      try {
+        var result = await this._hass.connection.sendMessagePromise({
+          type: "freebox_homexa/tv_stream_info"
+        });
+        var enabled = !!(result && result.enabled);
+        if (this._tvHaEnabled !== enabled) {
+          this._tvHaEnabled = enabled;
+          this._carouselSig = null;
+          this._render();
+        }
+      } catch (err) {
+        this._tvHaEnabled = false;
+      }
+    }
+
+    _tvPlayerUrl(path) {
+      if (this._hass && typeof this._hass.hassUrl === "function") {
+        return this._hass.hassUrl(path);
+      }
+      return path;
+    }
+
+    _setTvPlayerStatus(text) {
+      var status = this._els && this._els.playerStatus;
+      if (!status) return;
+      status.hidden = !text;
+      status.textContent = text || "";
+    }
+
+    async _playInHomeAssistant(channelId, channelLabel) {
+      if (!this._hass || !this._hass.connection || !channelId) return;
+      this._ensureDom();
+      this._els.playerTitle.textContent = channelLabel || "TV";
+      this._els.playerOverlay.hidden = false;
+      this._setTvPlayerStatus("Démarrage du flux…");
+      this._stopTvPlayerMedia();
+      try {
+        var result = await this._hass.connection.sendMessagePromise({
+          type: "freebox_homexa/tv_stream_start",
+          channel_id: channelId
+        });
+        var url = result && result.url;
+        if (!url) throw new Error("missing");
+        await this._attachTvPlayer(this._tvPlayerUrl(url));
+        this._setTvPlayerStatus("");
+      } catch (err) {
+        this._setTvPlayerStatus("Lecture impossible. Vérifiez le réseau local Freebox et les chaînes protégées.");
+      }
+    }
+
+    _stopTvPlayerMedia() {
+      var video = this._els && this._els.playerVideo;
+      if (this._tvHlsTimer) {
+        clearTimeout(this._tvHlsTimer);
+        this._tvHlsTimer = null;
+      }
+      this._tvHlsAbort = true;
+      if (!video) return;
+      try { video.pause(); } catch (err) {}
+      video.removeAttribute("src");
+      video.load();
+    }
+
+    async _attachTvPlayer(url) {
+      var video = this._els.playerVideo;
+      this._tvHlsAbort = false;
+      if (video.canPlayType("application/vnd.apple.mpegurl")) {
+        video.src = url;
+        try { await video.play(); } catch (err) {}
+        return;
+      }
+      await this._playFmp4Hls(video, url);
+    }
+
+    async _playFmp4Hls(video, masterUrl) {
+      var self = this;
+      if (!window.MediaSource || !window.MediaSource.isTypeSupported) {
+        video.src = masterUrl;
+        return;
+      }
+      var masterText = await (await fetch(masterUrl)).text();
+      var playlistRef = "playlist.m3u8";
+      var codecs = 'video/mp4; codecs="avc1.42E01E, mp4a.40.2"';
+      masterText.split("\n").forEach(function (line) {
+        if (line.indexOf("CODECS=") !== -1) {
+          var match = /CODECS="([^"]+)"/.exec(line);
+          if (match) codecs = 'video/mp4; codecs="' + match[1] + '"';
+        } else if (line && line.charAt(0) !== "#") {
+          playlistRef = line.trim();
+        }
+      });
+      var playlistUrl = new URL(playlistRef, masterUrl).toString();
+      if (!window.MediaSource.isTypeSupported(codecs)) {
+        codecs = 'video/mp4; codecs="avc1.42E01E, mp4a.40.2"';
+      }
+      var mediaSource = new MediaSource();
+      video.src = URL.createObjectURL(mediaSource);
+      await new Promise(function (resolve) {
+        mediaSource.addEventListener("sourceopen", resolve, { once: true });
+      });
+      var sourceBuffer = mediaSource.addSourceBuffer(codecs);
+      var seen = {};
+      var initDone = false;
+      async function appendBytes(buffer) {
+        if (self._tvHlsAbort) return;
+        await new Promise(function (resolve, reject) {
+          function done() {
+            sourceBuffer.removeEventListener("updateend", done);
+            sourceBuffer.removeEventListener("error", fail);
+            resolve();
+          }
+          function fail() {
+            sourceBuffer.removeEventListener("updateend", done);
+            sourceBuffer.removeEventListener("error", fail);
+            reject(new Error("buffer"));
+          }
+          sourceBuffer.addEventListener("updateend", done);
+          sourceBuffer.addEventListener("error", fail);
+          sourceBuffer.appendBuffer(buffer);
+        });
+      }
+      async function pump() {
+        if (self._tvHlsAbort) return;
+        var text = await (await fetch(playlistUrl)).text();
+        var base = playlistUrl;
+        if (!initDone) {
+          var mapMatch = /URI="([^"]+)"/.exec(text);
+          if (mapMatch) {
+            var initUrl = new URL(mapMatch[1], base).toString();
+            await appendBytes(await (await fetch(initUrl)).arrayBuffer());
+            initDone = true;
+          }
+        }
+        var lines = text.split("\n");
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].trim();
+          if (!line || line.charAt(0) === "#") continue;
+          if (seen[line]) continue;
+          seen[line] = true;
+          var segUrl = new URL(line, base).toString();
+          await appendBytes(await (await fetch(segUrl)).arrayBuffer());
+        }
+        if (!self._tvHlsAbort) {
+          try { await video.play(); } catch (err) {}
+          self._tvHlsTimer = setTimeout(pump, 1000);
+        }
+      }
+      await pump();
+    }
+
+    async _closeTvPlayer() {
+      this._stopTvPlayerMedia();
+      if (this._els && this._els.playerOverlay) this._els.playerOverlay.hidden = true;
+      this._setTvPlayerStatus("");
+      if (this._hass && this._hass.connection) {
+        try {
+          await this._hass.connection.sendMessagePromise({ type: "freebox_homexa/tv_stream_stop" });
+        } catch (err) {}
+      }
     }
 
     _buildCarouselWrap(carousel) {
@@ -2239,6 +2473,10 @@ if (progDate) metaParts.push(progDate);
     connectedCallback() {
       this._render();
       this._checkVersion();
+    }
+
+    disconnectedCallback() {
+      this._closeTvPlayer();
     }
 
     async _checkVersion() {

@@ -1,8 +1,11 @@
 # Changelog
 
-## 28.8.121 — 2026-12-22
+## 28.8.122 — 2026-12-22
 
 - Carrousel TV (carte Homexa TNT et onglet TV du panneau) : choix par chaîne entre « Lire sur le Freebox Player » et « Lire dans Home Assistant ». La lecture dans HA est désactivée par défaut (`tv_ha_playback`). Home Assistant relaie le flux RTSP officiel Freebox en HLS via le composant stream, sans nouvelle entité. Réseau local uniquement ; les chaînes protégées peuvent rester indisponibles.
+
+## 28.8.121 — 2026-12-22
+
 - Panneau latéral, onglet TV : la carte Player affiche l'image de la diffusion en cours (affiche du programme, logo de chaîne ou logo d'application), comme la carte Homexa Player. Titre et chaîne sous l'image ; emplacement vide si le Player est éteint ou sans image. À l'arrêt, « Aucune diffusion » n'apparaît que dans cet emplacement.
 - Panneau latéral, carte Player : raccourcis YouTube, Netflix, Disney+, Prime Video, Navigateur, Canal+, Max et Apple TV, avec logos. Ouverture par la même URL que les boutons d'application déjà fournis par l'intégration.
 - Panneau latéral, carte Player : bouton marche/arrêt à droite de l'état du Player. Il utilise `media_player.turn_on` / `turn_off` si l'entité les propose, sinon la touche télécommande `power`. La télécommande du panneau a aussi la touche Marche/Arrêt.

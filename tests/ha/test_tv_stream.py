@@ -274,6 +274,45 @@ async def test_fetch_playlist_and_stream_setup_paths(hass):
         await tv_stream._async_ensure_stream_component(hass)
 
 
+async def test_playlist_fallback_success_does_not_warn(hass, caplog):
+    import logging
+
+    from custom_components.freebox_homexa import tv_stream
+
+    class _Resp:
+        def __init__(self, status, text):
+            self.status = status
+            self._text = text
+
+        async def text(self):
+            return self._text
+
+        def release(self):
+            return None
+
+    class _Session:
+        async def get(self, url, allow_redirects=True):
+            if "freebox.test" in url:
+                return _Resp(404, "")
+            return _Resp(200, PLAYLIST)
+
+    caplog.set_level(logging.DEBUG)
+    with patch.object(tv_stream, "async_get_clientsession", return_value=_Session()):
+        text = await tv_stream.async_fetch_playlist(hass, HOST)
+    assert "#EXTM3U" in text
+    warnings = [
+        record.getMessage()
+        for record in caplog.records
+        if record.levelno >= logging.WARNING
+        and record.name.startswith("custom_components.freebox_homexa")
+    ]
+    assert warnings == []
+    joined = " ".join(record.getMessage() for record in caplog.records)
+    assert "HTTP 404" in joined
+    assert HOST not in joined
+    assert "http://" not in joined
+
+
 async def test_playlist_failure_logs_http_status_without_host(hass, caplog):
     from custom_components.freebox_homexa import tv_stream
 
@@ -335,6 +374,235 @@ async def test_hls_failure_returns_a_specific_french_message(hass, hass_ws_clien
     assert failed["success"] is False
     assert "convertir ce flux TV en HLS" in failed["error"]["message"]
     assert "Flux HLS indisponible" not in failed["error"]["message"]
+
+
+async def test_go2rtc_playback_uses_ffmpeg_aac_and_skips_hls(hass):
+    from types import SimpleNamespace
+
+    from custom_components.freebox_homexa.tv_stream import (
+        go2rtc_ffmpeg_source,
+        register_tv_playback_camera,
+    )
+
+    entry = MockConfigEntry(
+        domain="freebox_homexa",
+        data={"host": HOST},
+        options={CONF_TV_HA_PLAYBACK: True},
+    )
+    entry.add_to_hass(hass)
+    hass.config.components.add("go2rtc")
+
+    class _Camera:
+        entity_id = "camera.freebox_tv_home_assistant"
+
+        def __init__(self) -> None:
+            self.source = None
+            self.camera_capabilities = SimpleNamespace(frontend_stream_types={"web_rtc"})
+
+        def set_stream_source(self, source):
+            self.source = source
+
+        async def async_refresh_providers(self):
+            return None
+
+    camera = _Camera()
+    register_tv_playback_camera(hass, entry.entry_id, camera)
+    with (
+        patch(
+            "custom_components.freebox_homexa.tv_stream.async_fetch_playlist",
+            new=AsyncMock(return_value=PLAYLIST),
+        ),
+        patch("homeassistant.components.stream.create_stream") as create_stream,
+    ):
+        result = await async_start_tv_stream(hass, "France2.fr")
+    assert result["mode"] == "webrtc"
+    assert result["entity_id"] == "camera.freebox_tv_home_assistant"
+    assert camera.source == go2rtc_ffmpeg_source(
+        "rtsp://freebox.test/fbxtv_pub/stream?namespace=1&service=202&flavour=sd"
+    )
+    assert "#video=copy#audio=aac" in camera.source
+    assert "-rtsp_transport udp" in camera.source
+    assert "tcp" not in camera.source
+    create_stream.assert_not_called()
+    await async_stop_tv_stream(hass)
+    assert camera.source is None
+    hass.config.components.remove("go2rtc")
+
+
+async def test_go2rtc_does_not_fall_back_to_hls_when_webrtc_is_unavailable(hass):
+    from types import SimpleNamespace
+
+    from custom_components.freebox_homexa.tv_stream import (
+        TvStreamError,
+        register_tv_playback_camera,
+    )
+
+    entry = MockConfigEntry(
+        domain="freebox_homexa",
+        data={"host": HOST},
+        options={CONF_TV_HA_PLAYBACK: True},
+    )
+    entry.add_to_hass(hass)
+    hass.config.components.add("go2rtc")
+
+    class _Camera:
+        entity_id = "camera.freebox_tv_home_assistant"
+
+        def __init__(self) -> None:
+            self.source = None
+            self.camera_capabilities = SimpleNamespace(frontend_stream_types={"hls"})
+
+        def set_stream_source(self, source):
+            self.source = source
+
+        async def async_refresh_providers(self):
+            return None
+
+    camera = _Camera()
+    register_tv_playback_camera(hass, entry.entry_id, camera)
+    stream = MagicMock()
+    stream.start = AsyncMock()
+    stream.stop = AsyncMock()
+    stream.endpoint_url.return_value = "/api/hls/token/master_playlist.m3u8"
+    provider = MagicMock()
+    provider.recv = AsyncMock(return_value=True)
+    stream.add_provider.return_value = provider
+    with (
+        patch(
+            "custom_components.freebox_homexa.tv_stream.async_fetch_playlist",
+            new=AsyncMock(return_value=PLAYLIST),
+        ),
+        patch(
+            "custom_components.freebox_homexa.tv_stream._async_ensure_stream_component",
+            new=AsyncMock(),
+        ),
+        patch("homeassistant.components.stream.create_stream", return_value=stream),
+    ):
+        with pytest.raises(TvStreamError, match="go2rtc"):
+            await async_start_tv_stream(hass, "France2.fr")
+    assert camera.source is None
+    await async_stop_tv_stream(hass)
+    hass.config.components.remove("go2rtc")
+
+
+async def test_tv_playback_camera_is_hidden_and_keeps_a_stable_unique_id(hass):
+    from custom_components.freebox_homexa.camera import FreeboxTvPlaybackCamera
+
+    camera = FreeboxTvPlaybackCamera(hass, "entry-tv")
+    assert camera.unique_id == "entry-tv_tv_ha_playback"
+    assert camera.entity_registry_visible_default is False
+    camera.set_stream_source("ffmpeg:rtsp://freebox.test/fbxtv_pub/stream#video=copy#audio=aac")
+    assert await camera.stream_source() == (
+        "ffmpeg:rtsp://freebox.test/fbxtv_pub/stream#video=copy#audio=aac"
+    )
+    camera.set_stream_source(None)
+    assert await camera.stream_source() is None
+    from homeassistant.helpers.entity_platform import EntityPlatform
+    from datetime import timedelta
+    import logging
+
+    platform = EntityPlatform(
+        hass=hass,
+        logger=logging.getLogger(__name__),
+        domain="camera",
+        platform_name="freebox_homexa",
+        platform=None,
+        scan_interval=timedelta(seconds=30),
+        entity_namespace=None,
+    )
+    try:
+        await platform.async_add_entities([camera])
+        from custom_components.freebox_homexa.tv_stream import _tv_playback_camera
+
+        assert _tv_playback_camera(hass, "entry-tv") is camera
+    finally:
+        await platform.async_reset()
+    from custom_components.freebox_homexa.tv_stream import _tv_playback_camera
+
+    assert _tv_playback_camera(hass, "entry-tv") is None
+
+
+async def test_vlc_source_is_fbxtv_pub_and_is_not_logged(hass, hass_ws_client, caplog):
+    from pathlib import Path
+
+    from custom_components.freebox_homexa.tv_stream import async_register_tv_stream_websocket
+
+    entry = MockConfigEntry(
+        domain="freebox_homexa",
+        data={"host": HOST},
+        options={CONF_TV_HA_PLAYBACK: True},
+    )
+    entry.add_to_hass(hass)
+    async_register_tv_stream_websocket(hass)
+    with patch(
+        "custom_components.freebox_homexa.tv_stream.async_fetch_playlist",
+        new=AsyncMock(return_value=PLAYLIST),
+    ):
+        client = await hass_ws_client(hass)
+        await client.send_json_auto_id(
+            {"type": "freebox_homexa/tv_stream_vlc", "channel_id": "France2.fr"}
+        )
+        reply = await client.receive_json()
+    assert reply["success"] is True
+    playlist = reply["result"]["playlist"]
+    assert playlist.startswith("/api/freebox_homexa/tv_vlc/")
+    assert "rtsp://" not in playlist
+    joined = " ".join(record.getMessage() for record in caplog.records)
+    assert "rtsp://" not in joined
+    assert "fbxtv_pub" not in joined
+
+    playlist = (Path(__file__).resolve().parents[1] / "fixtures" / "freebox_playlist.m3u").read_text()
+    with patch(
+        "custom_components.freebox_homexa.tv_stream.async_fetch_playlist",
+        new=AsyncMock(return_value=playlist),
+    ):
+        await client.send_json_auto_id(
+            {"type": "freebox_homexa/tv_stream_vlc", "channel_id": "TF1.fr"}
+        )
+        refused = await client.receive_json()
+    assert refused["success"] is False
+    assert "antenne TNT" in refused["error"]["message"]
+    assert "fbxdvb" not in refused["error"]["message"]
+
+
+async def test_vlc_playlist_view_serves_m3u_without_logging_the_stream(
+    hass, hass_ws_client, hass_client_no_auth, caplog
+):
+    from custom_components.freebox_homexa.tv_stream import async_register_tv_stream_websocket
+
+    entry = MockConfigEntry(
+        domain="freebox_homexa",
+        data={"host": HOST},
+        options={CONF_TV_HA_PLAYBACK: True},
+    )
+    entry.add_to_hass(hass)
+    from homeassistant.setup import async_setup_component
+
+    assert await async_setup_component(hass, "http", {})
+    async_register_tv_stream_websocket(hass)
+    with patch(
+        "custom_components.freebox_homexa.tv_stream.async_fetch_playlist",
+        new=AsyncMock(return_value=PLAYLIST),
+    ):
+        ws = await hass_ws_client(hass)
+        await ws.send_json_auto_id(
+            {"type": "freebox_homexa/tv_stream_vlc", "channel_id": "France2.fr"}
+        )
+        reply = await ws.receive_json()
+    client = await hass_client_no_auth()
+    response = await client.get(reply["result"]["playlist"])
+    body = await response.text()
+    assert response.status == 200
+    assert body.startswith("#EXTM3U")
+    assert "/fbxtv_pub/" in body
+    missing = await client.get("/api/freebox_homexa/tv_vlc/not-a-real-token-value")
+    assert missing.status == 404
+    joined = " ".join(
+        record.getMessage()
+        for record in caplog.records
+        if record.name.startswith("custom_components.freebox_homexa")
+    )
+    assert "rtsp://" not in joined
 
 
 async def test_tnt_only_channel_asks_for_an_antenna_without_opening_fbxdvb(hass, hass_ws_client):

@@ -68,6 +68,17 @@ assert.match(source, /tv-player-overlay/);
 assert.match(source, /disconnectedCallback/);
 assert.match(source, /Android/);
 assert.match(source, /_playFmp4Hls/);
+assert.match(source, /_playWebrtc/);
+assert.match(source, /camera\/webrtc\/offer/);
+assert.match(source, /camera\/webrtc\/get_client_config/);
+assert.match(source, /Ouvrir dans VLC/);
+assert.match(source, /réseau local de la Freebox/);
+assert.match(source, /freebox_homexa\/tv_stream_vlc/);
+assert.match(source, /vlc-x-callback/);
+assert.match(source, /Ouvrir Free TV/);
+assert.match(source, /https:\/\/tv\.free\.fr/);
+assert.match(source, /\.tv-player-vlc-btn \{[^"]*padding: 8px 12px;[^"]*font-family: inherit;[^"]*font-size: 0\.85em;/);
+assert.doesNotMatch(source, /oqee/i);
 assert.match(source, /_usesNativeHls/);
 assert.match(source, /\.carousel \{ display: flex; align-items: stretch;/);
 assert.match(source, /\.poster-tile \{[^"]*align-self: stretch;/);
@@ -81,6 +92,8 @@ assert.doesNotMatch(source, /Lecture impossible\. Vérifiez le réseau local Fre
 
 const player = Object.create(Card.prototype);
 assert.equal(player._tvPlaybackError({ message: "Playlist TV Freebox indisponible" }), "Playlist TV Freebox indisponible");
+assert.equal(player._tvPlaybackError({ message: "Playlist HLS HTTP 404" }), "Home Assistant n'a pas pu préparer la lecture de cette chaîne.");
+assert.doesNotMatch(player._tvPlaybackError({ message: "Playlist HLS HTTP 404" }), /404/);
 assert.equal(player._tvPlaybackError({ error: { message: "Chaîne introuvable" } }), "Chaîne introuvable");
 context.navigator = { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)", platform: "iPhone", maxTouchPoints: 5 };
 assert.equal(player._usesNativeHls({ canPlayType: () => "" }), true);
@@ -234,6 +247,121 @@ function installAndroidMse() {
   await iosPlayer._attachTvPlayer("https://ha.example/api/hls/token/master_playlist.m3u8");
   assert.equal(iosMse, 0);
   assert.equal(iosPlayer._els.playerVideo.src, "https://ha.example/api/hls/token/master_playlist.m3u8");
+
+  const webrtcCalls = [];
+  class FakePeer {
+    constructor(config) {
+      this.config = config;
+      this.localDescription = null;
+    }
+    addTransceiver() {}
+    async createOffer() { return { type: "offer", sdp: "v=0" }; }
+    async setLocalDescription(offer) { this.localDescription = offer; }
+    async setRemoteDescription() {}
+    async addIceCandidate() {}
+    close() { this.closed = true; }
+  }
+  context.RTCPeerConnection = FakePeer;
+  context.MediaStream = class {
+    constructor() { this.tracks = []; }
+    addTrack(track) { this.tracks.push(track); }
+  };
+  const webrtcPlayer = Object.create(Card.prototype);
+  webrtcPlayer._els = {
+    playerOverlay: { hidden: true },
+    playerTitle: { textContent: "" },
+    playerStatus: { hidden: true, textContent: "" },
+    playerVideo: {
+      play: async () => {},
+      pause() {},
+      load() {},
+      removeAttribute() {},
+      srcObject: null,
+    },
+  };
+  webrtcPlayer._ensureDom = () => {};
+  webrtcPlayer._hass = {
+    connection: {
+      sendMessagePromise: async (msg) => {
+        webrtcCalls.push(msg.type);
+        if (msg.type === "freebox_homexa/tv_stream_start") {
+          return { mode: "webrtc", entity_id: "camera.freebox_tv_home_assistant" };
+        }
+        if (msg.type === "camera/webrtc/get_client_config") {
+          return { configuration: { iceServers: [] } };
+        }
+        return {};
+      },
+      subscribeMessage: async (callback, msg) => {
+        webrtcCalls.push(msg.type);
+        callback({ type: "session", session_id: "sess-1" });
+        callback({ type: "answer", answer: "v=0 answer" });
+        return () => { webrtcCalls.push("unsub"); };
+      },
+    },
+  };
+  await webrtcPlayer._playInHomeAssistant("France2.fr", "France 2");
+  assert.equal(webrtcPlayer._els.playerStatus.hidden, true);
+  assert.ok(webrtcCalls.includes("camera/webrtc/get_client_config"));
+  assert.ok(webrtcCalls.includes("camera/webrtc/offer"));
+  assert.equal(webrtcPlayer._tvWebrtcSession, "sess-1");
+  webrtcPlayer._stopTvPlayerMedia();
+  assert.ok(webrtcCalls.includes("unsub"));
+  assert.equal(webrtcPlayer._tvPeer, null);
+
+  const vlcPlayer = Object.create(Card.prototype);
+  const playlist = "http://ha.local/api/freebox_homexa/tv_vlc/token-demo";
+  context.navigator = { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)", platform: "iPhone", maxTouchPoints: 5 };
+  assert.equal(
+    vlcPlayer._vlcOpenUrl(playlist),
+    "vlc-x-callback://x-callback-url/stream?url=" + encodeURIComponent(playlist)
+  );
+  context.navigator = { userAgent: androidUa, platform: "Linux armv8l", maxTouchPoints: 5 };
+  assert.match(vlcPlayer._vlcOpenUrl(playlist), /^intent:\/\/ha\.local\/api\/freebox_homexa\/tv_vlc\/token-demo/);
+  assert.match(vlcPlayer._vlcOpenUrl(playlist), /package=org\.videolan\.vlc/);
+  assert.match(vlcPlayer._vlcOpenUrl(playlist), /scheme=http/);
+  context.navigator = { userAgent: "Mozilla/5.0 (X11; Linux x86_64)", platform: "Linux x86_64", maxTouchPoints: 0 };
+  assert.equal(vlcPlayer._vlcPlatform(), "desktop");
+  assert.equal(vlcPlayer._vlcFailureAllowsFallback({ message: "antenne TNT branchée" }), false);
+  assert.equal(vlcPlayer._vlcFailureAllowsFallback({ message: "codec audio" }), true);
+
+  const actions = {
+    children: [],
+    innerHTML: "",
+    appendChild(node) { this.children.push(node); return node; },
+  };
+  vlcPlayer._els = {
+    playerVlc: { hidden: true },
+    playerVlcNote: { textContent: "" },
+    playerVlcActions: actions,
+    playerStatus: { hidden: true, textContent: "" },
+  };
+  vlcPlayer._hass = {
+    connection: {
+      sendMessagePromise: async (msg) => {
+        assert.equal(msg.type, "freebox_homexa/tv_stream_vlc");
+        return { playlist: "/api/freebox_homexa/tv_vlc/token-demo" };
+      },
+    },
+  };
+  context.navigator = { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)", platform: "iPhone", maxTouchPoints: 5 };
+  await vlcPlayer._offerPlaybackFallbacks("France2.fr", { message: "Home Assistant n'a pas pu convertir ce flux TV en HLS. Le codec audio ou les horodatages ne sont pas pris en charge." });
+  assert.equal(vlcPlayer._els.playerVlc.hidden, false);
+  assert.equal(actions.children.length, 2);
+  assert.equal(actions.children[0].textContent, "Ouvrir Free TV");
+  assert.equal(actions.children[0].href, "https://tv.free.fr");
+  assert.equal(actions.children[1].textContent, "Ouvrir dans VLC");
+  assert.match(actions.children[1].href, /^vlc-x-callback:/);
+  assert.match(actions.children[1].href, /tv_vlc/);
+  assert.doesNotMatch(actions.children[1].href, /rtsp/);
+  assert.match(vlcPlayer._els.playerVlcNote.textContent, /VLC lit le flux Freebox/);
+  actions.children = [];
+  await vlcPlayer._offerPlaybackFallbacks("TF1.fr", { message: "Cette chaîne nécessite une antenne TNT branchée sur le Player." });
+  assert.equal(actions.children.length, 1);
+  assert.equal(actions.children[0].textContent, "Ouvrir Free TV");
+  assert.equal(actions.children[0].href, "https://tv.free.fr");
+  assert.equal(vlcPlayer._els.playerVlcNote.textContent, "Free TV ouvre le site officiel.");
+  assert.doesNotMatch(vlcPlayer._els.playerVlcNote.textContent, /VLC/);
   console.log("tnt tv playback ok");
 })().catch((err) => {
   console.error(err);

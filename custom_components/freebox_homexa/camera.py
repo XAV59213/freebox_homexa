@@ -61,6 +61,10 @@ async def async_setup_entry(
         async_dispatcher_connect(hass, router.signal_home_device_new, update_callback)
     )
     update_callback()
+    from .tv_stream import tv_ha_playback_enabled
+
+    if tv_ha_playback_enabled(entry.options):
+        async_add_entities([FreeboxTvPlaybackCamera(hass, entry.entry_id)])
 
     # Récupération de la plateforme actuelle pour les services
     entity_platform.async_get_current_platform()
@@ -250,3 +254,38 @@ class FreeboxCamera(FreeboxHomeEntity, Camera):
 
         # Mise à jour de l'état de la détection de mouvement
         self._attr_motion_detection_enabled = self._attr_extra_state_attributes.get(ATTR_DETECTION, False)
+
+
+class FreeboxTvPlaybackCamera(Camera):
+    """Caméra masquée : source RTSP TV pour le lecteur WebRTC go2rtc."""
+
+    _attr_has_entity_name = True
+    _attr_name = "TV Home Assistant"
+    _attr_should_poll = False
+    _attr_supported_features = CameraEntityFeature.STREAM
+    _attr_entity_registry_visible_default = False
+
+    def __init__(self, hass: HomeAssistant, entry_id: str) -> None:
+        super().__init__()
+        self.hass = hass
+        self._entry_id = entry_id
+        self._attr_unique_id = f"{entry_id}_tv_ha_playback"
+        self._source: str | None = None
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        from .tv_stream import register_tv_playback_camera
+
+        register_tv_playback_camera(self.hass, self._entry_id, self)
+
+    async def async_will_remove_from_hass(self) -> None:
+        from .tv_stream import unregister_tv_playback_camera
+
+        unregister_tv_playback_camera(self.hass, self._entry_id, self)
+        await super().async_will_remove_from_hass()
+
+    def set_stream_source(self, source: str | None) -> None:
+        self._source = source
+
+    async def stream_source(self) -> str | None:
+        return self._source

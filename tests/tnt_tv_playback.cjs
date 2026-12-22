@@ -69,6 +69,13 @@ assert.match(source, /disconnectedCallback/);
 assert.match(source, /Android/);
 assert.match(source, /_playFmp4Hls/);
 assert.match(source, /_usesNativeHls/);
+assert.match(source, /\.carousel \{ display: flex; align-items: stretch;/);
+assert.match(source, /\.poster-tile \{[^"]*align-self: stretch;/);
+assert.match(source, /\.poster-watch \{[^"]*margin-top: auto;/);
+assert.match(source, /\.poster-title \{[^"]*min-height: 2\.56em;[^"]*-webkit-line-clamp: 2;/);
+assert.match(source, /\.poster-time \{[^"]*min-height: 2\.6em;[^"]*-webkit-line-clamp: 2;/);
+assert.match(source, /captureViewState/);
+assert.match(source, /restoreViewState/);
 assert.match(source, /_tvPlaybackError/);
 assert.doesNotMatch(source, /Lecture impossible\. Vérifiez le réseau local Freebox/);
 

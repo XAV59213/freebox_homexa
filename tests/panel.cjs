@@ -516,7 +516,7 @@ const page = `<!DOCTYPE html><html><body>
       }};
       entities[id] = { platform: "freebox_homexa", config_entry_id: "entry-demo" };
     }
-    return { language: "fr", states, entities, callWS: async () => ({}), callService() {}, connection: { sendMessagePromise: async () => ({ enabled: true, version: "3.0.8-homexa.8", channel_order: {} }) } };
+    return { language: "fr", states, entities, callWS: async () => ({}), callService() {}, connection: { sendMessagePromise: async () => ({ enabled: true, version: "3.0.8-homexa.9", channel_order: {} }) } };
   }
   const panel = document.createElement("freebox-homexa-panel");
   document.body.appendChild(panel);
@@ -636,7 +636,9 @@ server.listen(0, "127.0.0.1", async () => {
             pageBefore,
             pageAfter: window.scrollY,
             sameCard: panel._tntCard === card,
-            view: panel._tntCard._view
+            view: panel._tntCard._view,
+            scrollWidth: carousel.scrollWidth,
+            clientWidth: carousel.clientWidth
           });
         }, 250));
       })()`,
@@ -644,7 +646,7 @@ server.listen(0, "127.0.0.1", async () => {
     ws.close();
     const result = evaluated.result.result.value;
     assert.equal(result.error, undefined, result.error);
-    assert.ok(result.before > 0, "carousel did not scroll");
+    assert.ok(result.before > 0, "carousel did not scroll " + JSON.stringify(result));
     assert.equal(result.after, result.before);
     assert.equal(result.sameCard, true);
     assert.equal(result.view, "carousel");

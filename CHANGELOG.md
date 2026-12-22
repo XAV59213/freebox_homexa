@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Lecture TV dans Home Assistant : quand go2rtc est disponible, la chaîne IPTV est lue en WebRTC. go2rtc copie la vidéo et transcode l'audio en AAC, ce qui permet de lire une chaîne comme France 2 dont l'audio n'est pas accepté par le composant stream. Sans go2rtc, la lecture HLS existante est conservée. Une caméra masquée sert uniquement de point d'accès WebRTC, et seulement si l'option de lecture TV est activée.
+- Lecture TV dans Home Assistant : quand go2rtc est disponible, la chaîne IPTV est lue tout de suite en WebRTC. go2rtc ouvre le RTSP en UDP, copie la vidéo et transcode l'audio en AAC. Le composant stream n'est plus essayé dans ce cas : il ne remuxe aucun flux fbxtv_pub. Sans go2rtc, un seul essai HLS en UDP est conservé, sans repli TCP. Une caméra masquée sert uniquement de point d'accès WebRTC, et seulement si l'option de lecture TV est activée.
+- Lecture TV dans Home Assistant : un échec de playlist sur un hôte n'est plus un avertissement si l'autre hôte répond. L'iPhone affiche un message en français si la playlist HLS est introuvable, au lieu du statut HTTP.
 - Lecture TV dans Home Assistant : si la lecture dans le panneau échoue, un bouton « Ouvrir dans VLC » propose le flux IPTV officiel. Il ne fonctionne que sur le réseau local de la Freebox, et il n'est pas proposé pour une chaîne TNT sans antenne. L'URL du flux n'est pas journalisée.
 - Lecture TV dans Home Assistant : si la chaîne est seulement en TNT, ou si Home Assistant ne peut pas convertir l'audio, le lecteur propose « Ouvrir Free TV ». Le bouton est un lien vers le site officiel https://tv.free.fr, sans API ni flux Free TV.
 

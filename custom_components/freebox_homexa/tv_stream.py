@@ -309,12 +309,16 @@ def playback_available(hass: HomeAssistant) -> bool:
 
 
 def go2rtc_ffmpeg_source(rtsp_url: str) -> str:
-    """Source go2rtc : vidéo copiée, audio transcodé en AAC, RTSP en UDP.
+    """Source go2rtc : RTSP UDP uniquement, vidéo copiée, audio AAC.
 
-    La passerelle Freebox refuse souvent le TCP interleaved. L'URL n'est
-    jamais journalisée par l'appelant.
+    La Freebox refuse le RTSP TCP. L'entrée ffmpeg force donc
+    ``-rtsp_transport udp``. L'URL n'est jamais journalisée par l'appelant.
     """
-    return f"ffmpeg:{rtsp_url}#input=rtsp/udp#video=copy#audio=aac"
+    return (
+        f"ffmpeg:{rtsp_url}"
+        "#input=-rtsp_transport udp -i {input}"
+        "#video=copy#audio=aac"
+    )
 
 
 def register_tv_playback_camera(hass: HomeAssistant, entry_id: str, camera: object) -> None:
@@ -377,12 +381,25 @@ async def async_fetch_playlist(hass: HomeAssistant, host: str) -> str:
     if host.casefold() != PLAYLIST_FALLBACK_HOST:
         hosts.append(PLAYLIST_FALLBACK_HOST)
     last_error: BaseException | None = None
-    for candidate in hosts:
+    for index, candidate in enumerate(hosts):
         try:
             return await _async_fetch_playlist_from_host(hass, candidate)
         except Exception as err:  # noqa: BLE001
             last_error = err
-            _log_step_failure("playlist", err)
+            if index + 1 < len(hosts):
+                status = err.status if isinstance(err, PlaylistFetchError) else None
+                if isinstance(status, int):
+                    _LOGGER.debug(
+                        "Playlist TV : un hôte a répondu HTTP %s, essai de l'hôte suivant",
+                        status,
+                    )
+                else:
+                    _LOGGER.debug(
+                        "Playlist TV : un hôte est indisponible (%s), essai de l'hôte suivant",
+                        type(err).__name__,
+                    )
+            else:
+                _log_step_failure("playlist", err)
     raise TvStreamError("playlist", "Playlist TV Freebox indisponible") from last_error
 
 
@@ -490,21 +507,27 @@ async def async_start_tv_stream(hass: HomeAssistant, channel_id: str) -> dict[st
     """Démarre la lecture d'une chaîne : WebRTC go2rtc, sinon HLS."""
     entry_id, candidates = await async_resolve_tv_iptv_candidates(hass, channel_id)
     await async_stop_tv_stream(hass)
-    # go2rtc transcode l'audio (souvent MP2) en AAC et sert le direct en WebRTC.
-    # Le composant stream de HA reste le repli quand go2rtc n'est pas disponible.
-    webrtc_entity = await _async_prepare_go2rtc(hass, entry_id, candidates[0].source)
-    if webrtc_entity:
-        hass.data.setdefault(DOMAIN, {})[DATA_TV_STREAM] = _ActiveStream(
-            channel_id, camera_entry_id=entry_id
+    # go2rtc ouvre le RTSP en UDP, copie la vidéo et transcode l'audio en AAC.
+    # Dès que go2rtc est chargé, on ne passe pas par le composant stream :
+    # celui-ci ne remuxe aucun flux fbxtv_pub.
+    if go2rtc_available(hass):
+        webrtc_entity = await _async_prepare_go2rtc(hass, entry_id, candidates[0].source)
+        if webrtc_entity:
+            hass.data.setdefault(DOMAIN, {})[DATA_TV_STREAM] = _ActiveStream(
+                channel_id, camera_entry_id=entry_id
+            )
+            _LOGGER.debug("Flux TV Home Assistant préparé via go2rtc")
+            label = ALL_CHANNELS[channel_id]
+            return {
+                "mode": "webrtc",
+                "entity_id": webrtc_entity,
+                "channel_id": channel_id,
+                "channel_name": label,
+            }
+        raise TvStreamError(
+            "go2rtc",
+            "La lecture TV par go2rtc n'a pas pu démarrer.",
         )
-        _LOGGER.debug("Flux TV Home Assistant préparé via go2rtc")
-        label = ALL_CHANNELS[channel_id]
-        return {
-            "mode": "webrtc",
-            "entity_id": webrtc_entity,
-            "channel_id": channel_id,
-            "channel_name": label,
-        }
     try:
         await _async_ensure_stream_component(hass)
     except Exception as err:
@@ -515,50 +538,45 @@ async def async_start_tv_stream(hass: HomeAssistant, channel_id: str) -> dict[st
         HLS_PROVIDER,
         create_stream,
     )
-    # La passerelle RTSP Freebox refuse souvent le TCP interleaved (461).
-    # UDP est le transport qui ouvre réellement fbxtv_pub. TCP n'est tenté
-    # que si UDP n'a pas produit de HLS. fbxdvb n'est pas ouvert : sans
-    # antenne TNT branchée sur le Player, ce flux ne peut pas aboutir.
-    for candidate in candidates:
-        transports = ("udp", "tcp")
-        timeout = _HLS_READY_TIMEOUT
-        for transport in transports:
-            stream = None
-            try:
-                stream = create_stream(
-                    hass,
-                    candidate.source,
-                    {CONF_RTSP_TRANSPORT: transport},
-                    _TvStreamSettings(),
-                    stream_label=f"freebox_homexa_tv_{channel_id}",
-                )
-                provider = stream.add_provider(HLS_PROVIDER)
-                await stream.start()
-                ready = False
-                try:
-                    async with asyncio.timeout(timeout):
-                        ready = bool(await provider.recv())
-                except TimeoutError:
-                    ready = False
-                if ready:
-                    url = stream.endpoint_url(HLS_PROVIDER)
-                    hass.data.setdefault(DOMAIN, {})[DATA_TV_STREAM] = _ActiveStream(
-                        channel_id, stream
-                    )
-                    _LOGGER.debug("Flux TV Home Assistant démarré pour une chaîne")
-                    label = ALL_CHANNELS[channel_id]
-                    return {
-                        "mode": "hls",
-                        "url": url,
-                        "channel_id": channel_id,
-                        "channel_name": label,
-                    }
-                await stream.stop()
-            except Exception as err:
-                _log_step_failure("stream", err)
-                stop = getattr(stream, "stop", None)
-                if callable(stop):
-                    await stop()
+    # La Freebox n'accepte le RTSP qu'en UDP. Le TCP échoue tout de suite.
+    # Un seul essai sur la qualité retenue : les autres flavours échouent pareil.
+    # fbxdvb n'est pas ouvert : sans antenne TNT, ce flux ne peut pas aboutir.
+    stream = None
+    try:
+        stream = create_stream(
+            hass,
+            candidates[0].source,
+            {CONF_RTSP_TRANSPORT: "udp"},
+            _TvStreamSettings(),
+            stream_label=f"freebox_homexa_tv_{channel_id}",
+        )
+        provider = stream.add_provider(HLS_PROVIDER)
+        await stream.start()
+        ready = False
+        try:
+            async with asyncio.timeout(_HLS_READY_TIMEOUT):
+                ready = bool(await provider.recv())
+        except TimeoutError:
+            ready = False
+        if ready:
+            url = stream.endpoint_url(HLS_PROVIDER)
+            hass.data.setdefault(DOMAIN, {})[DATA_TV_STREAM] = _ActiveStream(
+                channel_id, stream
+            )
+            _LOGGER.debug("Flux TV Home Assistant démarré pour une chaîne")
+            label = ALL_CHANNELS[channel_id]
+            return {
+                "mode": "hls",
+                "url": url,
+                "channel_id": channel_id,
+                "channel_name": label,
+            }
+        await stream.stop()
+    except Exception as err:
+        _log_step_failure("stream", err)
+        stop = getattr(stream, "stop", None)
+        if callable(stop):
+            await stop()
     raise TvStreamError(
         "hls",
         "Home Assistant n'a pas pu convertir ce flux TV en HLS. Le codec audio ou les horodatages ne sont pas pris en charge.",

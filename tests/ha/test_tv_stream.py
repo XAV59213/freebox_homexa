@@ -274,6 +274,45 @@ async def test_fetch_playlist_and_stream_setup_paths(hass):
         await tv_stream._async_ensure_stream_component(hass)
 
 
+async def test_playlist_fallback_success_does_not_warn(hass, caplog):
+    import logging
+
+    from custom_components.freebox_homexa import tv_stream
+
+    class _Resp:
+        def __init__(self, status, text):
+            self.status = status
+            self._text = text
+
+        async def text(self):
+            return self._text
+
+        def release(self):
+            return None
+
+    class _Session:
+        async def get(self, url, allow_redirects=True):
+            if "freebox.test" in url:
+                return _Resp(404, "")
+            return _Resp(200, PLAYLIST)
+
+    caplog.set_level(logging.DEBUG)
+    with patch.object(tv_stream, "async_get_clientsession", return_value=_Session()):
+        text = await tv_stream.async_fetch_playlist(hass, HOST)
+    assert "#EXTM3U" in text
+    warnings = [
+        record.getMessage()
+        for record in caplog.records
+        if record.levelno >= logging.WARNING
+        and record.name.startswith("custom_components.freebox_homexa")
+    ]
+    assert warnings == []
+    joined = " ".join(record.getMessage() for record in caplog.records)
+    assert "HTTP 404" in joined
+    assert HOST not in joined
+    assert "http://" not in joined
+
+
 async def test_playlist_failure_logs_http_status_without_host(hass, caplog):
     from custom_components.freebox_homexa import tv_stream
 
@@ -382,17 +421,21 @@ async def test_go2rtc_playback_uses_ffmpeg_aac_and_skips_hls(hass):
         "rtsp://freebox.test/fbxtv_pub/stream?namespace=1&service=202&flavour=sd"
     )
     assert "#video=copy#audio=aac" in camera.source
-    assert "#input=rtsp/udp" in camera.source
+    assert "-rtsp_transport udp" in camera.source
+    assert "tcp" not in camera.source
     create_stream.assert_not_called()
     await async_stop_tv_stream(hass)
     assert camera.source is None
     hass.config.components.remove("go2rtc")
 
 
-async def test_go2rtc_falls_back_to_hls_when_webrtc_is_unavailable(hass):
+async def test_go2rtc_does_not_fall_back_to_hls_when_webrtc_is_unavailable(hass):
     from types import SimpleNamespace
 
-    from custom_components.freebox_homexa.tv_stream import register_tv_playback_camera
+    from custom_components.freebox_homexa.tv_stream import (
+        TvStreamError,
+        register_tv_playback_camera,
+    )
 
     entry = MockConfigEntry(
         domain="freebox_homexa",
@@ -435,9 +478,8 @@ async def test_go2rtc_falls_back_to_hls_when_webrtc_is_unavailable(hass):
         ),
         patch("homeassistant.components.stream.create_stream", return_value=stream),
     ):
-        result = await async_start_tv_stream(hass, "France2.fr")
-    assert result["mode"] == "hls"
-    assert result["url"] == "/api/hls/token/master_playlist.m3u8"
+        with pytest.raises(TvStreamError, match="go2rtc"):
+            await async_start_tv_stream(hass, "France2.fr")
     assert camera.source is None
     await async_stop_tv_stream(hass)
     hass.config.components.remove("go2rtc")

@@ -55,7 +55,7 @@ function _tntSwitchRow(label, sw, padding) {
 
 
 
-const CARD_VERSION = "3.0.8-homexa.8";
+const CARD_VERSION = "3.0.8-homexa.9";
 
 // Numéros Freebox (LCN) — alignés sur FREEBOX_CHANNEL_NUMBERS Python.
 const FREEBOX_CHANNEL_NUMBERS = {
@@ -1172,11 +1172,16 @@ if (progDate) metaParts.push(progDate);
     }
 
     _tvPlaybackError(err) {
+      var raw = "";
       if (!err) return "Lecture impossible";
-      if (typeof err === "string" && err) return err;
-      if (err.message) return String(err.message);
-      if (err.error && err.error.message) return String(err.error.message);
-      return "Lecture impossible";
+      if (typeof err === "string" && err) raw = err;
+      else if (err.message) raw = String(err.message);
+      else if (err.error && err.error.message) raw = String(err.error.message);
+      if (!raw) return "Lecture impossible";
+      if (/Playlist HLS HTTP \d+/i.test(raw) || /Playlist HLS indisponible/i.test(raw) || /Playlist HLS invalide/i.test(raw)) {
+        return "Home Assistant n'a pas pu préparer la lecture de cette chaîne.";
+      }
+      return raw;
     }
 
     _usesNativeHls(video) {
@@ -1303,7 +1308,7 @@ if (progDate) metaParts.push(progDate);
       actions.innerHTML = "";
       var text = this._tvPlaybackError(err);
       var tntOnly = text.indexOf("antenne TNT") !== -1;
-      var audioOrPlayback = text.indexOf("codec audio") !== -1 || text.indexOf("HLS") !== -1 || text.indexOf("WebRTC") !== -1;
+      var audioOrPlayback = text.indexOf("codec audio") !== -1 || text.indexOf("HLS") !== -1 || text.indexOf("WebRTC") !== -1 || text.indexOf("go2rtc") !== -1 || text.indexOf("préparer la lecture") !== -1;
       if (tntOnly || audioOrPlayback || this._vlcFailureAllowsFallback(err)) {
         this._appendFreeTvLink(actions);
         box.hidden = false;

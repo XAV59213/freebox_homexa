@@ -47,6 +47,8 @@ const context = {
     createTextNode(text) { const node = new FakeElement("text"); node.textContent = text; return node; },
   },
   window: {},
+  setTimeout,
+  clearTimeout,
 };
 context.globalThis = context;
 context.window = context;
@@ -64,7 +66,8 @@ assert.match(source, /Lire dans Home Assistant/);
 assert.match(source, /freebox_homexa\/tv_stream_start/);
 assert.match(source, /tv-player-overlay/);
 assert.match(source, /disconnectedCallback/);
-assert.match(source, /application\/vnd.apple.mpegurl/);
+assert.match(source, /Android/);
+assert.match(source, /_playFmp4Hls/);
 assert.match(source, /_usesNativeHls/);
 assert.match(source, /_tvPlaybackError/);
 assert.doesNotMatch(source, /Lecture impossible\. Vérifiez le réseau local Freebox/);
@@ -72,7 +75,18 @@ assert.doesNotMatch(source, /Lecture impossible\. Vérifiez le réseau local Fre
 const player = Object.create(Card.prototype);
 assert.equal(player._tvPlaybackError({ message: "Playlist TV Freebox indisponible" }), "Playlist TV Freebox indisponible");
 assert.equal(player._tvPlaybackError({ error: { message: "Chaîne introuvable" } }), "Chaîne introuvable");
+context.navigator = { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)", platform: "iPhone", maxTouchPoints: 5 };
+assert.equal(player._usesNativeHls({ canPlayType: () => "" }), true);
 assert.equal(player._usesNativeHls({ canPlayType: () => "maybe" }), true);
+
+const androidUa = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+context.navigator = { userAgent: androidUa, platform: "Linux armv8l", maxTouchPoints: 5 };
+assert.equal(player._usesNativeHls({ canPlayType: () => "" }), false);
+assert.equal(player._usesNativeHls({ canPlayType: () => "maybe" }), false);
+
+const haAndroidUa = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36 Home Assistant/2026.12.1";
+context.navigator = { userAgent: haAndroidUa, platform: "Linux armv8l", maxTouchPoints: 5 };
+assert.equal(player._usesNativeHls({ canPlayType: () => "maybe" }), false);
 assert.equal(player._tvPlayerUrl("/api/hls/token/master_playlist.m3u8").indexOf("/api/hls/") !== -1, true);
 
 const card = Object.create(Card.prototype);
@@ -108,4 +122,113 @@ assert.deepEqual(watchLabels(liveTile), ["Lire sur le Freebox Player", "Lire dan
 assert.deepEqual(watchLabels(nextTile), []);
 assert.deepEqual(watchLabels(primeTile), []);
 assert.equal(nextTile.children[0].className, "poster-card");
-console.log("tnt tv playback ok");
+
+function installAndroidMse() {
+  const fetches = [];
+  const appended = [];
+  context.URL = URL;
+  context.fetch = async (url) => {
+    const href = String(url);
+    fetches.push(href);
+    if (href.endsWith("master_playlist.m3u8")) {
+      return {
+        ok: true,
+        text: async () => '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=800000,CODECS="avc1.42E01E,mp4a.40.2"\nplaylist.m3u8\n',
+      };
+    }
+    if (href.endsWith("playlist.m3u8")) {
+      return {
+        ok: true,
+        text: async () => '#EXTM3U\n#EXT-X-MAP:URI="init.mp4"\n#EXTINF:2.0,\nsegment0.m4s\n',
+      };
+    }
+    return { ok: true, arrayBuffer: async () => new Uint8Array([0, 1, 2, 3]).buffer };
+  };
+  class FakeSourceBuffer {
+    constructor() { this.listeners = {}; }
+    addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); }
+    removeEventListener(type, fn) {
+      this.listeners[type] = (this.listeners[type] || []).filter((item) => item !== fn);
+    }
+    appendBuffer(buffer) {
+      appended.push(buffer.byteLength);
+      (this.listeners.updateend || []).slice().forEach((fn) => fn());
+    }
+  }
+  class FakeMediaSource {
+    addEventListener(type, fn) {
+      if (type === "sourceopen") setTimeout(fn, 0);
+    }
+    addSourceBuffer(codecs) {
+      FakeMediaSource.lastCodecs = codecs;
+      return new FakeSourceBuffer();
+    }
+  }
+  FakeMediaSource.isTypeSupported = () => true;
+  context.MediaSource = FakeMediaSource;
+  context.URL.createObjectURL = () => "blob:android-mse";
+  return { fetches, appended, FakeMediaSource };
+}
+
+(async () => {
+  const androidPlayer = Object.create(Card.prototype);
+  let mseCalls = 0;
+  androidPlayer._els = {
+    playerVideo: {
+      canPlayType: () => "maybe",
+      play: async () => {},
+      set src(value) { this._src = value; },
+      get src() { return this._src; },
+    },
+  };
+  androidPlayer._playFmp4Hls = async () => { mseCalls += 1; };
+  context.navigator = { userAgent: androidUa, platform: "Linux armv8l", maxTouchPoints: 5 };
+  await androidPlayer._attachTvPlayer("https://ha.example/api/hls/token/master_playlist.m3u8");
+  assert.equal(mseCalls, 1);
+  assert.equal(androidPlayer._els.playerVideo.src, undefined);
+
+  const mse = installAndroidMse();
+  const msePlayer = Object.create(Card.prototype);
+  msePlayer._tvHlsAbort = false;
+  msePlayer._els = {
+    playerVideo: {
+      canPlayType: () => "maybe",
+      play: async () => {},
+      set src(value) { this._src = value; },
+      get src() { return this._src; },
+    },
+  };
+  context.navigator = { userAgent: haAndroidUa, platform: "Linux armv8l", maxTouchPoints: 5 };
+  const playing = msePlayer._attachTvPlayer("https://ha.example/api/hls/token/master_playlist.m3u8");
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  msePlayer._tvHlsAbort = true;
+  if (msePlayer._tvHlsTimer) clearTimeout(msePlayer._tvHlsTimer);
+  await playing;
+  assert.equal(msePlayer._els.playerVideo.src, "blob:android-mse");
+  assert.ok(mse.fetches.some((url) => url.endsWith("master_playlist.m3u8")));
+  assert.ok(mse.fetches.some((url) => url.endsWith("playlist.m3u8")));
+  assert.ok(mse.fetches.some((url) => url.endsWith("init.mp4")));
+  assert.ok(mse.fetches.some((url) => url.endsWith("segment0.m4s")));
+  assert.ok(mse.appended.length >= 2);
+  assert.match(mse.FakeMediaSource.lastCodecs, /avc1/);
+
+  const iosPlayer = Object.create(Card.prototype);
+  let iosMse = 0;
+  iosPlayer._els = {
+    playerVideo: {
+      canPlayType: () => "",
+      play: async () => {},
+      set src(value) { this._src = value; },
+      get src() { return this._src; },
+    },
+  };
+  iosPlayer._playFmp4Hls = async () => { iosMse += 1; };
+  context.navigator = { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)", platform: "iPhone", maxTouchPoints: 5 };
+  await iosPlayer._attachTvPlayer("https://ha.example/api/hls/token/master_playlist.m3u8");
+  assert.equal(iosMse, 0);
+  assert.equal(iosPlayer._els.playerVideo.src, "https://ha.example/api/hls/token/master_playlist.m3u8");
+  console.log("tnt tv playback ok");
+})().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

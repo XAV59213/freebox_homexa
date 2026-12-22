@@ -55,7 +55,7 @@ function _tntSwitchRow(label, sw, padding) {
 
 
 
-const CARD_VERSION = "3.0.8-homexa.5";
+const CARD_VERSION = "3.0.8-homexa.6";
 
 // Numéros Freebox (LCN) — alignés sur FREEBOX_CHANNEL_NUMBERS Python.
 const FREEBOX_CHANNEL_NUMBERS = {
@@ -1128,14 +1128,15 @@ if (progDate) metaParts.push(progDate);
     }
 
     _usesNativeHls(video) {
-      if (video && typeof video.canPlayType === "function" && video.canPlayType("application/vnd.apple.mpegurl")) {
-        return true;
-      }
       var ua = (typeof navigator !== "undefined" && navigator.userAgent) || "";
+      // Android, y compris l'app Home Assistant (WebView Chromium), lit le HLS via MSE.
+      // canPlayType peut y répondre "" ou "maybe" sans lecture native fiable.
+      if (/Android/i.test(ua)) return false;
       if (/iPhone|iPad|iPod/i.test(ua)) return true;
       if (typeof navigator !== "undefined" && navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) {
         return true;
       }
+      if (/Safari/i.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR/i.test(ua)) return true;
       return false;
     }
 

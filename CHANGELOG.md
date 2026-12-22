@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Carrousel TV : les boutons « Lire sur le Freebox Player » et « Lire dans Home Assistant » n'apparaissent que pour le direct (« En ce moment à la télé »). Ils sont retirés de « À suivre » et des autres programmes à venir. Les enregistrements Freebox restent des fichiers disque authentifiés, sans flux HLS public : pas de lecture HA ajoutée.
+- Lecture TV dans Home Assistant : Android, y compris l'app Home Assistant, lit le flux HLS par le lecteur MSE même si `canPlayType` répond `maybe`. Le HLS natif reste réservé à iOS et Safari.
 - Lecture TV dans Home Assistant : le panneau ne coupe plus le flux quand il se redessine, le lecteur iOS utilise le HLS natif, et l'erreur réelle du backend est affichée. La playlist officielle est relue avec les entrées France 2 / TF1, y compris le flux TNT `fbxdvb` quand `fbxtv_pub` est absent.
 
 ## 28.8.122 — 2026-12-22

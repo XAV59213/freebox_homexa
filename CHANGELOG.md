@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 28.8.124 — 2026-12-22
 
 - Lecture TV dans Home Assistant : la playlist officielle est retentée sur le nom local de la Freebox, l'échec indique l'étape et le statut HTTP sans adresse, et seul le flux IPTV fbxtv_pub est ouvert. Une chaîne présente seulement en TNT affiche qu'une antenne TNT doit être branchée sur le Player, sans attendre le tuner.
 

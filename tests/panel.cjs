@@ -564,17 +564,29 @@ const server = http.createServer((req, res) => {
 
 server.listen(0, "127.0.0.1", async () => {
   const port = server.address().port;
-  const profile = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "homexa-scroll-"));
-  const chromeProc = require("node:child_process").spawn(chrome, [
-    "--headless=new", "--disable-gpu", "--no-sandbox", "--disable-dev-shm-usage",
-    `--user-data-dir=${profile}`, "--remote-debugging-port=0", "about:blank",
-  ], { stdio: "ignore" });
-  const portFile = path.join(profile, "DevToolsActivePort");
-  const deadline = Date.now() + 8000;
-  while (!fs.existsSync(portFile) && Date.now() < deadline) {
-    await new Promise((resolve) => setTimeout(resolve, 50));
+  const spawnChrome = () => {
+    const profile = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "homexa-scroll-"));
+    const proc = require("node:child_process").spawn(chrome, [
+      "--headless=new", "--disable-gpu", "--no-sandbox", "--disable-dev-shm-usage",
+      `--user-data-dir=${profile}`, "--remote-debugging-port=0", "about:blank",
+    ], { stdio: "ignore" });
+    return { proc, portFile: path.join(profile, "DevToolsActivePort") };
+  };
+  const waitForPort = async (portFile, proc) => {
+    const deadline = Date.now() + 15000;
+    while (!fs.existsSync(portFile) && proc.exitCode === null && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    return fs.existsSync(portFile);
+  };
+  let launched = spawnChrome();
+  if (!(await waitForPort(launched.portFile, launched.proc))) {
+    launched.proc.kill("SIGTERM");
+    launched = spawnChrome();
+    assert.ok(await waitForPort(launched.portFile, launched.proc), "Chrome DevTools did not start");
   }
-  assert.ok(fs.existsSync(portFile), "Chrome DevTools did not start");
+  const chromeProc = launched.proc;
+  const portFile = launched.portFile;
   const debugPort = fs.readFileSync(portFile, "utf8").split("\n")[0].trim();
   try {
     const targets = await (await fetch(`http://127.0.0.1:${debugPort}/json/list`)).json();

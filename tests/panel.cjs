@@ -595,7 +595,21 @@ server.listen(0, "127.0.0.1", async () => {
     await send("Runtime.enable");
     await send("Page.enable");
     await send("Page.navigate", { url: `http://127.0.0.1:${port}/` });
-    await new Promise((resolve) => setTimeout(resolve, 700));
+    const readyDeadline = Date.now() + 8000;
+    let carouselReady = false;
+    while (!carouselReady && Date.now() < readyDeadline) {
+      const probe = await send("Runtime.evaluate", {
+        returnByValue: true,
+        expression: `(() => {
+          const panel = document.querySelector("freebox-homexa-panel");
+          const card = panel && panel._tntCard;
+          const carousel = card && card.querySelector(".carousel");
+          return !!(carousel && carousel.scrollWidth > carousel.clientWidth + 20);
+        })()`,
+      });
+      carouselReady = !!(probe.result && probe.result.result && probe.result.result.value);
+      if (!carouselReady) await new Promise((resolve) => setTimeout(resolve, 100));
+    }
     const evaluated = await send("Runtime.evaluate", {
       awaitPromise: true,
       returnByValue: true,

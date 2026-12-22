@@ -4,7 +4,7 @@
 
 - Carrousel TV : les tuiles d'une même rangée ont la même hauteur, le titre et les infos restent sur deux lignes, et les boutons de lecture restent alignés en bas.
 - Télécommande du panneau : touches Volume -, Muet et Volume +, envoyées comme les touches vol_dec, mute et vol_inc de la télécommande réseau.
-- Onglet Enregistrements : si le disque de la Freebox est vide, le message indique que les enregistrements de l'espace Free TV ne sont pas accessibles via l'API de la Freebox.
+- Onglet Enregistrements : le message vide redevient neutre. Si le droit manque, la carte indique comment activer Enregistrements TV dans Freebox OS. Les échecs de lecture des enregistrements terminés passent en avertissement une seule fois, et les diagnostics comptent ces enregistrements sans titre ni chemin.
 - Carrousel TV : le panneau ne remet plus le carrousel au début à chaque mise à jour Home Assistant. La position de défilement, l'onglet actif et le défilement vertical de la page sont conservés.
 - Carrousel TV : les boutons « Lire sur le Freebox Player » et « Lire dans Home Assistant » n'apparaissent que pour le direct (« En ce moment à la télé »). Ils sont retirés de « À suivre » et des autres programmes à venir. Les enregistrements Freebox restent des fichiers disque authentifiés, sans flux HLS public : pas de lecture HA ajoutée.
 - Lecture TV dans Home Assistant : Android, y compris l'app Home Assistant, lit le flux HLS par le lecteur MSE même si `canPlayType` répond `maybe`. Le HLS natif reste réservé à iOS et Safari.

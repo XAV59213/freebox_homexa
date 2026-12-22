@@ -17,7 +17,15 @@ import unicodedata
 import aiohttp
 from freebox_api.exceptions import AuthorizationError, HttpRequestError
 
+from .errors import api_error_code
 from .repairs import is_structured_permission_denial
+
+
+def _api_code(err: BaseException) -> str | None:
+    code = api_error_code(err)
+    if isinstance(code, str) and code.replace("_", "").isalnum() and len(code) <= 64:
+        return code
+    return None
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -41,6 +49,10 @@ EDITABLE_FIELDS = frozenset({
 
 class FreeboxPvrError(Exception):
     """Erreur PVR sans détail réseau (pas d'hôte, de jeton ni d'URL)."""
+
+    def __init__(self, message: str = "", code: str | None = None) -> None:
+        self.code = code
+        super().__init__(message)
 
 
 class ChannelNotFound(FreeboxPvrError):
@@ -133,10 +145,22 @@ def _flag(value: object, default: bool) -> bool:
     return default
 
 
+def _number(value: object) -> int | None:
+    """Entier Freebox, y compris quand l'API l'envoie en texte."""
+    if isinstance(value, bool) or value is None:
+        return None
+    if isinstance(value, (int, float)):
+        return int(value)
+    if isinstance(value, str):
+        text = value.strip()
+        if text.isdigit() or (text.startswith("-") and text[1:].isdigit()):
+            return int(text)
+    return None
+
+
 def _stamp(value: object) -> int:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        return 0
-    return int(value)
+    number = _number(value)
+    return 0 if number is None else number
 
 
 def channel_map(value: object) -> dict[str, dict[str, object]]:
@@ -162,22 +186,48 @@ def channel_map(value: object) -> dict[str, dict[str, object]]:
     return channels
 
 
+def _normalize_record(row: dict[str, object]) -> dict[str, object]:
+    """Garde les champs officiels et accepte id, start, end et byte_size en texte."""
+    normalized = dict(row)
+    for key in ("id", "start", "end", "byte_size", "duration"):
+        number = _number(row.get(key))
+        if number is not None:
+            normalized[key] = number
+    return normalized
+
+
 def record_list(value: object) -> list[dict[str, object]]:
-    if not isinstance(value, list):
+    """Liste d'enregistrements. ``None`` est une liste vide, pas une erreur.
+
+    Un dictionnaire indexé par identifiant est accepté : certaines réponses
+    Freebox n'utilisent pas un tableau. Un autre type est une erreur de format,
+    pour ne pas transformer une réponse illisible en liste vide.
+    """
+    if value is None:
         return []
+    items: list[object]
+    if isinstance(value, list):
+        items = list(value)
+    elif isinstance(value, dict):
+        if any(key in value for key in ("id", "name", "state", "channel_uuid")):
+            items = [value]
+        else:
+            items = list(value.values())
+    else:
+        raise FreeboxPvrError("record_format")
     rows: list[dict[str, object]] = []
-    for item in value:
+    for item in items:
         row = _row(item)
         if row is not None:
-            rows.append(row)
+            rows.append(_normalize_record(row))
     return rows
 
 
 def record_identifier(record: Mapping[str, object]) -> int:
-    raw = record.get("id")
-    if isinstance(raw, bool) or not isinstance(raw, (int, float)):
+    number = _number(record.get("id"))
+    if number is None:
         raise FreeboxPvrError("record_id")
-    return int(raw)
+    return number
 
 
 def find_channel(
@@ -326,8 +376,8 @@ class FreeboxPvrClient:
         if isinstance(err, FreeboxPvrError):
             raise err
         if isinstance(err, (HttpRequestError, AuthorizationError, aiohttp.ClientError, TimeoutError, OSError, AttributeError)):
-            raise FreeboxPvrError(type(err).__name__) from err
-        raise FreeboxPvrError(type(err).__name__) from err
+            raise FreeboxPvrError(type(err).__name__, _api_code(err)) from err
+        raise FreeboxPvrError(type(err).__name__, _api_code(err)) from err
 
     async def get_channels(self) -> dict[str, dict[str, object]]:
         return channel_map(await self._call("channels"))

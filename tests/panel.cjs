@@ -216,8 +216,11 @@ const pvrSource = fs.readFileSync(
   path.join(__dirname, "../custom_components/freebox_homexa/frontend/homexa-pvr-card.js"),
   "utf8"
 );
-assert.match(pvrSource, /Aucun enregistrement sur le disque de la Freebox\. Les enregistrements de l'espace Free TV \(stockage en ligne Free\) ne sont pas accessibles via l'API de la Freebox\./);
-assert.doesNotMatch(pvrSource, /rien: "Aucun enregistrement\."/);
+assert.match(pvrSource, /Aucun enregistrement trouvé sur le disque de la Freebox\./);
+assert.match(pvrSource, /permission_missing/);
+assert.match(pvrSource, /Gestion des accès, Applications, sélectionnez Freebox Homexa/);
+assert.doesNotMatch(pvrSource, /espace Free TV/);
+assert.match(pvrSource, /state\.attributes\.recordings/);
 assert.match(source, /remote_key_\$\{code\}/);
 assert.match(source, /_sendRemote\(btn\.dataset\.player, btn\.dataset\.remote\)/);
 assert.match(tv, /mdi:power/);
@@ -416,6 +419,69 @@ assert.match(source, /captureViewState/);
 assert.match(source, /restoreViewState/);
 assert.match(source, /_lastPanelHtml/);
 assert.match(source, /_restorePageScroll/);
+
+{
+  const pvrRegistry = new Map();
+  class PvrElement {
+    constructor() { this.shadowRoot = null; this._html = ""; }
+    attachShadow() {
+      const root = {
+        childElementCount: 0,
+        innerHTML: "",
+        querySelectorAll() { return []; },
+      };
+      this.shadowRoot = root;
+      return root;
+    }
+  }
+  const pvrContext = {
+    console,
+    HTMLElement: PvrElement,
+    customElements: {
+      get(name) { return pvrRegistry.get(name); },
+      define(name, ctor) { pvrRegistry.set(name, ctor); },
+    },
+    document: { createElement() { return new PvrElement(); } },
+    window: {},
+  };
+  pvrContext.window = pvrContext;
+  pvrContext.globalThis = pvrContext;
+  vm.createContext(pvrContext);
+  vm.runInContext(pvrSource, pvrContext);
+  const PvrCard = pvrRegistry.get("homexa-pvr-card");
+  const finishedCard = new PvrCard();
+  finishedCard.setConfig({ integre: true });
+  finishedCard.hass = {
+    language: "fr",
+    states: {
+      "sensor.enregistrements_programmes": {
+        attributes: {
+          homexa_pvr: "scheduled",
+          records: [],
+          repeats: [],
+          recordings: [{ id: 22, name: "Dessin animé", channel_name: "Gulli", state: "finished", start: "2025-03-12T18:00:00+01:00", end: "2025-03-12T18:30:00+01:00" }],
+        },
+      },
+    },
+  };
+  assert.match(finishedCard.shadowRoot.innerHTML, /Dessin animé/);
+  assert.match(finishedCard.shadowRoot.innerHTML, /Gulli/);
+  const emptyCard = new PvrCard();
+  emptyCard.setConfig({ integre: true });
+  emptyCard.hass = {
+    language: "fr",
+    states: { "sensor.enregistrements_programmes": { attributes: { homexa_pvr: "scheduled", records: [], repeats: [], recordings: [] } } },
+  };
+  assert.match(emptyCard.shadowRoot.innerHTML, /Aucun enregistrement trouvé sur le disque de la Freebox/);
+  const denied = new PvrCard();
+  denied.setConfig({ integre: true });
+  denied.hass = {
+    language: "fr",
+    states: { "sensor.enregistrements_programmes": { attributes: { homexa_pvr: "scheduled", permission_missing: true } } },
+  };
+  assert.match(denied.shadowRoot.innerHTML, /Freebox Homexa/);
+  assert.match(denied.shadowRoot.innerHTML, /Enregistrements TV/);
+}
 
 const { spawnSync } = require("node:child_process");
 const http = require("node:http");

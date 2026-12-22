@@ -53,6 +53,11 @@ class PvrCoordinator(DataUpdateCoordinator[PvrData]):
         self._channels_at: datetime | None = None
         self.permission_missing = False
         self._last_finished: list[dict[str, object]] = []
+        self._last_records: list[dict[str, object]] = []
+        self.finished_error_type: str | None = None
+        self.finished_error_code: str | None = None
+        self.default_disk_present = False
+        self._finished_warning: str | None = None
         self.guide = GuideHost(hass, entry.entry_id, options_map(entry), client, self.repeats)
 
         async def _refresh() -> None:
@@ -98,6 +103,7 @@ class PvrCoordinator(DataUpdateCoordinator[PvrData]):
             ) from err
         self.permission_missing = False
         async_clear_pvr_permission_issue(self.hass, self.config_entry.entry_id)
+        self._last_records = records
         records.sort(key=lambda record: int(record["start"]) if isinstance(record.get("start"), int) else 0)
         try:
             self.posters.learn(records, guide_programs(
@@ -108,9 +114,27 @@ class PvrCoordinator(DataUpdateCoordinator[PvrData]):
             _LOGGER.debug("PVR : mémorisation des affiches impossible")
         try:
             finished = await self.client.get_finished()
-        except FreeboxPvrError:
-            _LOGGER.debug("PVR : enregistrements terminés illisibles")
+        except FreeboxPvrError as err:
+            self.finished_error_type = type(err).__name__
+            self.finished_error_code = err.code if isinstance(err.code, str) else None
+            signature = f"{self.finished_error_type}:{self.finished_error_code or ''}"
+            if self._finished_warning != signature:
+                _LOGGER.warning(
+                    "PVR : enregistrements terminés illisibles (%s, %s)",
+                    self.finished_error_type,
+                    self.finished_error_code or "sans_code",
+                )
+                self._finished_warning = signature
             finished = list(self._last_finished)
+        else:
+            self.finished_error_type = None
+            self.finished_error_code = None
+            self._finished_warning = None
+        try:
+            media, _path = await self.client.get_destination()
+            self.default_disk_present = bool(media)
+        except FreeboxPvrError:
+            self.default_disk_present = False
         finished.sort(key=lambda record: int(record["start"]) if isinstance(record.get("start"), int) and not isinstance(record.get("start"), bool) else 0, reverse=True)
         self._last_finished = finished
         return PvrData(records=records, channels=dict(self._channels), finished=finished)

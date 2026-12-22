@@ -624,9 +624,11 @@ server.listen(0, "127.0.0.1", async () => {
     }
     await send("Runtime.evaluate", {
       expression: `(() => {
+        const panel = document.querySelector("freebox-homexa-panel");
+        const card = panel && panel._tntCard;
         const style = document.createElement("style");
         style.textContent = ".carousel { scroll-behavior: auto !important; }";
-        document.head.appendChild(style);
+        (card || document.head).appendChild(style);
       })()`,
     });
     const evaluated = await send("Runtime.evaluate", {

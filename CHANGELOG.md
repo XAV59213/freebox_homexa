@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 28.8.127 — 2026-12-22
 
 - Lecture TV dans le panneau : la caméra masquée remet à go2rtc une source RTSP UDP sans espace. go2rtc refusait l'ancienne source ffmpeg, qui contenait des blancs, avec « streams: source with spaces may be insecure », et le panneau affichait « Unable to update the stream in go2rtc ». La vidéo H.264 est copiée, et Home Assistant ajoute lui-même l'audio Opus. Une chaîne IPTV n'emprunte plus l'étape journalisée « tnt ». L'échec go2rtc est affiché en français. Les échecs de détection des codecs et de go2rtc sont journalisés en warning, avec le schéma et les paramètres de la source, sans URL, hôte, adresse ni jeton.
 

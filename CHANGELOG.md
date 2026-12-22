@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Panneau latéral, onglet TV : la carte Player affiche l'image de la diffusion en cours (affiche du programme, logo de chaîne ou logo d'application), comme la carte Homexa Player. Titre et chaîne sous l'image ; emplacement vide si le Player est éteint ou sans image.
+- Panneau latéral, onglet TV : la carte Player affiche l'image de la diffusion en cours (affiche du programme, logo de chaîne ou logo d'application), comme la carte Homexa Player. Titre et chaîne sous l'image ; emplacement vide si le Player est éteint ou sans image. À l'arrêt, « Aucune diffusion » n'apparaît que dans cet emplacement.
 - Panneau latéral, carte Player : raccourcis YouTube, Netflix, Disney+, Prime Video, Navigateur, Canal+, Max et Apple TV, avec logos. Ouverture par la même URL que les boutons d'application déjà fournis par l'intégration.
 
 ## 28.8.120 — 2026-12-21

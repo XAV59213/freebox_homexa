@@ -1115,10 +1115,10 @@
     const playing = playerState && !["off", "standby", "unavailable", "unknown"].includes(playerState.state);
     const programme = playing ? (playerAttrs.media_title || "") : "";
     const channel = playing ? (playerAttrs.media_channel || playerAttrs.source || "") : "";
-    const artBlock = playerId ? `<div class="player-now">
+    const artBlock = playerId ? `<div class="player-now${playing ? "" : " idle"}">
         ${artwork ? `<img class="player-artwork" src="${esc(artwork)}" alt="${esc(t(hass, "nowPlaying"))}">` : ""}
         <div class="player-art-ph" ${artwork ? "hidden" : ""}>${icon("mdi:television")}<span>${esc(playing ? t(hass, "noArtwork") : t(hass, "playerIdle"))}</span></div>
-        <div class="player-meta"><strong>${esc(programme || (playing ? t(hass, "nowPlaying") : t(hass, "playerIdle")))}</strong>${channel ? `<span class="muted">${esc(channel)}</span>` : ""}</div>
+        ${playing ? `<div class="player-meta"><strong>${esc(programme || t(hass, "nowPlaying"))}</strong>${channel ? `<span class="muted">${esc(channel)}</span>` : ""}</div>` : ""}
       </div>` : "";
     const playerCard = `<section class="card player-card"><div class="card-title">${badge("mdi:television")} ${esc(t(hass, "player"))}</div>
       ${data.players.length > 1 ? `<div class="entry-tabs">${data.players.map((id) => `<button class="chip ${id === playerId ? "active" : ""}" data-player="${esc(id)}">${esc(displayName(hass, id))}</button>`).join("")}</div>` : ""}
@@ -1288,6 +1288,7 @@
     [data-server-host], [data-tnt-host] { display:block; }
     .player-head { font-size:16px; margin-bottom:8px; }
     .player-now { display:grid; grid-template-columns:minmax(0, 42%) minmax(0, 1fr); gap:12px; align-items:center; margin:8px 0 4px; }
+    .player-now.idle { grid-template-columns:1fr; }
     .player-artwork { display:block; width:100%; aspect-ratio:16/9; object-fit:contain; border-radius:12px; background:var(--secondary-background-color,#f4f4f5); }
     .player-artwork[hidden] { display:none; }
     .player-art-ph { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:84px; border-radius:12px; background:var(--secondary-background-color,#f4f4f5); color:var(--secondary-text-color,#6b7280); font-size:12px; text-align:center; padding:8px; }

@@ -84,6 +84,32 @@ def _voicemail_diagnostics(router: object) -> dict[str, object]:
     }
 
 
+def _pvr_diagnostics(router: object) -> dict[str, object]:
+    """Compteurs PVR seulement. Pas de titre, de chemin ni de nom de disque."""
+    coordinator = getattr(router, "pvr", None)
+    if coordinator is None:
+        return {
+            "permission_missing": False,
+            "finished_count": 0,
+            "programmed_count": 0,
+            "last_error_type": None,
+            "last_error_code": None,
+            "default_disk_present": False,
+        }
+    finished = getattr(coordinator, "_last_finished", None)
+    records = getattr(coordinator, "_last_records", None)
+    error_type = getattr(coordinator, "finished_error_type", None)
+    error_code = getattr(coordinator, "finished_error_code", None)
+    return {
+        "permission_missing": getattr(coordinator, "permission_missing", False) is True,
+        "finished_count": len(finished) if isinstance(finished, list) else 0,
+        "programmed_count": len(records) if isinstance(records, list) else 0,
+        "last_error_type": error_type if isinstance(error_type, str) and _SAFE_CODE.fullmatch(error_type) else None,
+        "last_error_code": error_code if isinstance(error_code, str) and _SAFE_CODE.fullmatch(error_code) else None,
+        "default_disk_present": getattr(coordinator, "default_disk_present", False) is True,
+    }
+
+
 def _count_links(links: dict[str, str]) -> dict[str, int]:
     counts: dict[str, int] = {}
     for link in links.values():
@@ -111,9 +137,17 @@ async def async_get_config_entry_diagnostics(
                 "loading": False,
                 "error": None,
                 "total": 0,
-                "unread": 0,
-            },
-        }
+            "unread": 0,
+        },
+        "pvr": {
+            "permission_missing": False,
+            "finished_count": 0,
+            "programmed_count": 0,
+            "last_error_type": None,
+            "last_error_code": None,
+            "default_disk_present": False,
+        },
+    }
     hosts = {
         mac: device
         for mac, device in (router.devices or {}).items()
@@ -167,4 +201,5 @@ async def async_get_config_entry_diagnostics(
         "legacy_schema": status_schema(async_redact_data(data, TO_REDACT)),
         "players": player_diagnostics(router),
         "voicemail": _voicemail_diagnostics(router),
+        "pvr": _pvr_diagnostics(router),
     }

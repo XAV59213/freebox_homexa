@@ -102,6 +102,9 @@ async def test_start_uses_mocked_playlist_and_stream(hass, hass_ws_client, caplo
     stream.start = AsyncMock()
     stream.stop = AsyncMock()
     stream.endpoint_url.return_value = "/api/hls/synthetic-token/master_playlist.m3u8"
+    provider = MagicMock()
+    provider.recv = AsyncMock(return_value=True)
+    stream.add_provider.return_value = provider
 
     with (
         patch(
@@ -254,17 +257,17 @@ async def test_fetch_playlist_and_stream_setup_paths(hass):
     with patch.object(tv_stream, "async_get_clientsession", return_value=_Session(_Resp(200, PLAYLIST))):
         assert "#EXTM3U" in await tv_stream.async_fetch_playlist(hass, HOST)
     with patch.object(tv_stream, "async_get_clientsession", return_value=_Session(_Resp(404, ""))):
-        with pytest.raises(RuntimeError):
+        with pytest.raises(tv_stream.TvStreamError):
             await tv_stream.async_fetch_playlist(hass, HOST)
     with patch.object(tv_stream, "async_get_clientsession", return_value=_Session(_Resp(200, "nope"))):
-        with pytest.raises(RuntimeError):
+        with pytest.raises(tv_stream.TvStreamError):
             await tv_stream.async_fetch_playlist(hass, HOST)
 
     hass.config.components.add("stream")
     await tv_stream._async_ensure_stream_component(hass)
     hass.config.components.remove("stream")
     with patch.object(tv_stream, "async_setup_component", new=AsyncMock(return_value=False)):
-        with pytest.raises(RuntimeError):
+        with pytest.raises(tv_stream.TvStreamError):
             await tv_stream._async_ensure_stream_component(hass)
     with patch.object(tv_stream, "async_setup_component", new=AsyncMock(return_value=True)):
         await tv_stream._async_ensure_stream_component(hass)
@@ -298,4 +301,25 @@ async def test_websocket_start_error_paths(hass, hass_ws_client):
         )
         failed = await client.receive_json()
         assert failed["error"]["code"] == "home_assistant_error"
+        assert "Playlist TV Freebox indisponible" in failed["error"]["message"]
     await async_stop_tv_stream(hass)
+
+
+def test_realistic_playlist_maps_france2_sd_and_tf1_tnt():
+    from pathlib import Path
+
+    text = (Path(__file__).resolve().parents[1] / "fixtures" / "freebox_playlist.m3u").read_text()
+    channels = parse_playlist(text, "mafreebox.freebox.fr")
+    france2 = match_playlist_channel(channels, "France2.fr")
+    assert france2 is not None
+    assert france2.flavour == "sd"
+    assert "service=201" in france2.source
+    assert "/fbxtv_pub/" in france2.source
+    tf1 = match_playlist_channel(channels, "TF1.fr")
+    assert tf1 is not None
+    assert "/fbxdvb/" in tf1.source
+    assert is_allowed_tv_source(tf1.source, "mafreebox.freebox.fr")
+    assert not is_allowed_tv_source(
+        "rtsp://evil.test/fbxdvb/stream?sid=1537",
+        "mafreebox.freebox.fr",
+    )

@@ -41,7 +41,8 @@
       conflit: "Conflit",
       en_pause: "En pause",
       confirmer: "Confirmer ?",
-      rien: "Aucun enregistrement.",
+      rien: "Aucun enregistrement trouvé sur le disque de la Freebox.",
+      droit: "Le droit Enregistrements TV n'est pas activé. Dans Freebox OS, ouvrez Paramètres, Gestion des accès, Applications, sélectionnez Freebox Homexa et cochez Enregistrements TV.",
       precedent: "Précédent",
       suivant: "Suivant",
       tout: "Tout afficher ({n})",
@@ -78,7 +79,8 @@
       conflit: "Conflict",
       en_pause: "Paused",
       confirmer: "Confirm?",
-      rien: "No recording.",
+      rien: "No recording found on the Freebox disk.",
+      droit: "The TV recordings right is off. In Freebox OS, open Settings, Access management, Applications, select Freebox Homexa and tick TV recordings.",
       precedent: "Previous",
       suivant: "Next",
       tout: "Show all ({n})",
@@ -115,7 +117,8 @@
       conflit: "Konflikt",
       en_pause: "Pausiert",
       confirmer: "Bestätigen?",
-      rien: "Keine Aufnahme.",
+      rien: "Keine Aufnahme auf der Freebox-Festplatte gefunden.",
+      droit: "Das Recht TV-Aufnahmen ist nicht aktiv. Öffnen Sie in Freebox OS Einstellungen, Zugriffsverwaltung, Anwendungen, wählen Sie Freebox Homexa und aktivieren Sie TV-Aufnahmen.",
       precedent: "Vorherige",
       suivant: "Nächste",
       tout: "Alle anzeigen ({n})",
@@ -152,7 +155,8 @@
       conflit: "Conflitto",
       en_pause: "In pausa",
       confirmer: "Confermi?",
-      rien: "Nessuna registrazione.",
+      rien: "Nessuna registrazione trovata sul disco della Freebox.",
+      droit: "Il diritto Registrazioni TV non è attivo. In Freebox OS apri Impostazioni, Gestione accessi, Applicazioni, seleziona Freebox Homexa e attiva Registrazioni TV.",
       precedent: "Precedente",
       suivant: "Successiva",
       tout: "Mostra tutto ({n})",
@@ -189,7 +193,8 @@
       conflit: "Conflict",
       en_pause: "Gepauzeerd",
       confirmer: "Bevestigen?",
-      rien: "Geen opname.",
+      rien: "Geen opname gevonden op de schijf van de Freebox.",
+      droit: "Het recht Tv-opnamen staat uit. Open in Freebox OS Instellingen, Toegangsbeheer, Applicaties, selecteer Freebox Homexa en vink Tv-opnamen aan.",
       precedent: "Vorige",
       suivant: "Volgende",
       tout: "Alles tonen ({n})",
@@ -342,6 +347,9 @@
 
     _corps(state) {
       var texts = this._t();
+      if (state.attributes && state.attributes.permission_missing === true) {
+        return "<p class=\"msg\">" + esc(texts.droit) + "</p>";
+      }
       var records = (state.attributes && state.attributes.records) || [];
       var repeats = (state.attributes && state.attributes.repeats) || [];
       var finis = (state.attributes && state.attributes.recordings) || [];

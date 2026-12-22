@@ -1,0 +1,18 @@
+#EXTM3U
+#EXTINF:0,1 - TF1 (TNT)
+rtsp://192.168.1.147/fbxdvb/stream?tsid=6&nid=8442&sid=1537&frontend=1
+#EXTINF:0,2 - France 2 (TNT)
+rtsp://192.168.1.147/fbxdvb/stream?tsid=1&nid=8442&sid=257&frontend=1
+#EXTINF:0,2 - France 2 (HD)
+rtsp://mafreebox.freebox.fr/fbxtv_pub/stream?namespace=1&service=201&flavour=hd
+#EXTINF:0,2 - France 2 (standard)
+rtsp://mafreebox.freebox.fr/fbxtv_pub/stream?namespace=1&service=201&flavour=sd
+#EXTINF:0,2 - France 2 (bas débit)
+rtsp://mafreebox.freebox.fr/fbxtv_pub/stream?namespace=1&service=201&flavour=ld
+#EXTINF:0,2 - France 2 (auto)
+rtsp://mafreebox.freebox.fr/fbxtv_pub/stream?namespace=1&service=201
+#EXTINF:0,6 - M6 (standard)
+rtsp://mafreebox.freebox.fr/fbxtv_pub/stream?namespace=1&service=118&flavour=sd
+#EXTINF:0,10001 - Europe 1
+#EXTVLCOPT:no-video
+rtsp://mafreebox.freebox.fr/fbxtv_pub/stream?namespace=1&service=100004

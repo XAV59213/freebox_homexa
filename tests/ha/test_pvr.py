@@ -47,6 +47,8 @@ class FakeTv:
     def __init__(self) -> None:
         self.records: list[dict[str, object]] = []
         self.finished: list[dict[str, object]] = []
+        self.finished_payload: object | None = None
+        self.finished_error: Exception | None = None
         self.created: list[dict[str, object]] = []
         self.error: Exception | None = None
         self._next_id = 40
@@ -66,7 +68,9 @@ class FakeTv:
         return list(self.records)
 
     async def get_finished_tv_records(self) -> object:
-        return list(self.finished)
+        if self.finished_error is not None:
+            raise self.finished_error
+        return self.finished_payload if self.finished_payload is not None else list(self.finished)
 
     async def get_tv_records_configuration(self) -> object:
         return {"media": "disque", "path": "Enregistrements"}
@@ -356,3 +360,91 @@ async def test_record_service_is_registered(hass) -> None:
     assert response["already_programmed"] is False
     assert tv.created[0]["channel_quality"] == "ld"
     assert tv.created[0]["channel_uuid"] == "uuid-canal"
+
+
+OFFICIAL_FINISHED = {
+    "id": "22",
+    "media": "Disque dur",
+    "path": "Enregistrements",
+    "filename": "Gulli - Dessin - 12-03-2025 18h00 30m (22).m2ts",
+    "byte_size": "2421095040",
+    "has_record_gen": False,
+    "record_gen_id": 0,
+    "broadcast_type": "tv",
+    "channel_uuid": "uuid-gulli",
+    "channel_name": "Gulli",
+    "channel_type": "dvb",
+    "channel_quality": "hd",
+    "name": "Dessin animé",
+    "subname": "",
+    "start": "1741802400",
+    "end": "1741804200",
+    "state": "finished",
+    "error": "none",
+    "enabled": True,
+    "altered": False,
+    "secure": False,
+}
+
+
+def test_finished_list_accepts_null_and_official_fields() -> None:
+    from custom_components.freebox_homexa.pvr_api import record_list
+
+    assert record_list(None) == []
+    rows = record_list([OFFICIAL_FINISHED])
+    assert rows[0]["id"] == 22
+    assert rows[0]["start"] == 1741802400
+    assert rows[0]["byte_size"] == 2421095040
+    assert rows[0]["secure"] is False
+    mapped = record_list({"22": OFFICIAL_FINISHED})
+    assert mapped[0]["name"] == "Dessin animé"
+
+
+async def test_finished_recording_is_exposed_on_the_scheduled_sensor(hass) -> None:
+    from custom_components.freebox_homexa.diagnostics import async_get_config_entry_diagnostics
+
+    tv = FakeTv()
+    tv.finished = [dict(OFFICIAL_FINISHED)]
+    entry, coordinator, router = await _ready(hass, tv)
+    sensor = pvr_sensors(router)[0]
+    recordings = sensor.extra_state_attributes["recordings"]
+    assert len(recordings) == 1
+    assert recordings[0]["name"] == "Dessin animé"
+    assert recordings[0]["channel_name"] == "Gulli"
+    assert recordings[0]["state"] == "finished"
+    assert recordings[0]["byte_size"] == 2421095040
+    assert sensor.extra_state_attributes["total_size"] == 2421095040
+    assert coordinator.data.finished[0]["channel_name"] == "Gulli"
+    exported = await async_get_config_entry_diagnostics(hass, entry)
+    assert exported["pvr"]["finished_count"] == 1
+    assert exported["pvr"]["programmed_count"] == 0
+    assert exported["pvr"]["permission_missing"] is False
+    assert exported["pvr"]["default_disk_present"] is True
+    dumped = str(exported["pvr"])
+    assert "Dessin" not in dumped
+    assert "Enregistrements" not in dumped
+    assert "Gulli" not in dumped
+
+
+async def test_finished_read_failure_warns_once(hass, caplog) -> None:
+    import logging
+
+    from freebox_api.exceptions import HttpRequestError
+
+    caplog.set_level(logging.WARNING)
+
+    tv = FakeTv()
+    tv.finished_error = HttpRequestError(
+        'Request failed (APIResponse: {"success": false, "error_code": "internal_error", "msg": "privé"})'
+    )
+    _entry, coordinator, router = await _ready(hass, tv)
+    assert pvr_sensors(router)[0].extra_state_attributes["recordings"] == []
+    assert coordinator.finished_error_type == "FreeboxPvrError"
+    assert coordinator.finished_error_code == "internal_error"
+    first = [record for record in caplog.records if "enregistrements terminés illisibles" in record.message]
+    assert len(first) == 1
+    assert first[0].levelname == "WARNING"
+    assert "privé" not in first[0].message
+    await coordinator.async_refresh()
+    again = [record for record in caplog.records if "enregistrements terminés illisibles" in record.message]
+    assert len(again) == 1

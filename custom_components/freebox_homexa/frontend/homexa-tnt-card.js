@@ -55,7 +55,7 @@ function _tntSwitchRow(label, sw, padding) {
 
 
 
-const CARD_VERSION = "3.0.8-homexa.3";
+const CARD_VERSION = "3.0.8-homexa.7";
 
 // Numéros Freebox (LCN) — alignés sur FREEBOX_CHANNEL_NUMBERS Python.
 const FREEBOX_CHANNEL_NUMBERS = {
@@ -88,12 +88,12 @@ const FREEBOX_CHANNEL_NUMBERS = {
     ".slot-title-icon.second { background: #1c9c8a; }",
     ".slot-title-icon.next { background: #f2a900; }",
     ".carousel-wrap { position: relative; }",
-    ".carousel { display: flex; gap: 12px; overflow-x: auto; overflow-y: hidden; padding: 2px 2px 2px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }",
+    ".carousel { display: flex; align-items: stretch; gap: 12px; overflow-x: auto; overflow-y: hidden; padding: 2px 2px 2px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }",
     ".carousel::-webkit-scrollbar { display: none; }",
     ".carousel { scrollbar-width: none; }",
-    ".poster-tile { flex: 0 0 calc((100% - (var(--tntfr-columns, 2) - 1) * 12px) / var(--tntfr-columns, 2)); width: calc((100% - (var(--tntfr-columns, 2) - 1) * 12px) / var(--tntfr-columns, 2)); display: flex; flex-direction: column; gap: 8px; scroll-snap-align: start; min-width: 0; }",
-    ".poster-card { position: relative; width: 100%; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; border: none; padding: 0; margin: 0; cursor: pointer; background: none; transition: transform 0.15s ease; font-family: inherit; -webkit-tap-highlight-color: transparent; }",
-    ".poster-watch { display: flex; flex-direction: column; gap: 6px; }",
+    ".poster-tile { flex: 0 0 calc((100% - (var(--tntfr-columns, 2) - 1) * 12px) / var(--tntfr-columns, 2)); width: calc((100% - (var(--tntfr-columns, 2) - 1) * 12px) / var(--tntfr-columns, 2)); display: flex; flex-direction: column; align-items: stretch; align-self: stretch; gap: 8px; scroll-snap-align: start; min-width: 0; }",
+    ".poster-card { position: relative; width: 100%; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; flex: 1 1 auto; border: none; padding: 0; margin: 0; cursor: pointer; background: none; transition: transform 0.15s ease; font-family: inherit; -webkit-tap-highlight-color: transparent; }",
+    ".poster-watch { display: flex; flex-direction: column; gap: 6px; margin-top: auto; }",
     ".poster-watch-btn { border: none; border-radius: 10px; padding: 8px 10px; font-family: inherit; font-size: 0.72em; font-weight: 700; line-height: 1.25; cursor: pointer; text-align: center; }",
     ".poster-watch-btn.player { background: var(--secondary-background-color, #2a2a2a); color: var(--primary-text-color); }",
     ".poster-watch-btn.ha { background: var(--primary-color, #3f6fe0); color: #fff; }",
@@ -148,8 +148,8 @@ const FREEBOX_CHANNEL_NUMBERS = {
     "@keyframes tntfr-pulse { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,0.7); } 70% { box-shadow: 0 0 0 6px rgba(255,255,255,0); } 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); } }",
     ".poster-content { padding: 10px 12px 2px; color: var(--primary-text-color); background: transparent; flex: 1 1 auto; }",
     ".poster-channel-name { font-size: 0.72em; font-weight: 700; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }",
-    ".poster-title { font-size: 1.02em; font-weight: 700; line-height: 1.28; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }",
-    ".poster-time { font-size: 0.76em; font-weight: 600; opacity: 0.9; margin-top: 6px; }",
+    ".poster-title { font-size: 1.02em; font-weight: 700; line-height: 1.28; min-height: 2.56em; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }",
+    ".poster-time { font-size: 0.76em; font-weight: 600; line-height: 1.3; min-height: 2.6em; opacity: 0.9; margin-top: 6px; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }",
     ".poster-progress-track { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,0.25); }",
     ".poster-progress-fill { position: absolute; left: 0; bottom: 0; height: 4px; background: #e0263f; }",
     ".poster-empty-msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 10px; text-align: center; font-size: 0.85em; opacity: 0.7; font-style: italic; color: var(--primary-text-color); }",
@@ -467,10 +467,12 @@ var SLOT_DEFS = [
 
     set hass(hass) {
       const firstHass = !this._hass;
-    
       this._hass = hass;
+      const dataSig = this._hass ? this._computeDataSig() : "";
+      if (!firstHass && this._built && dataSig === this._dataSig) {
+        return;
+      }
       this._render();
-    
       if (firstHass) {
         loadBackendChannelOrder(this);
         this._loadTvHaPlayback();
@@ -789,7 +791,7 @@ var SLOT_DEFS = [
       var ids = this._resolveEntities();
       return ids.map(function (id) {
         var st = hass.states[id];
-        return id + ":" + (st ? st.last_changed + ":" + JSON.stringify(st.attributes) : "");
+        return id + ":" + (st ? JSON.stringify(st.attributes) : "");
       }).join("|");
     }
 
@@ -819,17 +821,18 @@ var SLOT_DEFS = [
       var carIds = this._resolveEntities(favoritesOnly);
       var carSig = favoritesOnly + "|" + (this._tvHaEnabled ? "ha1" : "ha0") + "|" + carIds.map(function (id) {
         var st = hass.states[id];
-        return id + ":" + (st ? st.last_changed + ":" + JSON.stringify(st.attributes) : "");
+        return id + ":" + (st ? JSON.stringify(st.attributes) : "");
       }).join("|");
       if (this._carouselSig === carSig && els.body.children.length) {
+        this._restoreCarouselScroll(this._savedCarouselScroll);
         return;
       }
       this._carouselSig = carSig;
 
-      var previousScroll = Array.prototype.map.call(
-        els.body.querySelectorAll(".carousel"),
-        function (c) { return c.scrollLeft; }
-      );
+      var liveScroll = this._readCarouselScroll();
+      var previousScroll = liveScroll.some(function (left) { return left > 0; })
+        ? liveScroll
+        : (this._savedCarouselScroll || liveScroll);
 
       els.body.innerHTML = "";
 
@@ -899,6 +902,44 @@ var SLOT_DEFS = [
       if (syncCarousels.current && syncCarousels.next) {
         this._linkCarouselScroll(syncCarousels.current, syncCarousels.next);
       }
+      this._savedCarouselScroll = previousScroll;
+      this._restoreCarouselScroll(previousScroll);
+    }
+
+    _readCarouselScroll() {
+      if (!this._els || !this._els.body || !this._els.body.querySelectorAll) return [];
+      return Array.prototype.map.call(this._els.body.querySelectorAll(".carousel"), function (carousel) {
+        return carousel.scrollLeft || 0;
+      });
+    }
+
+    _restoreCarouselScroll(saved) {
+      if (!saved || !saved.length || !this._els || !this._els.body || !this._els.body.querySelectorAll) return;
+      var apply = function (root) {
+        var carousels = root.querySelectorAll(".carousel");
+        saved.forEach(function (left, index) {
+          if (carousels[index] && left) carousels[index].scrollLeft = left;
+        });
+      };
+      apply(this._els.body);
+      if (typeof requestAnimationFrame === "function") {
+        var root = this._els.body;
+        requestAnimationFrame(function () { apply(root); });
+      }
+    }
+
+    captureViewState() {
+      this._savedView = this._view;
+      if (this.isConnected === false) return;
+      this._savedCarouselScroll = this._readCarouselScroll();
+    }
+
+    restoreViewState() {
+      if (this._savedView && this._view !== this._savedView) {
+        this._view = this._savedView;
+        this._renderBody();
+      }
+      this._restoreCarouselScroll(this._savedCarouselScroll);
     }
 
     // Synchronise le defilement horizontal de deux carrousels (En ce moment
@@ -1054,7 +1095,7 @@ if (progDate) metaParts.push(progDate);
       var tile = document.createElement("div");
       tile.className = "poster-tile";
       tile.appendChild(btn);
-      if (self._tvHaEnabled) {
+      if (self._tvHaEnabled && slotKey === "current") {
         tile.appendChild(self._buildWatchActions(channelLabel, channelId));
       }
       return tile;
@@ -1105,10 +1146,60 @@ if (progDate) metaParts.push(progDate);
     }
 
     _tvPlayerUrl(path) {
+      if (!path) return path;
+      if (/^https?:\/\//i.test(path)) return path;
       if (this._hass && typeof this._hass.hassUrl === "function") {
-        return this._hass.hassUrl(path);
+        try {
+          var resolved = this._hass.hassUrl(path);
+          if (resolved) return resolved;
+        } catch (err) {}
+      }
+      if (typeof location !== "undefined" && location.origin && path.charAt(0) === "/") {
+        return location.origin + path;
       }
       return path;
+    }
+
+    _tvPlaybackError(err) {
+      if (!err) return "Lecture impossible";
+      if (typeof err === "string" && err) return err;
+      if (err.message) return String(err.message);
+      if (err.error && err.error.message) return String(err.error.message);
+      return "Lecture impossible";
+    }
+
+    _usesNativeHls(video) {
+      var ua = (typeof navigator !== "undefined" && navigator.userAgent) || "";
+      // Android, y compris l'app Home Assistant (WebView Chromium), lit le HLS via MSE.
+      // canPlayType peut y répondre "" ou "maybe" sans lecture native fiable.
+      if (/Android/i.test(ua)) return false;
+      if (/iPhone|iPad|iPod/i.test(ua)) return true;
+      if (typeof navigator !== "undefined" && navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) {
+        return true;
+      }
+      if (/Safari/i.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR/i.test(ua)) return true;
+      return false;
+    }
+
+    async _waitForHlsPlaylist(url) {
+      var deadline = Date.now() + 20000;
+      var lastError = "Playlist HLS indisponible";
+      while (Date.now() < deadline) {
+        try {
+          var response = await fetch(url, { credentials: "same-origin" });
+          if (response.ok) {
+            var text = await response.text();
+            if (text.indexOf("#EXTM3U") !== -1) return;
+            lastError = "Playlist HLS invalide";
+          } else {
+            lastError = "Playlist HLS HTTP " + response.status;
+          }
+        } catch (err) {
+          lastError = this._tvPlaybackError(err);
+        }
+        await new Promise(function (resolve) { setTimeout(resolve, 400); });
+      }
+      throw new Error(lastError);
     }
 
     _setTvPlayerStatus(text) {
@@ -1131,11 +1222,13 @@ if (progDate) metaParts.push(progDate);
           channel_id: channelId
         });
         var url = result && result.url;
-        if (!url) throw new Error("missing");
-        await this._attachTvPlayer(this._tvPlayerUrl(url));
+        if (!url) throw new Error("Réponse de lecture sans URL HLS");
+        var absolute = this._tvPlayerUrl(url);
+        await this._waitForHlsPlaylist(absolute);
+        await this._attachTvPlayer(absolute);
         this._setTvPlayerStatus("");
       } catch (err) {
-        this._setTvPlayerStatus("Lecture impossible. Vérifiez le réseau local Freebox et les chaînes protégées.");
+        this._setTvPlayerStatus(this._tvPlaybackError(err));
       }
     }
 
@@ -1155,7 +1248,7 @@ if (progDate) metaParts.push(progDate);
     async _attachTvPlayer(url) {
       var video = this._els.playerVideo;
       this._tvHlsAbort = false;
-      if (video.canPlayType("application/vnd.apple.mpegurl")) {
+      if (this._usesNativeHls(video)) {
         video.src = url;
         try { await video.play(); } catch (err) {}
         return;
@@ -1251,6 +1344,7 @@ if (progDate) metaParts.push(progDate);
     }
 
     _buildCarouselWrap(carousel) {
+      var self = this;
       var wrap = document.createElement("div");
       wrap.className = "carousel-wrap";
       wrap.appendChild(carousel);
@@ -1280,7 +1374,10 @@ if (progDate) metaParts.push(progDate);
       nextBtn.addEventListener("click", function () {
         carousel.scrollBy({ left: carousel.clientWidth, behavior: "smooth" });
       });
-      carousel.addEventListener("scroll", updateNav);
+      carousel.addEventListener("scroll", function () {
+        updateNav();
+        self.captureViewState();
+      });
 
       wrap.appendChild(prevBtn);
       wrap.appendChild(nextBtn);
@@ -2471,12 +2568,25 @@ if (progDate) metaParts.push(progDate);
     }
 
     connectedCallback() {
+      if (this._disconnectTimer) {
+        clearTimeout(this._disconnectTimer);
+        this._disconnectTimer = null;
+      }
       this._render();
+      this.restoreViewState();
       this._checkVersion();
     }
 
     disconnectedCallback() {
-      this._closeTvPlayer();
+      // Le panneau peut retirer la carte le temps de redessiner la page.
+      // Le navigateur remet alors scrollLeft à 0 : on garde la position.
+      this.captureViewState();
+      var self = this;
+      if (this._disconnectTimer) clearTimeout(this._disconnectTimer);
+      this._disconnectTimer = setTimeout(function () {
+        self._disconnectTimer = null;
+        if (!self.isConnected) self._closeTvPlayer();
+      }, 0);
     }
 
     async _checkVersion() {

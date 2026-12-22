@@ -56,7 +56,7 @@
       mute: "Mute", unmute: "Unmute", volume: "Volume", selectPlayer: "Player", tntMissing: "TV guide unavailable.",
       keyHome: "Home", keyBack: "Back", keyOk: "OK", keyUp: "Up", keyDown: "Down", keyLeft: "Left", keyRight: "Right", keyPower: "Power",
       powerOn: "Turn off", powerOff: "Turn on", powerUnsupported: "Power control unavailable",
-      keyChUp: "Channel +", keyChDown: "Channel -", keyPrev: "Previous", keyPlay: "Play / pause", keyNext: "Next",
+      keyChUp: "Channel +", keyChDown: "Channel -", keyVolUp: "Volume +", keyVolDown: "Volume -", keyMute: "Mute", keyPrev: "Previous", keyPlay: "Play / pause", keyNext: "Next",
       box: "My Freebox", navBox: "My box", navOverview: "Home", navNetwork: "Net", navDevices: "Devices", navWifi: "Wi-Fi", navPhone: "Phone", navHome: "House", navTv: "TV",
       statusNormal: "Normal", statusAnomaly: "Anomaly", fanCallout: "Fan", cpuCallout: "CPU", wifiCallout: "Wi-Fi", ethCallout: "Ethernet", mediaCallout: "Fibre / xDSL", systemCallout: "System",
       portsUp: "connected", history24: "Last 24 hours", tileInternet: "Internet", tileTemps: "Temperatures", tileFans: "Cooling", tileNetwork: "Network", tileSystem: "System",
@@ -106,7 +106,7 @@
       mute: "Muet", unmute: "Rétablir", volume: "Volume", selectPlayer: "Player", tntMissing: "Guide TV indisponible.",
       keyHome: "Accueil", keyBack: "Retour", keyOk: "OK", keyUp: "Haut", keyDown: "Bas", keyLeft: "Gauche", keyRight: "Droite", keyPower: "Marche/Arrêt",
       powerOn: "Éteindre", powerOff: "Allumer", powerUnsupported: "Commande d'alimentation indisponible",
-      keyChUp: "Chaîne +", keyChDown: "Chaîne -", keyPrev: "Précédent", keyPlay: "Lecture / pause", keyNext: "Suivant",
+      keyChUp: "Chaîne +", keyChDown: "Chaîne -", keyVolUp: "Volume +", keyVolDown: "Volume -", keyMute: "Muet", keyPrev: "Précédent", keyPlay: "Lecture / pause", keyNext: "Suivant",
       box: "Ma Freebox", navBox: "Ma box", navOverview: "Accueil", navNetwork: "Réseau", navDevices: "Apps", navWifi: "Wi-Fi", navPhone: "Tél.", navHome: "Maison", navTv: "TV",
       statusNormal: "Normal", statusAnomaly: "Anomalie", fanCallout: "Ventilateur", cpuCallout: "CPU", wifiCallout: "Wi-Fi", ethCallout: "Ethernet", mediaCallout: "Fibre / xDSL", systemCallout: "Système",
       portsUp: "connectés", history24: "Dernières 24 h", tileInternet: "Internet", tileTemps: "Températures", tileFans: "Ventilation", tileNetwork: "Réseau", tileSystem: "Système",
@@ -156,7 +156,7 @@
       mute: "Stumm", unmute: "Ton an", volume: "Lautstärke", selectPlayer: "Player", tntMissing: "TV-Guide nicht verfügbar.",
       keyHome: "Start", keyBack: "Zurück", keyOk: "OK", keyUp: "Hoch", keyDown: "Runter", keyLeft: "Links", keyRight: "Rechts", keyPower: "Ein/Aus",
       powerOn: "Ausschalten", powerOff: "Einschalten", powerUnsupported: "Ein/Aus nicht verfügbar",
-      keyChUp: "Sender +", keyChDown: "Sender -", keyPrev: "Zurück", keyPlay: "Wiedergabe / Pause", keyNext: "Weiter",
+      keyChUp: "Sender +", keyChDown: "Sender -", keyVolUp: "Lautstärke +", keyVolDown: "Lautstärke -", keyMute: "Stumm", keyPrev: "Zurück", keyPlay: "Wiedergabe / Pause", keyNext: "Weiter",
       box: "Meine Freebox", navBox: "Meine Box", navOverview: "Start", navNetwork: "Netz", navDevices: "Geräte", navWifi: "WLAN", navPhone: "Tel.", navHome: "Haus", navTv: "TV",
       statusNormal: "Normal", statusAnomaly: "Anomalie", fanCallout: "Lüfter", cpuCallout: "CPU", wifiCallout: "WLAN", ethCallout: "Ethernet", mediaCallout: "Glasfaser / xDSL", systemCallout: "System",
       portsUp: "verbunden", history24: "Letzte 24 Std.", tileInternet: "Internet", tileTemps: "Temperaturen", tileFans: "Kühlung", tileNetwork: "Netz", tileSystem: "System",
@@ -206,7 +206,7 @@
       mute: "Muto", unmute: "Riattiva", volume: "Volume", selectPlayer: "Player", tntMissing: "Guida TV non disponibile.",
       keyHome: "Home", keyBack: "Indietro", keyOk: "OK", keyUp: "Su", keyDown: "Giù", keyLeft: "Sinistra", keyRight: "Destra", keyPower: "Accensione",
       powerOn: "Spegni", powerOff: "Accendi", powerUnsupported: "Comando di accensione non disponibile",
-      keyChUp: "Canale +", keyChDown: "Canale -", keyPrev: "Precedente", keyPlay: "Play / pausa", keyNext: "Successivo",
+      keyChUp: "Canale +", keyChDown: "Canale -", keyVolUp: "Volume +", keyVolDown: "Volume -", keyMute: "Muto", keyPrev: "Precedente", keyPlay: "Play / pausa", keyNext: "Successivo",
       box: "La mia Freebox", navBox: "La mia box", navOverview: "Home", navNetwork: "Rete", navDevices: "Disp.", navWifi: "Wi-Fi", navPhone: "Tel.", navHome: "Casa", navTv: "TV",
       statusNormal: "Normale", statusAnomaly: "Anomalia", fanCallout: "Ventola", cpuCallout: "CPU", wifiCallout: "Wi-Fi", ethCallout: "Ethernet", mediaCallout: "Fibra / xDSL", systemCallout: "Sistema",
       portsUp: "collegate", history24: "Ultime 24 h", tileInternet: "Internet", tileTemps: "Temperature", tileFans: "Ventilazione", tileNetwork: "Rete", tileSystem: "Sistema",
@@ -256,7 +256,7 @@
       mute: "Dempen", unmute: "Geluid aan", volume: "Volume", selectPlayer: "Player", tntMissing: "Tv-gids niet beschikbaar.",
       keyHome: "Home", keyBack: "Terug", keyOk: "OK", keyUp: "Omhoog", keyDown: "Omlaag", keyLeft: "Links", keyRight: "Rechts", keyPower: "Aan/uit",
       powerOn: "Uitzetten", powerOff: "Aanzetten", powerUnsupported: "Aan/uit niet beschikbaar",
-      keyChUp: "Zender +", keyChDown: "Zender -", keyPrev: "Vorige", keyPlay: "Afspelen / pauze", keyNext: "Volgende",
+      keyChUp: "Zender +", keyChDown: "Zender -", keyVolUp: "Volume +", keyVolDown: "Volume -", keyMute: "Dempen", keyPrev: "Vorige", keyPlay: "Afspelen / pauze", keyNext: "Volgende",
       box: "Mijn Freebox", navBox: "Mijn box", navOverview: "Home", navNetwork: "Net", navDevices: "Apps", navWifi: "Wi-Fi", navPhone: "Tel.", navHome: "Huis", navTv: "Tv",
       statusNormal: "Normaal", statusAnomaly: "Afwijking", fanCallout: "Ventilator", cpuCallout: "CPU", wifiCallout: "Wi-Fi", ethCallout: "Ethernet", mediaCallout: "Glasvezel / xDSL", systemCallout: "Systeem",
       portsUp: "verbonden", history24: "Laatste 24 u", tileInternet: "Internet", tileTemps: "Temperaturen", tileFans: "Koeling", tileNetwork: "Netwerk", tileSystem: "Systeem",
@@ -1156,6 +1156,9 @@
         ${remoteBtn("prgm_dec", t(hass, "keyChDown"), "mdi:skip-previous")}
         ${remoteBtn("down", t(hass, "keyDown"), "mdi:chevron-down")}
         ${remoteBtn("prgm_inc", t(hass, "keyChUp"), "mdi:skip-next")}
+        ${remoteBtn("vol_dec", t(hass, "keyVolDown"), "mdi:volume-minus")}
+        ${remoteBtn("mute", t(hass, "keyMute"), "mdi:volume-off")}
+        ${remoteBtn("vol_inc", t(hass, "keyVolUp"), "mdi:volume-plus")}
       </div>
       <div class="num-pad">${["1","2","3","4","5","6","7","8","9","0"].map((digit) => `<button type="button" class="remote-key" data-remote="${digit}" data-player="${esc(playerId)}" aria-label="${digit}"><span>${digit}</span></button>`).join("")}</div>
     </section>` : "";
@@ -1548,8 +1551,10 @@
           try { localStorage.setItem("freebox_homexa_panel_favorites", JSON.stringify(favs)); } catch (err) { /* ignore */ }
         });
       }
-      host.textContent = "";
-      host.appendChild(this._tntCard);
+      if (this._tntCard.parentNode !== host) {
+        host.textContent = "";
+        host.appendChild(this._tntCard);
+      }
       this._flattenEmbed(this._tntCard);
       this._tntCard.hass = this._hass;
     }
@@ -1609,13 +1614,45 @@
         this._render();
       }
     }
+    _scrollRoots() {
+      const roots = [];
+      const add = (node) => { if (node && !roots.includes(node)) roots.push(node); };
+      add(typeof window !== "undefined" ? window : null);
+      if (typeof document !== "undefined") {
+        add(document.scrollingElement);
+        add(document.documentElement);
+        add(document.body);
+      }
+      let node = this.parentElement;
+      while (node) {
+        add(node);
+        node = node.parentElement;
+      }
+      return roots;
+    }
+    _capturePageScroll() {
+      return this._scrollRoots().map((node) => ({
+        node,
+        top: node === window ? window.scrollY : (node.scrollTop || 0),
+        left: node === window ? window.scrollX : (node.scrollLeft || 0),
+      }));
+    }
+    _restorePageScroll(saved) {
+      (saved || []).forEach((item) => {
+        if (!item || !item.node) return;
+        if (item.node === window) window.scrollTo(item.left || 0, item.top || 0);
+        else {
+          item.node.scrollTop = item.top || 0;
+          item.node.scrollLeft = item.left || 0;
+        }
+      });
+    }
     _render() {
       if (!this._hass) return;
       const data = discoverPanelData(this._hass, this._entryId);
       if (!this._entryId && data.entries.length) this._entryId = data.entries[0];
-      [this._tntCard, this._serverCard].forEach((card) => { if (card && card.parentNode) card.parentNode.removeChild(card); });
       if (!this._playerId && data.players.length) this._playerId = data.players[0];
-      this._rootEl.innerHTML = renderPanelHtml(this._hass, data, {
+      const html = renderPanelHtml(this._hass, data, {
         narrow: this._narrow, title: this._title(), query: this._query, showOffline: this._showOffline,
         entryId: this._entryId, page: this._page, historyDown: this._historyDown, historyUp: this._historyUp,
         calls: this._calls, callsError: this._callsError, confirm: this._confirm, loading: this._loading,
@@ -1623,12 +1660,31 @@
         playerId: this._playerId, sortKey: this._sortKey, linkFilter: this._linkFilter, sheetId: this._sheetId,
         tempHistory: this._tempHistory, heroView: this._heroView,
       });
+      const tntHost = this._rootEl.querySelector("[data-tnt-host]");
+      if (html === this._lastPanelHtml && tntHost && this._tntCard && tntHost.contains(this._tntCard)) {
+        this._tntCard.hass = this._hass;
+        if (this._serverCard) this._serverCard.hass = this._hass;
+        return;
+      }
+      const pageScroll = this._capturePageScroll();
+      if (this._tntCard && typeof this._tntCard.captureViewState === "function") this._tntCard.captureViewState();
+      [this._tntCard, this._serverCard].forEach((card) => { if (card && card.parentNode) card.parentNode.removeChild(card); });
+      this._rootEl.innerHTML = html;
+      this._lastPanelHtml = html;
       this._bindChart();
       this._bindArtwork();
       this._bindAppLogos();
       this._ensureCards();
       this._mountTnt();
       this._serverCard = this._mountHost("[data-server-host]", "freebox-server-card", this._serverCard, { entry_id: this._entryId });
+      if (this._tntCard && typeof this._tntCard.restoreViewState === "function") this._tntCard.restoreViewState();
+      this._restorePageScroll(pageScroll);
+      if (typeof requestAnimationFrame === "function") {
+        requestAnimationFrame(() => {
+          if (this._tntCard && typeof this._tntCard.restoreViewState === "function") this._tntCard.restoreViewState();
+          this._restorePageScroll(pageScroll);
+        });
+      }
     }
     _bindChart() {
       const wrap = this._rootEl.querySelector("[data-chart]");

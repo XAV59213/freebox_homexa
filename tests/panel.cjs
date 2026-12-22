@@ -205,12 +205,38 @@ assert.match(source, /PLAYER_APP_BUTTONS/);
 assert.match(source, /play\.max\.com/);
 assert.match(tv, /data-remote="ok"/);
 assert.match(tv, /data-remote="power"/);
+assert.match(tv, /data-remote="vol_dec"/);
+assert.match(tv, /data-remote="vol_inc"/);
+assert.match(tv, /data-remote="mute"/);
+assert.match(tv, /Volume \+/);
+assert.match(tv, /Volume -/);
+assert.match(tv, /data-volume="media_player\.player"/);
+assert.doesNotMatch(tv, /data-volume-step/);
+const pvrSource = fs.readFileSync(
+  path.join(__dirname, "../custom_components/freebox_homexa/frontend/homexa-pvr-card.js"),
+  "utf8"
+);
+assert.match(pvrSource, /Aucun enregistrement trouvé sur le disque de la Freebox\./);
+assert.match(pvrSource, /permission_missing/);
+assert.match(pvrSource, /Gestion des accès, Applications, sélectionnez Freebox Homexa/);
+assert.doesNotMatch(pvrSource, /espace Free TV/);
+assert.match(pvrSource, /state\.attributes\.recordings/);
+assert.match(source, /remote_key_\$\{code\}/);
+assert.match(source, /_sendRemote\(btn\.dataset\.player, btn\.dataset\.remote\)/);
 assert.match(tv, /mdi:power/);
 assert.match(tv, /class="player-power on"/);
 assert.match(tv, /data-power="media_player\.player"/);
 assert.match(tv, /Accueil/);
 assert.doesNotMatch(tv, /mdi:remote"><\/ha-icon><\/button><button/);
 assert.match(source, /homexa-tnt-card/);
+assert.match(source, /removeChild/);
+const tntSource = fs.readFileSync(
+  path.join(__dirname, "../custom_components/freebox_homexa/frontend/homexa-tnt-card.js"),
+  "utf8"
+);
+assert.match(tntSource, /slotKey === "current"/);
+assert.match(tntSource, /_tvHaEnabled && slotKey === "current"/);
+assert.doesNotMatch(tntSource, /slotKey === "next"[\s\S]{0,80}_buildWatchActions/);
 assert.match(tv, /Journal/);
 assert.match(tv, /TF1/);
 assert.match(tv, /player-art-ph/);
@@ -389,5 +415,229 @@ assert.match(revolution, /class="box-svg"/);
 
 assert.match(source, /loadHistory\(this\._hass, id, 24\)/);
 assert.match(source, /\.narrow \.status-row/);
+assert.match(source, /captureViewState/);
+assert.match(source, /restoreViewState/);
+assert.match(source, /_lastPanelHtml/);
+assert.match(source, /_restorePageScroll/);
 
-console.log("panel.cjs ok");
+{
+  const pvrRegistry = new Map();
+  class PvrElement {
+    constructor() { this.shadowRoot = null; this._html = ""; }
+    attachShadow() {
+      const root = {
+        childElementCount: 0,
+        innerHTML: "",
+        querySelectorAll() { return []; },
+      };
+      this.shadowRoot = root;
+      return root;
+    }
+  }
+  const pvrContext = {
+    console,
+    HTMLElement: PvrElement,
+    customElements: {
+      get(name) { return pvrRegistry.get(name); },
+      define(name, ctor) { pvrRegistry.set(name, ctor); },
+    },
+    document: { createElement() { return new PvrElement(); } },
+    window: {},
+  };
+  pvrContext.window = pvrContext;
+  pvrContext.globalThis = pvrContext;
+  vm.createContext(pvrContext);
+  vm.runInContext(pvrSource, pvrContext);
+  const PvrCard = pvrRegistry.get("homexa-pvr-card");
+  const finishedCard = new PvrCard();
+  finishedCard.setConfig({ integre: true });
+  finishedCard.hass = {
+    language: "fr",
+    states: {
+      "sensor.enregistrements_programmes": {
+        attributes: {
+          homexa_pvr: "scheduled",
+          records: [],
+          repeats: [],
+          recordings: [{ id: 22, name: "Dessin animé", channel_name: "Gulli", state: "finished", start: "2025-03-12T18:00:00+01:00", end: "2025-03-12T18:30:00+01:00" }],
+        },
+      },
+    },
+  };
+  assert.match(finishedCard.shadowRoot.innerHTML, /Dessin animé/);
+  assert.match(finishedCard.shadowRoot.innerHTML, /Gulli/);
+  const emptyCard = new PvrCard();
+  emptyCard.setConfig({ integre: true });
+  emptyCard.hass = {
+    language: "fr",
+    states: { "sensor.enregistrements_programmes": { attributes: { homexa_pvr: "scheduled", records: [], repeats: [], recordings: [] } } },
+  };
+  assert.match(emptyCard.shadowRoot.innerHTML, /Aucun enregistrement trouvé sur le disque de la Freebox/);
+  const denied = new PvrCard();
+  denied.setConfig({ integre: true });
+  denied.hass = {
+    language: "fr",
+    states: { "sensor.enregistrements_programmes": { attributes: { homexa_pvr: "scheduled", permission_missing: true } } },
+  };
+  assert.match(denied.shadowRoot.innerHTML, /Freebox Homexa/);
+  assert.match(denied.shadowRoot.innerHTML, /Enregistrements TV/);
+}
+
+const { spawnSync } = require("node:child_process");
+const http = require("node:http");
+const chrome = ["/usr/bin/google-chrome-stable", "/usr/bin/google-chrome", "/usr/bin/chromium"].find((bin) => fs.existsSync(bin));
+assert.ok(chrome, "Chrome is required to verify carousel scroll across hass updates");
+
+const frontend = path.join(__dirname, "../custom_components/freebox_homexa/frontend");
+const page = `<!DOCTYPE html><html><body>
+<script>
+  customElements.define("ha-card", class extends HTMLElement {});
+  customElements.define("ha-icon", class extends HTMLElement {});
+</script>
+<script src="/freebox_homexa/homexa-tnt-card.js"></script>
+<script src="/freebox_homexa/freebox-homexa-panel.js"></script>
+<script>
+  const poster = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="60"><rect width="40" height="60" fill="#1d4ed8"/></svg>');
+  function hassAt(step) {
+    const states = {
+      "sensor.freebox_uptime": { state: String(1000 + step), attributes: { friendly_name: "Uptime", unit_of_measurement: "s" } },
+      "media_player.player": { state: "on", attributes: { friendly_name: "Freebox Player", source: "TF1", volume_level: 0.3, supported_features: 1 } }
+    };
+    const entities = {
+      "sensor.freebox_uptime": { platform: "freebox_homexa", config_entry_id: "entry-demo", translation_key: "uptime" },
+      "media_player.player": { platform: "freebox_homexa", config_entry_id: "entry-demo" }
+    };
+    for (let i = 1; i <= 6; i++) {
+      const id = "sensor.tnt_" + i;
+      states[id] = { state: "Ch" + i, last_changed: "tick-" + step, attributes: {
+        homexa_tnt: true, channel_id: "TF1.fr", channel_name: "Chaîne " + i, channel_number: i,
+        current: { title: "Programme " + i, category: "Film", poster, start: "2026-12-22T12:00:00Z", stop: "2026-12-22T14:00:00Z" },
+        next: { title: "Suite " + i, category: "Série", poster, start: "2026-12-22T14:00:00Z", stop: "2026-12-22T15:00:00Z" }
+      }};
+      entities[id] = { platform: "freebox_homexa", config_entry_id: "entry-demo" };
+    }
+    return { language: "fr", states, entities, callWS: async () => ({}), callService() {}, connection: { sendMessagePromise: async () => ({ enabled: true, version: "3.0.8-homexa.7", channel_order: {} }) } };
+  }
+  const panel = document.createElement("freebox-homexa-panel");
+  document.body.appendChild(panel);
+  panel._page = "tv";
+  panel.hass = hassAt(0);
+  requestAnimationFrame(() => {
+    const card = panel._tntCard;
+    const carousel = card && card.querySelector(".carousel");
+    if (!carousel) { document.body.dataset.result = JSON.stringify({ error: "carousel missing" }); return; }
+    carousel.scrollLeft = 180;
+    window.scrollTo(0, 220);
+    const before = carousel.scrollLeft;
+    const pageBefore = window.scrollY;
+    for (let step = 1; step <= 5; step++) panel.hass = hassAt(step);
+    requestAnimationFrame(() => {
+      const nextCarousel = panel._tntCard.querySelector(".carousel");
+      document.body.dataset.result = JSON.stringify({
+        before,
+        after: nextCarousel ? nextCarousel.scrollLeft : -1,
+        pageBefore,
+        pageAfter: window.scrollY,
+        sameCard: panel._tntCard === card,
+        view: panel._tntCard._view
+      });
+    });
+  });
+</script>
+</body></html>`;
+
+const server = http.createServer((req, res) => {
+  if (req.url === "/" || req.url === "/index.html") {
+    res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+    res.end(page);
+    return;
+  }
+  const file = req.url === "/freebox_homexa/homexa-tnt-card.js"
+    ? path.join(frontend, "homexa-tnt-card.js")
+    : req.url === "/freebox_homexa/freebox-homexa-panel.js"
+      ? path.join(frontend, "freebox-homexa-panel.js")
+      : null;
+  if (!file) { res.writeHead(404); res.end("missing"); return; }
+  res.writeHead(200, { "content-type": "text/javascript; charset=utf-8" });
+  res.end(fs.readFileSync(file));
+});
+
+server.listen(0, "127.0.0.1", async () => {
+  const port = server.address().port;
+  const profile = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "homexa-scroll-"));
+  const chromeProc = require("node:child_process").spawn(chrome, [
+    "--headless=new", "--disable-gpu", "--no-sandbox", "--disable-dev-shm-usage",
+    `--user-data-dir=${profile}`, "--remote-debugging-port=0", "about:blank",
+  ], { stdio: "ignore" });
+  const portFile = path.join(profile, "DevToolsActivePort");
+  const deadline = Date.now() + 8000;
+  while (!fs.existsSync(portFile) && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  assert.ok(fs.existsSync(portFile), "Chrome DevTools did not start");
+  const debugPort = fs.readFileSync(portFile, "utf8").split("\n")[0].trim();
+  try {
+    const targets = await (await fetch(`http://127.0.0.1:${debugPort}/json/list`)).json();
+    const pageTarget = targets.find((target) => target.type === "page") || targets[0];
+    const ws = new WebSocket(pageTarget.webSocketDebuggerUrl);
+    let nextId = 0;
+    const pending = new Map();
+    ws.addEventListener("message", (event) => {
+      const message = JSON.parse(event.data);
+      if (message.id && pending.has(message.id)) pending.get(message.id)(message);
+    });
+    const send = (method, params) => {
+      const id = ++nextId;
+      ws.send(JSON.stringify({ id, method, params }));
+      return new Promise((resolve) => pending.set(id, resolve));
+    };
+    await new Promise((resolve) => ws.addEventListener("open", resolve));
+    await send("Runtime.enable");
+    await send("Page.enable");
+    await send("Page.navigate", { url: `http://127.0.0.1:${port}/` });
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    const evaluated = await send("Runtime.evaluate", {
+      awaitPromise: true,
+      returnByValue: true,
+      expression: `(() => {
+        const panel = document.querySelector("freebox-homexa-panel");
+        const card = panel && panel._tntCard;
+        const carousel = card && card.querySelector(".carousel");
+        if (!carousel) return { error: "carousel missing" };
+        carousel.scrollLeft = 240;
+        window.scrollTo(0, 180);
+        const before = carousel.scrollLeft;
+        const pageBefore = window.scrollY;
+        const hass = panel._hass;
+        for (let step = 1; step <= 5; step++) {
+          panel.hass = Object.assign({}, hass, { states: Object.assign({}, hass.states, {
+            "sensor.freebox_uptime": { state: String(4000 + step), attributes: hass.states["sensor.freebox_uptime"].attributes }
+          })});
+        }
+        return new Promise((resolve) => setTimeout(() => {
+          const next = panel._tntCard.querySelector(".carousel");
+          resolve({
+            before,
+            after: next ? next.scrollLeft : -1,
+            pageBefore,
+            pageAfter: window.scrollY,
+            sameCard: panel._tntCard === card,
+            view: panel._tntCard._view
+          });
+        }, 250));
+      })()`,
+    });
+    ws.close();
+    const result = evaluated.result.result.value;
+    assert.equal(result.error, undefined, result.error);
+    assert.ok(result.before > 0, "carousel did not scroll");
+    assert.equal(result.after, result.before);
+    assert.equal(result.sameCard, true);
+    assert.equal(result.view, "carousel");
+    assert.equal(result.pageAfter, result.pageBefore);
+    console.log("panel.cjs ok");
+  } finally {
+    chromeProc.kill("SIGTERM");
+    server.close();
+  }
+});

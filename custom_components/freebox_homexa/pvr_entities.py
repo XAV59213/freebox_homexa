@@ -118,7 +118,10 @@ class PvrScheduledSensor(PvrEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, object]:
         data = self._snapshot()
         if data is None:
-            return {"homexa_pvr": "scheduled"}
+            return {
+                "homexa_pvr": "scheduled",
+                "permission_missing": self.coordinator.permission_missing,
+            }
         options = options_map(self.coordinator.config_entry)
         aliases = parse_aliases(
             options.get(CONF_PVR_CHANNEL_ALIASES) if isinstance(options.get(CONF_PVR_CHANNEL_ALIASES), str) else ""
@@ -156,6 +159,7 @@ class PvrScheduledSensor(PvrEntity, SensorEntity):
             finished_items.append(item)
         return {
             "homexa_pvr": "scheduled",
+            "permission_missing": self.coordinator.permission_missing,
             "records": [_one(record) for record in upcoming],
             "paused": sum(1 for record in upcoming if record.get("state") == "disabled"),
             "repeats": [_repeat_attr(rule, repeats) for rule in repeats.rules],
@@ -174,8 +178,12 @@ def _total_size(records: list[dict[str, object]]) -> int:
     total = 0
     for record in records:
         size = record.get("byte_size")
-        if isinstance(size, int) and not isinstance(size, bool):
-            total += size
+        if isinstance(size, bool) or size is None:
+            continue
+        if isinstance(size, (int, float)):
+            total += int(size)
+        elif isinstance(size, str) and size.strip().isdigit():
+            total += int(size.strip())
     return total
 
 

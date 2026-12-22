@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 28.8.126 — 2026-12-22
 
 - Lecture TV dans le panneau : les codecs du flux IPTV sont détectés en RTSP UDP. go2rtc copie la vidéo H.264, transcode les autres codecs vidéo en H.264, et envoie l'audio en Opus pour WebRTC, le chemin commun à l'iPhone et au bureau. Le lecteur attend une image réelle et affiche une erreur en français si aucune image n'arrive. Les journaux de diagnostic restent en debug, sans adresse ni URL.
 

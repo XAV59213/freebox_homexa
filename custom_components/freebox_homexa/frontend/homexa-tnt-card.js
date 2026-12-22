@@ -55,7 +55,7 @@ function _tntSwitchRow(label, sw, padding) {
 
 
 
-const CARD_VERSION = "3.0.8-homexa.7";
+const CARD_VERSION = "3.0.8-homexa.8";
 
 // Numéros Freebox (LCN) — alignés sur FREEBOX_CHANNEL_NUMBERS Python.
 const FREEBOX_CHANNEL_NUMBERS = {
@@ -107,6 +107,11 @@ const FREEBOX_CHANNEL_NUMBERS = {
     ".tv-player-video { width: 100%; background: #000; aspect-ratio: 16 / 9; }",
     ".tv-player-status { padding: 10px 16px 14px; font-size: 0.85em; opacity: 0.85; }",
     ".tv-player-status[hidden] { display: none; }",
+    ".tv-player-vlc { padding: 0 16px 14px; display: flex; flex-direction: column; gap: 8px; }",
+    ".tv-player-vlc[hidden] { display: none; }",
+    ".tv-player-vlc-note { font-size: 0.82em; opacity: 0.85; }",
+    ".tv-player-vlc-actions { display: flex; flex-wrap: wrap; gap: 8px; }",
+    ".tv-player-vlc-btn { border: none; border-radius: 10px; padding: 8px 12px; background: var(--primary-color, #3f6fe0); color: #fff; font-weight: 600; text-decoration: none; cursor: pointer; }",
     ".poster-card:active { transform: scale(0.97); }",
     ".poster-card:disabled { cursor: default; opacity: 0.55; }",
     ".poster-image-wrap { position: relative; width: 100%; aspect-ratio: 2 / 3; overflow: hidden; flex-shrink: 0; border-radius: 18px; box-shadow: 0 8px 20px rgba(0,0,0,0.35); }",
@@ -660,6 +665,10 @@ var SLOT_DEFS = [
         "<button type=\"button\" class=\"tv-player-close\" aria-label=\"Fermer\">×</button></div>" +
         "<video class=\"tv-player-video\" controls playsinline></video>" +
         "<div class=\"tv-player-status\" hidden></div>" +
+        "<div class=\"tv-player-vlc\" hidden>" +
+        "<div class=\"tv-player-vlc-note\">Free TV ouvre le site officiel. VLC lit le flux Freebox seulement si cet appareil est sur le réseau local de la Freebox, et VLC doit être installé.</div>" +
+        "<div class=\"tv-player-vlc-actions\"></div>" +
+        "</div>" +
         "</div>";
       this.appendChild(playerOverlay);
       playerOverlay.addEventListener("click", function (e) {
@@ -701,7 +710,9 @@ var SLOT_DEFS = [
         playerOverlay: playerOverlay,
         playerTitle: playerOverlay.querySelector(".tv-player-title"),
         playerVideo: playerOverlay.querySelector(".tv-player-video"),
-        playerStatus: playerOverlay.querySelector(".tv-player-status")
+        playerStatus: playerOverlay.querySelector(".tv-player-status"),
+        playerVlc: playerOverlay.querySelector(".tv-player-vlc"),
+        playerVlcActions: playerOverlay.querySelector(".tv-player-vlc-actions")
       };
       this._built = true;
       this._activeReminders = {};
@@ -1215,12 +1226,18 @@ if (progDate) metaParts.push(progDate);
       this._els.playerTitle.textContent = channelLabel || "TV";
       this._els.playerOverlay.hidden = false;
       this._setTvPlayerStatus("Démarrage du flux…");
+      this._hideVlcFallback();
       this._stopTvPlayerMedia();
       try {
         var result = await this._hass.connection.sendMessagePromise({
           type: "freebox_homexa/tv_stream_start",
           channel_id: channelId
         });
+        if (result && result.mode === "webrtc" && result.entity_id) {
+          await this._playWebrtc(result.entity_id);
+          this._setTvPlayerStatus("");
+          return;
+        }
         var url = result && result.url;
         if (!url) throw new Error("Réponse de lecture sans URL HLS");
         var absolute = this._tvPlayerUrl(url);
@@ -1229,7 +1246,140 @@ if (progDate) metaParts.push(progDate);
         this._setTvPlayerStatus("");
       } catch (err) {
         this._setTvPlayerStatus(this._tvPlaybackError(err));
+        await this._offerPlaybackFallbacks(channelId, err);
       }
+    }
+
+    _hideVlcFallback() {
+      var box = this._els && this._els.playerVlc;
+      var actions = this._els && this._els.playerVlcActions;
+      if (actions) actions.innerHTML = "";
+      if (box) box.hidden = true;
+    }
+
+    _vlcPlatform() {
+      var ua = (typeof navigator !== "undefined" && navigator.userAgent) || "";
+      if (/iPhone|iPad|iPod/i.test(ua)) return "ios";
+      if (typeof navigator !== "undefined" && navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) return "ios";
+      if (/Android/i.test(ua)) return "android";
+      return "desktop";
+    }
+
+    _vlcOpenUrl(playlistUrl) {
+      var platform = this._vlcPlatform();
+      if (platform === "ios") {
+        return "vlc-x-callback://x-callback-url/stream?url=" + encodeURIComponent(playlistUrl);
+      }
+      if (platform === "android") {
+        var parsed = String(playlistUrl).replace(/^https?:\/\//i, "");
+        var scheme = /^https:/i.test(playlistUrl) ? "https" : "http";
+        return "intent://" + parsed + "#Intent;package=org.videolan.vlc;scheme=" + scheme + ";type=audio/x-mpegurl;end";
+      }
+      return "";
+    }
+
+    _vlcFailureAllowsFallback(err) {
+      var text = this._tvPlaybackError(err);
+      if (text.indexOf("antenne TNT") !== -1) return false;
+      if (text.indexOf("désactivée") !== -1) return false;
+      if (text.indexOf("introuvable") !== -1) return false;
+      return true;
+    }
+
+    _appendFreeTvLink(actions) {
+      var link = document.createElement("a");
+      link.className = "tv-player-vlc-btn";
+      link.textContent = "Ouvrir Free TV";
+      link.href = "https://tv.free.fr";
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      actions.appendChild(link);
+    }
+
+    async _offerPlaybackFallbacks(channelId, err) {
+      var actions = this._els && this._els.playerVlcActions;
+      var box = this._els && this._els.playerVlc;
+      if (!actions || !box) return;
+      actions.innerHTML = "";
+      var text = this._tvPlaybackError(err);
+      var tntOnly = text.indexOf("antenne TNT") !== -1;
+      var audioOrPlayback = text.indexOf("codec audio") !== -1 || text.indexOf("HLS") !== -1 || text.indexOf("WebRTC") !== -1;
+      if (tntOnly || audioOrPlayback || this._vlcFailureAllowsFallback(err)) {
+        this._appendFreeTvLink(actions);
+        box.hidden = false;
+      }
+      if (tntOnly) return;
+      await this._offerVlcFallback(channelId, err);
+    }
+
+    async _offerVlcFallback(channelId, err) {
+      if (!this._vlcFailureAllowsFallback(err)) return;
+      if (!this._hass || !this._hass.connection || !channelId) return;
+      var playlist = "";
+      try {
+        var result = await this._hass.connection.sendMessagePromise({
+          type: "freebox_homexa/tv_stream_vlc",
+          channel_id: channelId
+        });
+        playlist = result && result.playlist ? this._tvPlayerUrl(String(result.playlist)) : "";
+      } catch (vlcErr) {
+        return;
+      }
+      if (playlist.indexOf("/api/freebox_homexa/tv_vlc/") === -1) return;
+      var actions = this._els && this._els.playerVlcActions;
+      var box = this._els && this._els.playerVlc;
+      if (!actions || !box) return;
+      var platform = this._vlcPlatform();
+      var self = this;
+      if (platform === "desktop") {
+        var download = document.createElement("button");
+        download.type = "button";
+        download.className = "tv-player-vlc-btn";
+        download.textContent = "Ouvrir dans VLC";
+        download.addEventListener("click", function () {
+          self._downloadVlcPlaylist(playlist);
+        });
+        var copy = document.createElement("button");
+        copy.type = "button";
+        copy.className = "tv-player-vlc-btn";
+        copy.textContent = "Copier l'URL";
+        copy.addEventListener("click", function () {
+          self._copyVlcUrl(playlist);
+        });
+        actions.appendChild(download);
+        actions.appendChild(copy);
+      } else {
+        var link = document.createElement("a");
+        link.className = "tv-player-vlc-btn";
+        link.textContent = "Ouvrir dans VLC";
+        link.href = this._vlcOpenUrl(playlist);
+        actions.appendChild(link);
+      }
+      box.hidden = false;
+    }
+
+    async _downloadVlcPlaylist(playlistUrl) {
+      var response = await fetch(playlistUrl, { credentials: "same-origin" });
+      if (!response.ok) throw new Error("Playlist VLC indisponible");
+      var body = await response.text();
+      var blob = new Blob([body], { type: "audio/x-mpegurl" });
+      var href = URL.createObjectURL(blob);
+      var link = document.createElement("a");
+      link.href = href;
+      link.download = "freebox-tv.m3u";
+      link.click();
+      setTimeout(function () { URL.revokeObjectURL(href); }, 1000);
+    }
+
+    async _copyVlcUrl(playlistUrl) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(playlistUrl);
+          this._setTvPlayerStatus("Lien copié. Ouvrez-le dans VLC sur le réseau local de la Freebox.");
+          return;
+        }
+      } catch (err) {}
+      this._setTvPlayerStatus("Copie impossible. Utilisez le fichier M3U avec VLC.");
     }
 
     _stopTvPlayerMedia() {
@@ -1239,10 +1389,128 @@ if (progDate) metaParts.push(progDate);
         this._tvHlsTimer = null;
       }
       this._tvHlsAbort = true;
+      this._stopWebrtc();
       if (!video) return;
       try { video.pause(); } catch (err) {}
+      video.srcObject = null;
       video.removeAttribute("src");
       video.load();
+    }
+
+    _stopWebrtc() {
+      if (this._tvWebrtcUnsub) {
+        try { this._tvWebrtcUnsub(); } catch (err) {}
+        this._tvWebrtcUnsub = null;
+      }
+      if (this._tvPeer) {
+        try { this._tvPeer.close(); } catch (err) {}
+        this._tvPeer = null;
+      }
+      this._tvWebrtcSession = null;
+    }
+
+    async _playWebrtc(entityId) {
+      var self = this;
+      var connection = this._hass && this._hass.connection;
+      if (!connection || typeof connection.subscribeMessage !== "function") {
+        throw new Error("Lecture WebRTC indisponible dans ce navigateur");
+      }
+      if (typeof RTCPeerConnection !== "function") {
+        throw new Error("Lecture WebRTC indisponible dans ce navigateur");
+      }
+      var video = this._els.playerVideo;
+      var clientConfig = await connection.sendMessagePromise({
+        type: "camera/webrtc/get_client_config",
+        entity_id: entityId
+      });
+      var rtcConfig = (clientConfig && clientConfig.configuration) || {};
+      var peer = new RTCPeerConnection(rtcConfig);
+      this._tvPeer = peer;
+      this._tvWebrtcSession = null;
+      peer.addTransceiver("video", { direction: "recvonly" });
+      peer.addTransceiver("audio", { direction: "recvonly" });
+      var remote = new MediaStream();
+      peer.ontrack = function (event) {
+        remote.addTrack(event.track);
+        video.srcObject = remote;
+        video.play().catch(function () {});
+      };
+      var pendingCandidates = [];
+      function sendCandidate(candidate) {
+        if (!self._tvWebrtcSession || !candidate) return;
+        connection.sendMessagePromise({
+          type: "camera/webrtc/candidate",
+          entity_id: entityId,
+          session_id: self._tvWebrtcSession,
+          candidate: candidate
+        }).catch(function () {});
+      }
+      peer.onicecandidate = function (event) {
+        if (!event.candidate) return;
+        var candidate = event.candidate.toJSON ? event.candidate.toJSON() : {
+          candidate: event.candidate.candidate,
+          sdpMid: event.candidate.sdpMid,
+          sdpMLineIndex: event.candidate.sdpMLineIndex
+        };
+        if (!self._tvWebrtcSession) {
+          pendingCandidates.push(candidate);
+          return;
+        }
+        sendCandidate(candidate);
+      };
+      var offer = await peer.createOffer();
+      await peer.setLocalDescription(offer);
+      await new Promise(function (resolve, reject) {
+        var settled = false;
+        var timer = setTimeout(function () {
+          if (settled) return;
+          settled = true;
+          reject(new Error("Délai WebRTC dépassé"));
+        }, 20000);
+        connection.subscribeMessage(function (message) {
+          if (!message || settled && message.type !== "candidate") return;
+          if (message.type === "session") {
+            self._tvWebrtcSession = message.session_id;
+            pendingCandidates.splice(0).forEach(sendCandidate);
+            return;
+          }
+          if (message.type === "answer" && message.answer) {
+            peer.setRemoteDescription({ type: "answer", sdp: message.answer }).then(function () {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              resolve();
+            }).catch(function (err) {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              reject(err);
+            });
+            return;
+          }
+          if (message.type === "candidate" && message.candidate) {
+            peer.addIceCandidate(message.candidate).catch(function () {});
+            return;
+          }
+          if (message.type === "error") {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            reject(new Error(message.message || "Lecture WebRTC impossible"));
+          }
+        }, {
+          type: "camera/webrtc/offer",
+          entity_id: entityId,
+          offer: (peer.localDescription && peer.localDescription.sdp) || offer.sdp
+        }).then(function (unsub) {
+          self._tvWebrtcUnsub = unsub;
+        }).catch(function (err) {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          reject(err);
+        });
+      });
     }
 
     async _attachTvPlayer(url) {
@@ -1335,6 +1603,7 @@ if (progDate) metaParts.push(progDate);
     async _closeTvPlayer() {
       this._stopTvPlayerMedia();
       if (this._els && this._els.playerOverlay) this._els.playerOverlay.hidden = true;
+      this._hideVlcFallback();
       this._setTvPlayerStatus("");
       if (this._hass && this._hass.connection) {
         try {

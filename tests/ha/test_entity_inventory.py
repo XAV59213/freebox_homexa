@@ -107,6 +107,8 @@ async def test_all_active_entity_families_have_reviewable_metadata_inventory(has
         declared.remove(b.FreeboxHomeBinarySensor)
         # Shared LAN port parent; speed and rate subclasses are the created entities.
         declared.remove(s.FreeboxLanPortSensor)
+        # Hidden WebRTC helper, created only when TV playback in HA is enabled.
+        declared.remove(camera.FreeboxTvPlaybackCamera)
         assert {type(entity) for _, entity in objects} == declared
         records = []
         for variant, entity in objects:

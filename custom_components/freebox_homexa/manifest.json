@@ -3,6 +3,7 @@
   "name": "Freebox Homexa",
   "after_dependencies": [
     "stream",
+    "go2rtc",
     "zeroconf"
   ],
   "codeowners": [

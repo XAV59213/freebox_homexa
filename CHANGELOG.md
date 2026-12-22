@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- Lecture TV dans Home Assistant : la playlist officielle est retentée sur le nom local de la Freebox, l'échec indique l'étape et le statut HTTP sans adresse, et seul le flux IPTV fbxtv_pub est ouvert. Une chaîne présente seulement en TNT affiche qu'une antenne TNT doit être branchée sur le Player, sans attendre le tuner.
+- Lecture TV dans Home Assistant : quand go2rtc est disponible, la chaîne IPTV est lue en WebRTC. go2rtc copie la vidéo et transcode l'audio en AAC, ce qui permet de lire une chaîne comme France 2 dont l'audio n'est pas accepté par le composant stream. Sans go2rtc, la lecture HLS existante est conservée. Une caméra masquée sert uniquement de point d'accès WebRTC, et seulement si l'option de lecture TV est activée.
+- Lecture TV dans Home Assistant : si la lecture dans le panneau échoue, un bouton « Ouvrir dans VLC » propose le flux IPTV officiel. Il ne fonctionne que sur le réseau local de la Freebox, et il n'est pas proposé pour une chaîne TNT sans antenne. L'URL du flux n'est pas journalisée.
+- Lecture TV dans Home Assistant : si la chaîne est seulement en TNT, ou si Home Assistant ne peut pas convertir l'audio, le lecteur propose « Ouvrir Free TV ». Le bouton est un lien vers le site officiel https://tv.free.fr, sans API ni flux Free TV.
 
 ## 28.8.123 — 2026-12-22
 

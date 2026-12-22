@@ -54,7 +54,8 @@
       playing: "Playing", paused: "Paused", idle: "Idle", off: "Off", standby: "Standby", on: "On", streaming: "Streaming",
       detectors: "Detectors", shutters: "Shutters", cameras: "Cameras", remote: "Remote",
       mute: "Mute", unmute: "Unmute", volume: "Volume", selectPlayer: "Player", tntMissing: "TV guide unavailable.",
-      keyHome: "Home", keyBack: "Back", keyOk: "OK", keyUp: "Up", keyDown: "Down", keyLeft: "Left", keyRight: "Right",
+      keyHome: "Home", keyBack: "Back", keyOk: "OK", keyUp: "Up", keyDown: "Down", keyLeft: "Left", keyRight: "Right", keyPower: "Power",
+      powerOn: "Turn off", powerOff: "Turn on", powerUnsupported: "Power control unavailable",
       keyChUp: "Channel +", keyChDown: "Channel -", keyPrev: "Previous", keyPlay: "Play / pause", keyNext: "Next",
       box: "My Freebox", navBox: "My box", navOverview: "Home", navNetwork: "Net", navDevices: "Devices", navWifi: "Wi-Fi", navPhone: "Phone", navHome: "House", navTv: "TV",
       statusNormal: "Normal", statusAnomaly: "Anomaly", fanCallout: "Fan", cpuCallout: "CPU", wifiCallout: "Wi-Fi", ethCallout: "Ethernet", mediaCallout: "Fibre / xDSL", systemCallout: "System",
@@ -103,7 +104,8 @@
       playing: "Lecture", paused: "Pause", idle: "Inactif", off: "Éteint", standby: "Veille", on: "Allumé", streaming: "Diffusion",
       detectors: "Détecteurs", shutters: "Volets", cameras: "Caméras", remote: "Télécommande",
       mute: "Muet", unmute: "Rétablir", volume: "Volume", selectPlayer: "Player", tntMissing: "Guide TV indisponible.",
-      keyHome: "Accueil", keyBack: "Retour", keyOk: "OK", keyUp: "Haut", keyDown: "Bas", keyLeft: "Gauche", keyRight: "Droite",
+      keyHome: "Accueil", keyBack: "Retour", keyOk: "OK", keyUp: "Haut", keyDown: "Bas", keyLeft: "Gauche", keyRight: "Droite", keyPower: "Marche/Arrêt",
+      powerOn: "Éteindre", powerOff: "Allumer", powerUnsupported: "Commande d'alimentation indisponible",
       keyChUp: "Chaîne +", keyChDown: "Chaîne -", keyPrev: "Précédent", keyPlay: "Lecture / pause", keyNext: "Suivant",
       box: "Ma Freebox", navBox: "Ma box", navOverview: "Accueil", navNetwork: "Réseau", navDevices: "Apps", navWifi: "Wi-Fi", navPhone: "Tél.", navHome: "Maison", navTv: "TV",
       statusNormal: "Normal", statusAnomaly: "Anomalie", fanCallout: "Ventilateur", cpuCallout: "CPU", wifiCallout: "Wi-Fi", ethCallout: "Ethernet", mediaCallout: "Fibre / xDSL", systemCallout: "Système",
@@ -152,7 +154,8 @@
       playing: "Wiedergabe", paused: "Pause", idle: "Bereit", off: "Aus", standby: "Standby", on: "Ein", streaming: "Übertragung",
       detectors: "Melder", shutters: "Rollläden", cameras: "Kameras", remote: "Fernbedienung",
       mute: "Stumm", unmute: "Ton an", volume: "Lautstärke", selectPlayer: "Player", tntMissing: "TV-Guide nicht verfügbar.",
-      keyHome: "Start", keyBack: "Zurück", keyOk: "OK", keyUp: "Hoch", keyDown: "Runter", keyLeft: "Links", keyRight: "Rechts",
+      keyHome: "Start", keyBack: "Zurück", keyOk: "OK", keyUp: "Hoch", keyDown: "Runter", keyLeft: "Links", keyRight: "Rechts", keyPower: "Ein/Aus",
+      powerOn: "Ausschalten", powerOff: "Einschalten", powerUnsupported: "Ein/Aus nicht verfügbar",
       keyChUp: "Sender +", keyChDown: "Sender -", keyPrev: "Zurück", keyPlay: "Wiedergabe / Pause", keyNext: "Weiter",
       box: "Meine Freebox", navBox: "Meine Box", navOverview: "Start", navNetwork: "Netz", navDevices: "Geräte", navWifi: "WLAN", navPhone: "Tel.", navHome: "Haus", navTv: "TV",
       statusNormal: "Normal", statusAnomaly: "Anomalie", fanCallout: "Lüfter", cpuCallout: "CPU", wifiCallout: "WLAN", ethCallout: "Ethernet", mediaCallout: "Glasfaser / xDSL", systemCallout: "System",
@@ -201,7 +204,8 @@
       playing: "Riproduzione", paused: "Pausa", idle: "Inattivo", off: "Spento", standby: "Standby", on: "Acceso", streaming: "Streaming",
       detectors: "Rilevatori", shutters: "Tapparelle", cameras: "Telecamere", remote: "Telecomando",
       mute: "Muto", unmute: "Riattiva", volume: "Volume", selectPlayer: "Player", tntMissing: "Guida TV non disponibile.",
-      keyHome: "Home", keyBack: "Indietro", keyOk: "OK", keyUp: "Su", keyDown: "Giù", keyLeft: "Sinistra", keyRight: "Destra",
+      keyHome: "Home", keyBack: "Indietro", keyOk: "OK", keyUp: "Su", keyDown: "Giù", keyLeft: "Sinistra", keyRight: "Destra", keyPower: "Accensione",
+      powerOn: "Spegni", powerOff: "Accendi", powerUnsupported: "Comando di accensione non disponibile",
       keyChUp: "Canale +", keyChDown: "Canale -", keyPrev: "Precedente", keyPlay: "Play / pausa", keyNext: "Successivo",
       box: "La mia Freebox", navBox: "La mia box", navOverview: "Home", navNetwork: "Rete", navDevices: "Disp.", navWifi: "Wi-Fi", navPhone: "Tel.", navHome: "Casa", navTv: "TV",
       statusNormal: "Normale", statusAnomaly: "Anomalia", fanCallout: "Ventola", cpuCallout: "CPU", wifiCallout: "Wi-Fi", ethCallout: "Ethernet", mediaCallout: "Fibra / xDSL", systemCallout: "Sistema",
@@ -250,7 +254,8 @@
       playing: "Afspelen", paused: "Pauze", idle: "Inactief", off: "Uit", standby: "Stand-by", on: "Aan", streaming: "Streamen",
       detectors: "Detectoren", shutters: "Rolluiken", cameras: "Camera's", remote: "Afstandsbediening",
       mute: "Dempen", unmute: "Geluid aan", volume: "Volume", selectPlayer: "Player", tntMissing: "Tv-gids niet beschikbaar.",
-      keyHome: "Home", keyBack: "Terug", keyOk: "OK", keyUp: "Omhoog", keyDown: "Omlaag", keyLeft: "Links", keyRight: "Rechts",
+      keyHome: "Home", keyBack: "Terug", keyOk: "OK", keyUp: "Omhoog", keyDown: "Omlaag", keyLeft: "Links", keyRight: "Rechts", keyPower: "Aan/uit",
+      powerOn: "Uitzetten", powerOff: "Aanzetten", powerUnsupported: "Aan/uit niet beschikbaar",
       keyChUp: "Zender +", keyChDown: "Zender -", keyPrev: "Vorige", keyPlay: "Afspelen / pauze", keyNext: "Volgende",
       box: "Mijn Freebox", navBox: "Mijn box", navOverview: "Home", navNetwork: "Net", navDevices: "Apps", navWifi: "Wi-Fi", navPhone: "Tel.", navHome: "Huis", navTv: "Tv",
       statusNormal: "Normaal", statusAnomaly: "Afwijking", fanCallout: "Ventilator", cpuCallout: "CPU", wifiCallout: "Wi-Fi", ethCallout: "Ethernet", mediaCallout: "Glasvezel / xDSL", systemCallout: "Systeem",
@@ -592,6 +597,13 @@
       }
       return `<button type="button" class="app" data-app-url="${esc(app.url)}" data-entity="${esc(playerId)}" aria-label="${esc(name)}"><span class="app-logo" style="background:${esc(app.bg)}">${mark}</span><span class="app-name">${esc(name)}</span></button>`;
     }).join("")}</div>`;
+  }
+  function playerPowerMode(st) {
+    if (!st || ["unavailable", "unknown"].includes(st.state)) return "";
+    const features = Number(st.attributes && st.attributes.supported_features) || 0;
+    // Home Assistant MediaPlayerEntityFeature: TURN_ON 128, TURN_OFF 256.
+    if ((features & 128) && (features & 256)) return "media";
+    return "remote";
   }
   function playerArtwork(hass, st) {
     if (!st || ["off", "standby", "unavailable", "unknown", ""].includes(st.state)) return "";
@@ -1113,6 +1125,9 @@
     const muted = playerAttrs.is_volume_muted === true;
     const artwork = playerArtwork(hass, playerState);
     const playing = playerState && !["off", "standby", "unavailable", "unknown"].includes(playerState.state);
+    const powerMode = playerPowerMode(playerState);
+    const powerLabel = !powerMode ? t(hass, "powerUnsupported") : (playing ? t(hass, "powerOn") : t(hass, "powerOff"));
+    const powerBtn = playerId ? `<button type="button" class="player-power ${playing ? "on" : "off"}" data-power="${esc(playerId)}" aria-label="${esc(powerLabel)}" title="${esc(powerLabel)}" ${powerMode ? "" : "disabled"}>${icon("mdi:power")}</button>` : "";
     const programme = playing ? (playerAttrs.media_title || "") : "";
     const channel = playing ? (playerAttrs.media_channel || playerAttrs.source || "") : "";
     const artBlock = playerId ? `<div class="player-now${playing ? "" : " idle"}">
@@ -1122,7 +1137,7 @@
       </div>` : "";
     const playerCard = `<section class="card player-card"><div class="card-title">${badge("mdi:television")} ${esc(t(hass, "player"))}</div>
       ${data.players.length > 1 ? `<div class="entry-tabs">${data.players.map((id) => `<button class="chip ${id === playerId ? "active" : ""}" data-player="${esc(id)}">${esc(displayName(hass, id))}</button>`).join("")}</div>` : ""}
-      ${playerId ? `<div class="player-head"><strong>${esc(displayName(hass, playerId))}</strong><span class="muted"> · ${esc(stateLabel(hass, playerState))}${playerAttrs.source ? ` · ${esc(playerAttrs.source)}` : ""}</span></div>
+      ${playerId ? `<div class="player-head"><div><strong>${esc(displayName(hass, playerId))}</strong><span class="muted"> · ${esc(stateLabel(hass, playerState))}${playerAttrs.source ? ` · ${esc(playerAttrs.source)}` : ""}</span></div>${powerBtn}</div>
         ${artBlock}
         ${volume !== null ? `<div class="player-volume"><span>${esc(t(hass, "volume"))}</span><input type="range" min="0" max="100" step="1" value="${volume}" data-volume="${esc(playerId)}" aria-label="${esc(t(hass, "volume"))}"><span>${volume} %</span><button type="button" class="action" data-mute="${esc(playerId)}">${esc(muted ? t(hass, "unmute") : t(hass, "mute"))}</button></div>` : ""}
         ${playerAppsHtml(hass, playerId)}
@@ -1130,6 +1145,7 @@
     </section>`;
     const remoteBtn = (code, label, iconName) => `<button type="button" class="remote-key" data-remote="${esc(code)}" data-player="${esc(playerId)}" aria-label="${esc(label)}">${icon(iconName)}<span>${esc(label)}</span></button>`;
     const remoteCard = playerId ? `<section class="card"><div class="card-title">${badge("mdi:remote")} ${esc(t(hass, "remote"))}</div>
+      <div class="remote-power">${remoteBtn("power", t(hass, "keyPower"), "mdi:power")}</div>
       <div class="remote-pad">
         ${remoteBtn("home", t(hass, "keyHome"), "mdi:home")}
         ${remoteBtn("up", t(hass, "keyUp"), "mdi:chevron-up")}
@@ -1286,7 +1302,12 @@
     .device-name { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; line-height:1.25; }
     .action.on { border-color:var(--success-color,#16a34a); color:var(--success-color,#16a34a); }
     [data-server-host], [data-tnt-host] { display:block; }
-    .player-head { font-size:16px; margin-bottom:8px; }
+    .player-head { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:16px; margin-bottom:8px; }
+    .player-head > div { min-width:0; }
+    .player-power { width:40px; height:40px; flex:none; border-radius:12px; border:1px solid var(--divider-color,rgba(128,128,128,.2)); background:var(--card-background-color,#fff); color:var(--secondary-text-color,#6b7280); display:grid; place-items:center; cursor:pointer; }
+    .player-power.on { color:var(--success-color,#16a34a); border-color:color-mix(in srgb, var(--success-color,#16a34a) 45%, transparent); background:color-mix(in srgb, var(--success-color,#16a34a) 12%, transparent); }
+    .player-power:disabled { opacity:.45; cursor:not-allowed; }
+    .player-power ha-icon { width:22px; height:22px; }
     .player-now { display:grid; grid-template-columns:minmax(0, 42%) minmax(0, 1fr); gap:12px; align-items:center; margin:8px 0 4px; }
     .player-now.idle { grid-template-columns:1fr; }
     .player-artwork { display:block; width:100%; aspect-ratio:16/9; object-fit:contain; border-radius:12px; background:var(--secondary-background-color,#f4f4f5); }
@@ -1312,6 +1333,8 @@
     .transport { display:flex; justify-content:center; gap:16px; }
     .transport button, .remote-key { border:1px solid var(--divider-color,rgba(128,128,128,.2)); background:var(--card-background-color,#fff); color:inherit; border-radius:12px; cursor:pointer; }
     .transport button { width:44px; height:44px; display:grid; place-items:center; }
+    .remote-power { margin-bottom:8px; }
+    .remote-power .remote-key { width:100%; }
     .remote-pad { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
     .remote-key { min-height:52px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:11px; font-weight:700; padding:6px 2px; }
     .num-pad { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; margin-top:8px; }
@@ -1434,6 +1457,7 @@
         this._hass.callService("media_player", "volume_mute", { entity_id: btn.dataset.mute, is_volume_muted: !muted });
         return;
       }
+      if (btn.dataset.power) { this._togglePower(btn.dataset.power); return; }
       if (btn.dataset.remote && btn.dataset.player) this._sendRemote(btn.dataset.player, btn.dataset.remote);
     }
     _onChange(ev) {
@@ -1454,6 +1478,18 @@
         this._audioUrl = "";
       }
       this._render();
+    }
+    _togglePower(playerId) {
+      if (!this._hass || !this._hass.callService) return;
+      const st = stateOf(this._hass, playerId);
+      const mode = playerPowerMode(st);
+      if (!mode) return;
+      if (mode === "media") {
+        const off = !st || ["off", "standby"].includes(st.state);
+        this._hass.callService("media_player", off ? "turn_on" : "turn_off", { entity_id: playerId });
+        return;
+      }
+      this._sendRemote(playerId, "power");
     }
     _sendRemote(playerId, code) {
       if (!this._hass || !this._hass.callService) return;

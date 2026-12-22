@@ -55,7 +55,7 @@ function _tntSwitchRow(label, sw, padding) {
 
 
 
-const CARD_VERSION = "3.0.8-homexa.9";
+const CARD_VERSION = "3.0.8-homexa.10";
 
 // Numéros Freebox (LCN) — alignés sur FREEBOX_CHANNEL_NUMBERS Python.
 const FREEBOX_CHANNEL_NUMBERS = {
@@ -111,7 +111,7 @@ const FREEBOX_CHANNEL_NUMBERS = {
     ".tv-player-vlc[hidden] { display: none; }",
     ".tv-player-vlc-note { font-size: 0.82em; opacity: 0.85; }",
     ".tv-player-vlc-actions { display: flex; flex-wrap: wrap; gap: 8px; }",
-    ".tv-player-vlc-btn { border: none; border-radius: 10px; padding: 8px 12px; background: var(--primary-color, #3f6fe0); color: #fff; font-weight: 600; text-decoration: none; cursor: pointer; }",
+    ".tv-player-vlc-btn { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: none; border-radius: 10px; padding: 8px 12px; background: var(--primary-color, #3f6fe0); color: #fff; font-family: inherit; font-size: 0.85em; font-weight: 600; line-height: 1.25; text-decoration: none; cursor: pointer; appearance: none; -webkit-appearance: none; }",
     ".poster-card:active { transform: scale(0.97); }",
     ".poster-card:disabled { cursor: default; opacity: 0.55; }",
     ".poster-image-wrap { position: relative; width: 100%; aspect-ratio: 2 / 3; overflow: hidden; flex-shrink: 0; border-radius: 18px; box-shadow: 0 8px 20px rgba(0,0,0,0.35); }",
@@ -666,7 +666,7 @@ var SLOT_DEFS = [
         "<video class=\"tv-player-video\" controls playsinline></video>" +
         "<div class=\"tv-player-status\" hidden></div>" +
         "<div class=\"tv-player-vlc\" hidden>" +
-        "<div class=\"tv-player-vlc-note\">Free TV ouvre le site officiel. VLC lit le flux Freebox seulement si cet appareil est sur le réseau local de la Freebox, et VLC doit être installé.</div>" +
+        "<div class=\"tv-player-vlc-note\">Free TV ouvre le site officiel.</div>" +
         "<div class=\"tv-player-vlc-actions\"></div>" +
         "</div>" +
         "</div>";
@@ -712,6 +712,7 @@ var SLOT_DEFS = [
         playerVideo: playerOverlay.querySelector(".tv-player-video"),
         playerStatus: playerOverlay.querySelector(".tv-player-status"),
         playerVlc: playerOverlay.querySelector(".tv-player-vlc"),
+        playerVlcNote: playerOverlay.querySelector(".tv-player-vlc-note"),
         playerVlcActions: playerOverlay.querySelector(".tv-player-vlc-actions")
       };
       this._built = true;
@@ -1313,8 +1314,22 @@ if (progDate) metaParts.push(progDate);
         this._appendFreeTvLink(actions);
         box.hidden = false;
       }
-      if (tntOnly) return;
-      await this._offerVlcFallback(channelId, err);
+      if (!tntOnly) await this._offerVlcFallback(channelId, err);
+      this._setFallbackNote(actions);
+    }
+
+    _setFallbackNote(actions) {
+      var note = this._els && this._els.playerVlcNote;
+      if (!note) return;
+      var vlcShown = false;
+      var children = (actions && actions.children) || [];
+      for (var i = 0; i < children.length; i++) {
+        var label = children[i].textContent || "";
+        if (label === "Ouvrir dans VLC" || label === "Copier l'URL") vlcShown = true;
+      }
+      note.textContent = vlcShown
+        ? "Free TV ouvre le site officiel. VLC lit le flux Freebox seulement si cet appareil est sur le réseau local de la Freebox, et VLC doit être installé."
+        : "Free TV ouvre le site officiel.";
     }
 
     async _offerVlcFallback(channelId, err) {

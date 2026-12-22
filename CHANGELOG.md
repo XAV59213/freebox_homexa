@@ -6,6 +6,7 @@
 - Lecture TV dans Home Assistant : un échec de playlist sur un hôte n'est plus un avertissement si l'autre hôte répond. L'iPhone affiche un message en français si la playlist HLS est introuvable, au lieu du statut HTTP.
 - Lecture TV dans Home Assistant : si la lecture dans le panneau échoue, un bouton « Ouvrir dans VLC » propose le flux IPTV officiel. Il ne fonctionne que sur le réseau local de la Freebox, et il n'est pas proposé pour une chaîne TNT sans antenne. L'URL du flux n'est pas journalisée.
 - Lecture TV dans Home Assistant : si la chaîne est seulement en TNT, ou si Home Assistant ne peut pas convertir l'audio, le lecteur propose « Ouvrir Free TV ». Le bouton est un lien vers le site officiel https://tv.free.fr, sans API ni flux Free TV.
+- Lecteur TV : les boutons de repli ont la même taille. La phrase sur VLC n'apparaît que lorsque le bouton VLC est proposé.
 
 ## 28.8.123 — 2026-12-22
 

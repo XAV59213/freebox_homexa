@@ -516,7 +516,7 @@ const page = `<!DOCTYPE html><html><body>
       }};
       entities[id] = { platform: "freebox_homexa", config_entry_id: "entry-demo" };
     }
-    return { language: "fr", states, entities, callWS: async () => ({}), callService() {}, connection: { sendMessagePromise: async () => ({ enabled: true, version: "3.0.8-homexa.9", channel_order: {} }) } };
+    return { language: "fr", states, entities, callWS: async () => ({}), callService() {}, connection: { sendMessagePromise: async () => ({ enabled: true, version: "3.0.8-homexa.10", channel_order: {} }) } };
   }
   const panel = document.createElement("freebox-homexa-panel");
   document.body.appendChild(panel);

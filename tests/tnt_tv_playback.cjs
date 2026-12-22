@@ -77,6 +77,7 @@ assert.match(source, /freebox_homexa\/tv_stream_vlc/);
 assert.match(source, /vlc-x-callback/);
 assert.match(source, /Ouvrir Free TV/);
 assert.match(source, /https:\/\/tv\.free\.fr/);
+assert.match(source, /\.tv-player-vlc-btn \{[^"]*padding: 8px 12px;[^"]*font-family: inherit;[^"]*font-size: 0\.85em;/);
 assert.doesNotMatch(source, /oqee/i);
 assert.match(source, /_usesNativeHls/);
 assert.match(source, /\.carousel \{ display: flex; align-items: stretch;/);
@@ -331,6 +332,7 @@ function installAndroidMse() {
   };
   vlcPlayer._els = {
     playerVlc: { hidden: true },
+    playerVlcNote: { textContent: "" },
     playerVlcActions: actions,
     playerStatus: { hidden: true, textContent: "" },
   };
@@ -352,11 +354,14 @@ function installAndroidMse() {
   assert.match(actions.children[1].href, /^vlc-x-callback:/);
   assert.match(actions.children[1].href, /tv_vlc/);
   assert.doesNotMatch(actions.children[1].href, /rtsp/);
+  assert.match(vlcPlayer._els.playerVlcNote.textContent, /VLC lit le flux Freebox/);
   actions.children = [];
   await vlcPlayer._offerPlaybackFallbacks("TF1.fr", { message: "Cette chaîne nécessite une antenne TNT branchée sur le Player." });
   assert.equal(actions.children.length, 1);
   assert.equal(actions.children[0].textContent, "Ouvrir Free TV");
   assert.equal(actions.children[0].href, "https://tv.free.fr");
+  assert.equal(vlcPlayer._els.playerVlcNote.textContent, "Free TV ouvre le site officiel.");
+  assert.doesNotMatch(vlcPlayer._els.playerVlcNote.textContent, /VLC/);
   console.log("tnt tv playback ok");
 })().catch((err) => {
   console.error(err);

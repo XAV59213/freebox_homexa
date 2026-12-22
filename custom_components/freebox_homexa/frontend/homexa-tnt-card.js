@@ -1182,6 +1182,9 @@ if (progDate) metaParts.push(progDate);
       if (/Playlist HLS HTTP \d+/i.test(raw) || /Playlist HLS indisponible/i.test(raw) || /Playlist HLS invalide/i.test(raw)) {
         return "Home Assistant n'a pas pu préparer la lecture de cette chaîne.";
       }
+      if (/Unable to update the stream in go2rtc/i.test(raw) || /Stream source is not supported by go2rtc/i.test(raw) || /Camera has no stream source/i.test(raw) || /go2rtc_webrtc_offer_failed/i.test(raw)) {
+        return "Home Assistant n'a pas pu préparer le flux TV dans go2rtc.";
+      }
       return raw;
     }
 

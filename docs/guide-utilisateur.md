@@ -72,7 +72,7 @@ Dans **Paramètres → Appareils et services → Freebox Homexa → Configurer**
 | Répéteurs : `repeater_merges` | aucune fusion manuelle | Rapprochement de doublons, pas une découverte d'un nouvel endpoint ; ne fusionner que des appareils réellement identiques |
 | Guide TNT : `tnt_channels` | catalogue TNT français par défaut si aucune sélection enregistrée | Choix France/Belgique ; une validation du formulaire sans chaîne est refusée |
 | Guide TNT : `tnt_tmdb_api_key` | vide | Enrichissement facultatif d'affiches/métadonnées TMDB ; clé privée, ne pas la publier |
-| Guide TNT : `tv_ha_playback` | désactivé | Lecture d'une chaîne du carrousel dans Home Assistant. Avec go2rtc, lecture WebRTC et audio AAC. Sinon HLS. Si la lecture échoue, ouverture dans VLC sur le réseau local Freebox, ou lien vers le site officiel Free TV. |
+| Guide TNT : `tv_ha_playback` | désactivé | Lecture d'une chaîne du carrousel dans Home Assistant. Avec go2rtc, lecture WebRTC, vidéo H.264 copiée et audio Opus. Sinon HLS. Si la lecture échoue, ouverture dans VLC sur le réseau local Freebox, ou lien vers le site officiel Free TV. |
 | Profils de rappel : `reminder_profiles` | aucun | Nom, cibles notify/media_player, moteur TTS facultatif selon cible, volume d'annonce facultatif |
 | Enregistrements TV (PVR) : `pvr_enabled` | désactivé | Aucune entité ni appel utile tant que la case est décochée. Réutilise l'application Homexa déjà autorisée. Droit à cocher dans Freebox OS : Enregistrements TV (PVR). L'API est signalée instable par Free. |
 | PVR : `pvr_margin_before`, `pvr_margin_after`, `pvr_quality` | 5 min, 10 min, auto | Défauts de marge et de qualité (`auto`, `hd`, `sd`, `ld`). Un appel peut les remplacer. |

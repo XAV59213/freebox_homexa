@@ -1,8 +1,9 @@
 """Lecture TV Freebox dans Home Assistant.
 
 Sources officielles uniquement : playlist Freebox TV et flux ``fbxtv_pub``.
-Quand go2rtc est chargé, une caméra masquée expose le flux en WebRTC après
-transcodage audio AAC. Sinon le composant stream sert le HLS via ``/api/hls``.
+Quand go2rtc est chargé, une caméra masquée expose le flux RTSP UDP en WebRTC.
+Home Assistant ajoute lui-même la source ``ffmpeg:<entité>#audio=opus``.
+Sinon le composant stream sert le HLS via ``/api/hls``.
 """
 
 from __future__ import annotations
@@ -19,7 +20,7 @@ import secrets
 import shutil
 import time
 import unicodedata
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, quote, urlparse
 
 from aiohttp import web
 from homeassistant.components import websocket_api
@@ -55,6 +56,10 @@ _PLAYLIST_TIMEOUT = 8
 _HLS_READY_TIMEOUT = 20
 _HOST_RE = re.compile(r"^[A-Za-z0-9._:-]+$")
 _CHANNEL_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$")
+_GO2RTC_SAFE_ID = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-"
+_URL_IN_TEXT = re.compile(r"\b(?:ffmpeg:)?(?:rtsp|rtsps|https?):[^\s]+", re.IGNORECASE)
+_IPV4_IN_TEXT = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b")
+_TOKEN_IN_TEXT = re.compile(r"(?i)\b(?:token|password|passwd|auth)=([^\s&]+)")
 _FLAVOUR_RANK = {"sd": 0, "hd": 1, "ld": 2, "auto": 3, "": 4}
 _NAME_NOISE = re.compile(
     r"\b(hd|sd|ld|auto|bas debit|basse definition|haute definition)\b",
@@ -312,17 +317,60 @@ def playback_available(hass: HomeAssistant) -> bool:
 
 
 def go2rtc_ffmpeg_source(rtsp_url: str, video_codec: str = "h264") -> str:
-    """Source go2rtc : RTSP UDP, H.264, audio Opus pour WebRTC.
+    """Source remise à la caméra HA pour le serveur go2rtc intégré.
 
-    La Freebox refuse le RTSP TCP. La vidéo H.264 est copiée ; un autre
-    codec vidéo est transcodé en H.264. L'URL n'est jamais journalisée.
+    La Freebox refuse le RTSP TCP. Une vidéo H.264 est lue en RTSP UDP natif
+    et copiée. Un autre codec vidéo passe par ffmpeg, entrée ``rtsp/udp``,
+    puis transcodage H.264. L'audio Opus n'est pas demandé ici : HA ajoute
+    ``ffmpeg:<entité>#audio=opus``. La source ne contient ni espace ni
+    ``{input}``, deux formes que go2rtc refuse à l'ajout du flux.
     """
-    video = "copy" if video_codec == "h264" else "h264"
-    return (
-        f"ffmpeg:{rtsp_url}"
-        "#input=-rtsp_transport udp -i {input}"
-        f"#video={video}#audio=opus"
-    )
+    if video_codec == "h264":
+        return f"{rtsp_url}#transport=udp#backchannel=0"
+    return f"ffmpeg:{rtsp_url}#input=rtsp/udp#video=h264"
+
+
+def describe_go2rtc_source(source: str) -> str:
+    """Schéma et paramètres ``#`` d'une source go2rtc, sans URL ni hôte."""
+    scheme = source.partition(":")[0] or "unknown"
+    params: list[str] = []
+    if "#" in source:
+        for item in source.split("#")[1:]:
+            if not item:
+                continue
+            key, separator, value = item.partition("=")
+            if not separator:
+                params.append(key)
+                continue
+            if "://" in value or _IPV4_IN_TEXT.search(value) or " " in value:
+                params.append(f"{key}=redacted")
+            else:
+                params.append(f"{key}={value}")
+    joined = ",".join(params) if params else "-"
+    return f"scheme={scheme} params={joined}"
+
+
+def redact_go2rtc_text(text: str) -> str:
+    """Retire URL, adresse IP et jeton d'un détail go2rtc."""
+    cleaned = _URL_IN_TEXT.sub("[url]", text)
+    cleaned = _IPV4_IN_TEXT.sub("[ip]", cleaned)
+    cleaned = _TOKEN_IN_TEXT.sub(lambda match: match.group(0).split("=", 1)[0] + "=[token]", cleaned)
+    return cleaned.replace("\n", " ").strip()[:240]
+
+
+def go2rtc_rejects_source(source: str) -> str | None:
+    """Motif de refus go2rtc connu avant l'appel, ou None si la forme est acceptable.
+
+    go2rtc ``streams.Validate`` refuse toute source contenant un blanc :
+    ``streams: source with spaces may be insecure``.
+    """
+    if not source or ":" not in source:
+        return "streams: source not supported"
+    if any(char.isspace() for char in source):
+        return "streams: source with spaces may be insecure"
+    if "{input}" in source:
+        return "streams: source template is not a playable input"
+    return None
 
 
 def _ffprobe_binary(hass: HomeAssistant) -> str | None:
@@ -370,7 +418,7 @@ async def async_probe_tv_codecs(
     """Lit les codecs du flux IPTV en UDP. L'URL n'est pas journalisée."""
     binary = _ffprobe_binary(hass)
     if not binary:
-        _LOGGER.debug("Lecture TV: ffprobe indisponible, codecs inconnus")
+        _LOGGER.warning("Lecture TV: ffprobe indisponible, codecs inconnus")
         return "unknown", ()
     started = time.monotonic()
     proc = await asyncio.create_subprocess_exec(
@@ -392,11 +440,11 @@ async def async_probe_tv_codecs(
     except TimeoutError:
         proc.kill()
         await proc.communicate()
-        _LOGGER.debug("Lecture TV: détection des codecs expirée")
+        _LOGGER.warning("Lecture TV: détection des codecs expirée")
         return "unknown", ()
     elapsed_ms = int((time.monotonic() - started) * 1000)
     if proc.returncode != 0:
-        _LOGGER.debug(
+        _LOGGER.warning(
             "Lecture TV: détection des codecs échouée (code %s, %s ms)",
             proc.returncode,
             elapsed_ms,
@@ -405,7 +453,7 @@ async def async_probe_tv_codecs(
     try:
         payload = json.loads(stdout.decode("utf-8", errors="replace"))
     except json.JSONDecodeError:
-        _LOGGER.debug("Lecture TV: réponse ffprobe illisible")
+        _LOGGER.warning("Lecture TV: réponse ffprobe illisible")
         return "unknown", ()
     video, audio = parse_ffprobe_codecs(payload)
     _LOGGER.debug(
@@ -529,6 +577,110 @@ async def _async_clear_tv_camera(hass: HomeAssistant, entry_id: str) -> None:
         await refresh()
 
 
+def _go2rtc_camera_identifier(camera: object) -> str | None:
+    """Identifiant que HA passe à go2rtc pour cette caméra."""
+    unique_id = getattr(camera, "unique_id", None)
+    platform = getattr(camera, "platform", None)
+    platform_name = getattr(platform, "platform_name", None)
+    entity_id = getattr(camera, "entity_id", None)
+    raw: str | None = None
+    if isinstance(unique_id, str) and unique_id and isinstance(platform_name, str) and platform_name:
+        raw = f"{platform_name}_{unique_id}"
+    elif isinstance(entity_id, str) and entity_id:
+        raw = entity_id
+    if raw is None:
+        return None
+    return quote(raw, safe=_GO2RTC_SAFE_ID)
+
+
+def _go2rtc_streams_add(hass: HomeAssistant) -> object | None:
+    """Client ``streams.add`` du go2rtc intégré, s'il est chargé."""
+    for entry in hass.config_entries.async_entries(GO2RTC_DOMAIN):
+        provider = getattr(entry, "runtime_data", None)
+        client = getattr(provider, "_rest_client", None)
+        streams = getattr(client, "streams", None)
+        add = getattr(streams, "add", None)
+        if callable(add):
+            return streams
+    return None
+
+
+def _go2rtc_error_fields(err: BaseException) -> tuple[str, int | None, str]:
+    """Type, statut HTTP et corps d'une erreur go2rtc, déjà expurgés."""
+    status: int | None = None
+    body = ""
+    current: BaseException | None = err
+    seen: set[int] = set()
+    while current is not None and id(current) not in seen:
+        seen.add(id(current))
+        raw_status = getattr(current, "status", None)
+        if isinstance(raw_status, int):
+            status = raw_status
+        for attr in ("body", "message"):
+            value = getattr(current, attr, None)
+            if isinstance(value, bytes):
+                value = value.decode("utf-8", errors="replace")
+            if isinstance(value, str) and value.strip() and not body:
+                body = value
+        current = current.__cause__ if current.__cause__ is not None else current.__context__
+    if not body:
+        body = str(err)
+    return type(err).__name__, status, redact_go2rtc_text(body)
+
+
+def _log_go2rtc_failure(err: BaseException) -> None:
+    kind, status, body = _go2rtc_error_fields(err)
+    if isinstance(status, int):
+        _LOGGER.warning(
+            "Lecture TV: go2rtc a refusé le flux (%s, HTTP %s, %s)",
+            kind,
+            status,
+            body or "-",
+        )
+        return
+    _LOGGER.warning(
+        "Lecture TV: go2rtc a refusé le flux (%s, %s)",
+        kind,
+        body or "-",
+    )
+
+
+async def _async_publish_go2rtc_source(
+    hass: HomeAssistant, camera: object, source: str
+) -> None:
+    """Enregistre la source auprès de go2rtc et journalise un refus."""
+    _LOGGER.debug("Lecture TV: source go2rtc %s", describe_go2rtc_source(source))
+    rejected = go2rtc_rejects_source(source)
+    if rejected is not None:
+        _LOGGER.warning(
+            "Lecture TV: go2rtc a refusé le flux (ValueError, HTTP 400, %s)",
+            rejected,
+        )
+        raise TvStreamError(
+            "go2rtc",
+            "Home Assistant n'a pas pu préparer le flux TV dans go2rtc.",
+        )
+    streams = _go2rtc_streams_add(hass)
+    identifier = _go2rtc_camera_identifier(camera)
+    add = getattr(streams, "add", None)
+    if streams is None or identifier is None or not callable(add):
+        return
+    try:
+        await add(
+            identifier,
+            [
+                source,
+                f"ffmpeg:{identifier}#audio=opus#query=log_level=debug",
+            ],
+        )
+    except Exception as err:
+        _log_go2rtc_failure(err)
+        raise TvStreamError(
+            "go2rtc",
+            "Home Assistant n'a pas pu préparer le flux TV dans go2rtc.",
+        ) from err
+
+
 async def _async_prepare_go2rtc(
     hass: HomeAssistant, entry_id: str, rtsp_url: str, video_codec: str
 ) -> str | None:
@@ -541,7 +693,8 @@ async def _async_prepare_go2rtc(
     refresh = getattr(camera, "async_refresh_providers", None)
     if not isinstance(entity_id, str) or not entity_id or not callable(setter) or not callable(refresh):
         return None
-    setter(go2rtc_ffmpeg_source(rtsp_url, video_codec))
+    source = go2rtc_ffmpeg_source(rtsp_url, video_codec)
+    setter(source)
     await refresh()
     capabilities = getattr(camera, "camera_capabilities", None)
     stream_types = getattr(capabilities, "frontend_stream_types", None)
@@ -554,6 +707,12 @@ async def _async_prepare_go2rtc(
         setter(None)
         await refresh()
         return None
+    try:
+        await _async_publish_go2rtc_source(hass, camera, source)
+    except TvStreamError:
+        setter(None)
+        await refresh()
+        raise
     return entity_id
 
 
@@ -578,12 +737,15 @@ async def async_resolve_tv_iptv_candidates(
     candidates = [
         item
         for item in match_playlist_channels(playlist, channel_id)
-        if STREAM_PATH in item.source
+        if urlparse(item.source).path == STREAM_PATH
     ]
     if not candidates:
         if match_playlist_channels(playlist, channel_id):
+            _LOGGER.warning(
+                "Lecture TV dans Home Assistant : aucun flux IPTV fbxtv_pub pour cette chaîne"
+            )
             raise TvStreamError(
-                "tnt",
+                "iptv",
                 "Cette chaîne nécessite une antenne TNT branchée sur le Player.",
             )
         _LOGGER.warning(
@@ -603,7 +765,7 @@ async def async_start_tv_stream(hass: HomeAssistant, channel_id: str) -> dict[st
     """Démarre la lecture d'une chaîne : WebRTC go2rtc, sinon HLS."""
     entry_id, candidates = await async_resolve_tv_iptv_candidates(hass, channel_id)
     await async_stop_tv_stream(hass)
-    # go2rtc ouvre le RTSP en UDP, copie la vidéo et transcode l'audio en AAC.
+    # go2rtc ouvre le RTSP en UDP et copie la vidéo H.264. HA ajoute l'Opus.
     # Dès que go2rtc est chargé, on ne passe pas par le composant stream :
     # celui-ci ne remuxe aucun flux fbxtv_pub.
     if go2rtc_available(hass):

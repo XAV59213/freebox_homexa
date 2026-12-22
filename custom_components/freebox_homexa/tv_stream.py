@@ -324,10 +324,12 @@ def go2rtc_ffmpeg_source(rtsp_url: str, video_codec: str = "h264") -> str:
     La vidéo H.264 est copiée ; un autre codec vidéo est transcodé en H.264.
     L'audio est passé en Opus. Home Assistant ajoute aussi sa source
     ``ffmpeg:<entité>#audio=opus``, qui relit le flux local une fois que
-    cette source principale produit du média.
+    cette source principale produit du média. ``#async`` demande à go2rtc
+    d'horodater avec l'horloge locale, sans espace, seule option de
+    tampon utilisable : go2rtc refuse une source qui contient un blanc.
     """
     video = "copy" if video_codec == "h264" else "h264"
-    return f"ffmpeg:{rtsp_url}#input=rtsp/udp#video={video}#audio=opus"
+    return f"ffmpeg:{rtsp_url}#input=rtsp/udp#video={video}#audio=opus#async"
 
 
 def redact_go2rtc_source(source: str) -> str:

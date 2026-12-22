@@ -426,7 +426,7 @@ async def test_go2rtc_playback_uses_udp_rtsp_and_skips_hls(hass):
         "h264",
     )
     assert camera.source.startswith("ffmpeg:rtsp://")
-    assert camera.source.endswith("#input=rtsp/udp#video=copy#audio=opus")
+    assert camera.source.endswith("#input=rtsp/udp#video=copy#audio=opus#async")
     assert " " not in camera.source
     assert "{input}" not in camera.source
     assert "tcp" not in camera.source
@@ -698,7 +698,7 @@ def test_ffprobe_codecs_and_go2rtc_source_follow_the_video_codec():
     assert video == "h264"
     assert audio == ("aac",)
     source = go2rtc_ffmpeg_source("rtsp://freebox.test/fbxtv_pub/stream", "mpeg2video")
-    assert source == "ffmpeg:rtsp://freebox.test/fbxtv_pub/stream#input=rtsp/udp#video=h264#audio=opus"
+    assert source == "ffmpeg:rtsp://freebox.test/fbxtv_pub/stream#input=rtsp/udp#video=h264#audio=opus#async"
     assert " " not in source
     assert "{input}" not in source
 
@@ -754,14 +754,14 @@ def test_go2rtc_source_form_matches_builtin_server_rules():
         "h264",
     )
     assert go2rtc_rejects_source(accepted) is None
-    assert describe_go2rtc_source(accepted) == "scheme=ffmpeg params=input=rtsp/udp,video=copy,audio=opus"
+    assert describe_go2rtc_source(accepted) == "scheme=ffmpeg params=input=rtsp/udp,video=copy,audio=opus,async"
     assert "freebox.test" not in describe_go2rtc_source(accepted)
     from custom_components.freebox_homexa.tv_stream import redact_go2rtc_source
 
     redacted_source = redact_go2rtc_source(accepted)
     assert "freebox.test" not in redacted_source
     assert "[host]" in redacted_source
-    assert "#input=rtsp/udp#video=copy#audio=opus" in redacted_source
+    assert "#input=rtsp/udp#video=copy#audio=opus#async" in redacted_source
     redacted = redact_go2rtc_text(
         "streams: source with spaces may be insecure rtsp://192.168.1.10/fbxtv_pub/stream?token=abc"
     )
@@ -888,7 +888,7 @@ async def test_go2rtc_add_accept_and_reject_are_logged_without_secrets(hass, cap
         name, sources = streams.calls[0]
         assert name == f"freebox_homexa_{entry.entry_id}_tv_ha_playback"
         assert sources[0].startswith("ffmpeg:rtsp://")
-        assert sources[0].endswith("#input=rtsp/udp#video=copy#audio=opus")
+        assert sources[0].endswith("#input=rtsp/udp#video=copy#audio=opus#async")
         assert " " not in sources[0]
         assert sources[1] == f"ffmpeg:{name}#audio=opus#query=log_level=debug"
         create_stream.assert_not_called()
@@ -899,7 +899,7 @@ async def test_go2rtc_add_accept_and_reject_are_logged_without_secrets(hass, cap
             await async_start_tv_stream(hass, "France2.fr")
     assert camera.source is None
     joined = " ".join(record.getMessage() for record in caplog.records)
-    assert "scheme=ffmpeg params=input=rtsp/udp,video=copy,audio=opus" in joined
+    assert "scheme=ffmpeg params=input=rtsp/udp,video=copy,audio=opus,async" in joined
     assert "rtsp://[host]" in joined
     assert "HTTP 400" in joined
     assert "source with spaces may be insecure" in joined

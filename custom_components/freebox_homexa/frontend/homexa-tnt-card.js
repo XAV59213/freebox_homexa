@@ -1199,7 +1199,8 @@ if (progDate) metaParts.push(progDate);
         "Réponse de lecture sans URL HLS",
         "Playlist VLC indisponible",
         "Lecture interrompue",
-        "Aucune image reçue. Le flux TV n'arrive pas jusqu'au lecteur."
+        "Aucune image reçue. Le flux TV n'arrive pas jusqu'au lecteur.",
+        "La lecture TV s'est interrompue."
       ];
       if (known.indexOf(raw) !== -1) return raw;
       if (raw.indexOf("antenne TNT") !== -1) {
@@ -1279,6 +1280,8 @@ if (progDate) metaParts.push(progDate);
       this._setTvPlayerStatus("Démarrage du flux…");
       this._hideVlcFallback();
       this._stopTvPlayerMedia();
+      this._tvHlsAbort = false;
+      this._clearTvPlaybackWatch();
       try {
         var result = await this._hass.connection.sendMessagePromise({
           type: "freebox_homexa/tv_stream_start",
@@ -1288,6 +1291,8 @@ if (progDate) metaParts.push(progDate);
           await this._playWebrtc(result.entity_id);
           await this._waitForTvFrames(this._els.playerVideo);
           this._setTvPlayerStatus("");
+          this._hideVlcFallback();
+          this._armTvPlaybackWatch(channelId);
           return;
         }
         var url = result && result.url;
@@ -1297,7 +1302,11 @@ if (progDate) metaParts.push(progDate);
         await this._attachTvPlayer(absolute);
         await this._waitForTvFrames(this._els.playerVideo);
         this._setTvPlayerStatus("");
+        this._hideVlcFallback();
+        this._armTvPlaybackWatch(channelId);
       } catch (err) {
+        if (this._tvHlsAbort) return;
+        this._clearTvPlaybackWatch();
         this._logTvPlaybackFailure(err);
         this._setTvPlayerStatus(this._tvPlaybackError(err));
         await this._offerPlaybackFallbacks(channelId, err);
@@ -1450,7 +1459,62 @@ if (progDate) metaParts.push(progDate);
       this._setTvPlayerStatus("Copie impossible. Utilisez le fichier M3U avec VLC.");
     }
 
+    _clearTvPlaybackWatch() {
+      if (this._tvStallTimer) {
+        clearTimeout(this._tvStallTimer);
+        this._tvStallTimer = null;
+      }
+      var video = this._els && this._els.playerVideo;
+      if (video && this._tvPlaybackWatch && typeof video.removeEventListener === "function") {
+        video.removeEventListener("playing", this._tvPlaybackWatch);
+        video.removeEventListener("timeupdate", this._tvPlaybackWatch);
+      }
+      this._tvPlaybackWatch = null;
+    }
+
+    _armTvPlaybackWatch(channelId) {
+      var self = this;
+      var video = this._els && this._els.playerVideo;
+      if (!video) return;
+      this._clearTvPlaybackWatch();
+      this._tvLastProgress = Date.now();
+      this._tvStallShown = false;
+      this._tvPlaybackWatch = function () {
+        self._tvLastProgress = Date.now();
+        if (self._tvStallShown) {
+          self._tvStallShown = false;
+          self._hideVlcFallback();
+          self._setTvPlayerStatus("");
+        }
+        self._scheduleTvStallCheck(channelId);
+      };
+      if (typeof video.addEventListener === "function") {
+        video.addEventListener("playing", this._tvPlaybackWatch);
+        video.addEventListener("timeupdate", this._tvPlaybackWatch);
+      }
+      this._scheduleTvStallCheck(channelId);
+    }
+
+    _scheduleTvStallCheck(channelId) {
+      var self = this;
+      if (this._tvStallTimer) clearTimeout(this._tvStallTimer);
+      var stallMs = this._tvStallMs || 4000;
+      this._tvStallTimer = setTimeout(function () {
+        if (self._tvHlsAbort || self._tvStallShown) return;
+        var video = self._els && self._els.playerVideo;
+        if (!video || video.paused) return;
+        if (Date.now() - (self._tvLastProgress || 0) < stallMs) {
+          self._scheduleTvStallCheck(channelId);
+          return;
+        }
+        self._tvStallShown = true;
+        self._setTvPlayerStatus("La lecture TV s'est interrompue.");
+        self._offerPlaybackFallbacks(channelId, { message: "La lecture TV s'est interrompue." });
+      }, stallMs);
+    }
+
     _stopTvPlayerMedia() {
+      this._clearTvPlaybackWatch();
       var video = this._els && this._els.playerVideo;
       if (this._tvHlsTimer) {
         clearTimeout(this._tvHlsTimer);

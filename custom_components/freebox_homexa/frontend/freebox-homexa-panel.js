@@ -49,6 +49,7 @@
       noteV7: "Freebox Server v7 · Player Devialet", noteV6: "Freebox Server v6", noteMini: "Freebox Server Mini 4K", noteOne: "Freebox Server One", noteV8: "Freebox Server v8", noteV9: "Freebox Server v9",
       mediaFtth: "Fibre", mediaXdsl: "xDSL", mediaBackup: "4G backup", exploded: "Exploded view",
       heroServer: "Server", heroPlayer: "Player Devialet", playerState: "Player", playerVolume: "Volume",
+      nowPlaying: "Now playing", noArtwork: "No broadcast image", playerIdle: "Nothing playing",
       sortName: "Name", sortLink: "Connection", sortSeen: "Last seen", filterAll: "All", filter24: "Wi-Fi 2.4", filter5: "Wi-Fi 5", filterEth: "Ethernet", filterRep: "Repeater",
       dect: "DECT", dectRing: "Ring handsets", dectStop: "Stop ring", batteries: "Batteries", lanPorts: "LAN ports", alertsTitle: "Alerts",
       lastSeen: "Last seen", signal: "Signal", vendor: "Vendor", mac: "MAC", closeSheet: "Close", moreInfo: "Details",
@@ -97,6 +98,7 @@
       noteV7: "Freebox Server v7 · Player Devialet", noteV6: "Freebox Server v6", noteMini: "Freebox Server Mini 4K", noteOne: "Freebox Server One", noteV8: "Freebox Server v8", noteV9: "Freebox Server v9",
       mediaFtth: "Fibre", mediaXdsl: "xDSL", mediaBackup: "Secours 4G", exploded: "Vue éclatée",
       heroServer: "Server", heroPlayer: "Player Devialet", playerState: "Player", playerVolume: "Volume",
+      nowPlaying: "En cours", noArtwork: "Aucune image de diffusion", playerIdle: "Aucune diffusion",
       sortName: "Nom", sortLink: "Connexion", sortSeen: "Vu récemment", filterAll: "Tous", filter24: "Wi-Fi 2.4", filter5: "Wi-Fi 5", filterEth: "Ethernet", filterRep: "Répéteur",
       dect: "DECT", dectRing: "Sonner les combinés", dectStop: "Arrêter", batteries: "Piles", lanPorts: "Ports LAN", alertsTitle: "Alertes",
       lastSeen: "Vu", signal: "Signal", vendor: "Fabricant", mac: "MAC", closeSheet: "Fermer", moreInfo: "Détails",
@@ -145,6 +147,7 @@
       noteV7: "Freebox Server v7 · Player Devialet", noteV6: "Freebox Server v6", noteMini: "Freebox Server Mini 4K", noteOne: "Freebox Server One", noteV8: "Freebox Server v8", noteV9: "Freebox Server v9",
       mediaFtth: "Glasfaser", mediaXdsl: "xDSL", mediaBackup: "4G-Backup", exploded: "Explosionsansicht",
       heroServer: "Server", heroPlayer: "Player Devialet", playerState: "Player", playerVolume: "Lautstärke",
+      nowPlaying: "Aktuell", noArtwork: "Kein Sendebild", playerIdle: "Keine Wiedergabe",
       sortName: "Name", sortLink: "Verbindung", sortSeen: "Zuletzt", filterAll: "Alle", filter24: "WLAN 2.4", filter5: "WLAN 5", filterEth: "Ethernet", filterRep: "Repeater",
       dect: "DECT", dectRing: "Mobilteile rufen", dectStop: "Stopp", batteries: "Batterien", lanPorts: "LAN-Ports", alertsTitle: "Warnungen",
       lastSeen: "Zuletzt", signal: "Signal", vendor: "Hersteller", mac: "MAC", closeSheet: "Schließen", moreInfo: "Details",
@@ -193,6 +196,7 @@
       noteV7: "Freebox Server v7 · Player Devialet", noteV6: "Freebox Server v6", noteMini: "Freebox Server Mini 4K", noteOne: "Freebox Server One", noteV8: "Freebox Server v8", noteV9: "Freebox Server v9",
       mediaFtth: "Fibra", mediaXdsl: "xDSL", mediaBackup: "Backup 4G", exploded: "Vista esplosa",
       heroServer: "Server", heroPlayer: "Player Devialet", playerState: "Player", playerVolume: "Volume",
+      nowPlaying: "In corso", noArtwork: "Nessuna immagine della trasmissione", playerIdle: "Nessuna riproduzione",
       sortName: "Nome", sortLink: "Connessione", sortSeen: "Visto", filterAll: "Tutti", filter24: "Wi-Fi 2.4", filter5: "Wi-Fi 5", filterEth: "Ethernet", filterRep: "Ripetitore",
       dect: "DECT", dectRing: "Far squillare", dectStop: "Ferma", batteries: "Batterie", lanPorts: "Porte LAN", alertsTitle: "Avvisi",
       lastSeen: "Visto", signal: "Segnale", vendor: "Produttore", mac: "MAC", closeSheet: "Chiudi", moreInfo: "Dettagli",
@@ -241,6 +245,7 @@
       noteV7: "Freebox Server v7 · Player Devialet", noteV6: "Freebox Server v6", noteMini: "Freebox Server Mini 4K", noteOne: "Freebox Server One", noteV8: "Freebox Server v8", noteV9: "Freebox Server v9",
       mediaFtth: "Glasvezel", mediaXdsl: "xDSL", mediaBackup: "4G-backup", exploded: "Explosietekening",
       heroServer: "Server", heroPlayer: "Player Devialet", playerState: "Player", playerVolume: "Volume",
+      nowPlaying: "Nu", noArtwork: "Geen uitzendbeeld", playerIdle: "Niets speelt",
       sortName: "Naam", sortLink: "Verbinding", sortSeen: "Gezien", filterAll: "Alles", filter24: "Wi-Fi 2.4", filter5: "Wi-Fi 5", filterEth: "Ethernet", filterRep: "Repeater",
       dect: "DECT", dectRing: "Handsets bellen", dectStop: "Stop", batteries: "Batterijen", lanPorts: "LAN-poorten", alertsTitle: "Meldingen",
       lastSeen: "Gezien", signal: "Signaal", vendor: "Fabrikant", mac: "MAC", closeSheet: "Sluiten", moreInfo: "Details",
@@ -549,6 +554,21 @@
     if (type === "missed") return "mdi:phone-missed";
     if (type === "outgoing") return "mdi:phone-outgoing";
     return "mdi:phone-incoming";
+  }
+  function playerArtwork(hass, st) {
+    if (!st || ["off", "standby", "unavailable", "unknown", ""].includes(st.state)) return "";
+    const attrs = st.attributes || {};
+    // Same sources as the Homexa Player card: HA entity_picture, else media_image_url.
+    // The entity already chooses programme poster, channel logo, or app logo.
+    const raw = attrs.entity_picture || attrs.media_image_url || "";
+    if (typeof raw !== "string") return "";
+    let url = raw;
+    if (/^\/(?!\/)/.test(raw) && hass && typeof hass.hassUrl === "function") {
+      try { url = hass.hassUrl(raw) || raw; } catch (err) { url = raw; }
+    }
+    if (typeof url !== "string") return "";
+    if (/^https?:\/\//i.test(url) || /^\/(?!\/)/.test(url)) return url;
+    return "";
   }
   function stateLabel(hass, st) {
     if (!st) return t(hass, "unavailable");
@@ -1053,9 +1073,19 @@
     const playerAttrs = (playerState && playerState.attributes) || {};
     const volume = typeof playerAttrs.volume_level === "number" ? Math.round(playerAttrs.volume_level * 100) : null;
     const muted = playerAttrs.is_volume_muted === true;
+    const artwork = playerArtwork(hass, playerState);
+    const playing = playerState && !["off", "standby", "unavailable", "unknown"].includes(playerState.state);
+    const programme = playing ? (playerAttrs.media_title || "") : "";
+    const channel = playing ? (playerAttrs.media_channel || playerAttrs.source || "") : "";
+    const artBlock = playerId ? `<div class="player-now">
+        ${artwork ? `<img class="player-artwork" src="${esc(artwork)}" alt="${esc(t(hass, "nowPlaying"))}">` : ""}
+        <div class="player-art-ph" ${artwork ? "hidden" : ""}>${icon("mdi:television")}<span>${esc(playing ? t(hass, "noArtwork") : t(hass, "playerIdle"))}</span></div>
+        <div class="player-meta"><strong>${esc(programme || (playing ? t(hass, "nowPlaying") : t(hass, "playerIdle")))}</strong>${channel ? `<span class="muted">${esc(channel)}</span>` : ""}</div>
+      </div>` : "";
     const playerCard = `<section class="card player-card"><div class="card-title">${badge("mdi:television")} ${esc(t(hass, "player"))}</div>
       ${data.players.length > 1 ? `<div class="entry-tabs">${data.players.map((id) => `<button class="chip ${id === playerId ? "active" : ""}" data-player="${esc(id)}">${esc(displayName(hass, id))}</button>`).join("")}</div>` : ""}
       ${playerId ? `<div class="player-head"><strong>${esc(displayName(hass, playerId))}</strong><span class="muted"> · ${esc(stateLabel(hass, playerState))}${playerAttrs.source ? ` · ${esc(playerAttrs.source)}` : ""}</span></div>
+        ${artBlock}
         ${volume !== null ? `<div class="player-volume"><span>${esc(t(hass, "volume"))}</span><input type="range" min="0" max="100" step="1" value="${volume}" data-volume="${esc(playerId)}" aria-label="${esc(t(hass, "volume"))}"><span>${volume} %</span><button type="button" class="action" data-mute="${esc(playerId)}">${esc(muted ? t(hass, "unmute") : t(hass, "mute"))}</button></div>` : ""}
         <div class="apps"><button type="button" class="app yt" data-src="YouTube" data-entity="${esc(playerId)}">YT</button><button type="button" class="app nf" data-src="Netflix" data-entity="${esc(playerId)}">N</button><button type="button" class="app pr" data-prime="1" data-entity="${esc(playerId)}">prime</button></div>
         <div class="transport"><button type="button" data-service="media_player" data-svc="media_previous_track" data-entity="${esc(playerId)}" aria-label="${esc(t(hass, "keyPrev"))}">${icon("mdi:skip-previous")}</button><button type="button" data-service="media_player" data-svc="media_play_pause" data-entity="${esc(playerId)}" aria-label="${esc(t(hass, "keyPlay"))}">${icon("mdi:play-pause")}</button><button type="button" data-service="media_player" data-svc="media_next_track" data-entity="${esc(playerId)}" aria-label="${esc(t(hass, "keyNext"))}">${icon("mdi:skip-next")}</button></div>` : `<div class="empty-mini">${icon("mdi:television-off")}<p>${esc(t(hass, "noPlayer"))}</p></div>`}
@@ -1219,6 +1249,16 @@
     .action.on { border-color:var(--success-color,#16a34a); color:var(--success-color,#16a34a); }
     [data-server-host], [data-tnt-host] { display:block; }
     .player-head { font-size:16px; margin-bottom:8px; }
+    .player-now { display:grid; grid-template-columns:minmax(0, 42%) minmax(0, 1fr); gap:12px; align-items:center; margin:8px 0 4px; }
+    .player-artwork { display:block; width:100%; aspect-ratio:16/9; object-fit:contain; border-radius:12px; background:var(--secondary-background-color,#f4f4f5); }
+    .player-artwork[hidden] { display:none; }
+    .player-art-ph { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:84px; border-radius:12px; background:var(--secondary-background-color,#f4f4f5); color:var(--secondary-text-color,#6b7280); font-size:12px; text-align:center; padding:8px; }
+    .player-art-ph[hidden] { display:none; }
+    .player-art-ph ha-icon { width:28px; height:28px; }
+    .player-meta { display:flex; flex-direction:column; gap:4px; min-width:0; }
+    .player-meta strong { font-size:15px; line-height:1.3; overflow-wrap:anywhere; }
+    .narrow .player-now { grid-template-columns:1fr; }
+    .narrow .player-artwork, .narrow .player-art-ph { max-height:180px; }
     .player-volume { display:flex; align-items:center; gap:8px; margin:8px 0; }
     .player-volume input { flex:1; min-width:0; }
     .apps { display:flex; justify-content:center; gap:10px; margin:10px 0; }
@@ -1501,6 +1541,7 @@
         tempHistory: this._tempHistory, heroView: this._heroView,
       });
       this._bindChart();
+      this._bindArtwork();
       this._ensureCards();
       this._mountTnt();
       this._serverCard = this._mountHost("[data-server-host]", "freebox-server-card", this._serverCard, { entry_id: this._entryId });
@@ -1532,6 +1573,17 @@
         tip.textContent = `${t(this._hass, "legendDown")} ${show(down)} · ${t(this._hass, "legendUp")} ${show(up)}`;
       });
       svg.addEventListener("pointerleave", () => { tip.hidden = true; line.setAttribute("hidden", ""); });
+    }
+    _bindArtwork() {
+      this._rootEl.querySelectorAll(".player-artwork").forEach((img) => {
+        const fail = () => {
+          img.hidden = true;
+          const ph = img.parentNode && img.parentNode.querySelector(".player-art-ph");
+          if (ph) ph.hidden = false;
+        };
+        img.addEventListener("error", fail);
+        if (img.complete && !img.naturalWidth) fail();
+      });
     }
   }
 

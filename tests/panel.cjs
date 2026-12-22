@@ -190,6 +190,43 @@ assert.match(tv, /data-remote="ok"/);
 assert.match(tv, /Accueil/);
 assert.doesNotMatch(tv, /mdi:remote"><\/ha-icon><\/button><button/);
 assert.match(source, /homexa-tnt-card/);
+assert.match(tv, /Journal/);
+assert.match(tv, /TF1/);
+assert.match(tv, /player-art-ph/);
+assert.doesNotMatch(tv, /player-artwork/);
+
+function tvWithPlayer(state, attributes, extra) {
+  const next = hassFixture("fr");
+  next.states["media_player.player"] = { state, attributes: Object.assign({ friendly_name: "Freebox Player", volume_level: 0.51, is_volume_muted: false, supported_features: 152461 }, attributes) };
+  if (extra) Object.assign(next, extra);
+  return Panel.renderPanelHtml(next, Panel.discoverPanelData(next, "entry-demo"), { title: "Freebox Homexa", page: "tv", narrow: true });
+}
+const proxy = "/api/media_player_proxy/media_player.player?token=demo&cache=1";
+const withArt = tvWithPlayer("playing", { entity_picture: proxy, media_title: "Journal", media_channel: "TF1", source: "TV" });
+assert.match(withArt, /class="player-artwork"/);
+assert.match(withArt, /src="\/api\/media_player_proxy\/media_player\.player\?token=demo&amp;cache=1"/);
+assert.match(withArt, /Journal/);
+assert.match(withArt, /TF1/);
+assert.match(withArt, /player-art-ph" hidden/);
+const viaHassUrl = tvWithPlayer("playing", { entity_picture: proxy, media_title: "Journal", media_channel: "TF1" }, {
+  hassUrl: (path) => "https://ha.example" + path,
+});
+assert.match(viaHassUrl, /src="https:\/\/ha\.example\/api\/media_player_proxy\/media_player\.player\?token=demo&amp;cache=1"/);
+const appLogo = tvWithPlayer("on", { media_image_url: "/freebox_homexa/youtube.png", media_title: "YouTube", source: "YouTube" });
+assert.match(appLogo, /src="\/freebox_homexa\/youtube\.png"/);
+const nextProg = tvWithPlayer("playing", { entity_picture: "/api/media_player_proxy/media_player.player?token=demo&cache=2", media_title: "Météo", media_channel: "France 2", source: "TV" });
+assert.match(nextProg, /cache=2/);
+assert.match(nextProg, /Météo/);
+assert.match(nextProg, /France 2/);
+assert.doesNotMatch(nextProg, /Journal/);
+const offPlayer = tvWithPlayer("off", { entity_picture: proxy, media_title: "Journal", media_channel: "TF1" });
+assert.doesNotMatch(offPlayer, /player-artwork/);
+assert.match(offPlayer, /Aucune diffusion/);
+assert.doesNotMatch(offPlayer, /Journal/);
+assert.doesNotMatch(tvWithPlayer("playing", { entity_picture: "javascript:alert(1)", media_title: "Journal" }), /player-artwork/);
+assert.match(tvWithPlayer("playing", { entity_picture: '/a" onerror="bad', media_title: "Journal" }), /&quot;/);
+assert.match(source, /_bindArtwork/);
+assert.match(source, /\.narrow \.player-now/);
 
 const english = Panel.renderPanelHtml(hassFixture("en"), data, { title: "Freebox Homexa", page: "overview" });
 assert.match(english, /Download/);

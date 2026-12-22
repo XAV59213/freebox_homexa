@@ -42,7 +42,6 @@ PLAYLIST_FALLBACK_HOST = "mafreebox.freebox.fr"
 DATA_TV_STREAM = "tv_stream"
 _PLAYLIST_TIMEOUT = 8
 _HLS_READY_TIMEOUT = 20
-_TNT_HLS_READY_TIMEOUT = 6
 _HOST_RE = re.compile(r"^[A-Za-z0-9._:-]+$")
 _CHANNEL_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,80}$")
 _FLAVOUR_RANK = {"sd": 0, "hd": 1, "ld": 2, "auto": 3, "": 4}
@@ -370,8 +369,17 @@ async def async_start_tv_stream(hass: HomeAssistant, channel_id: str) -> dict[st
         _log_step_failure("playlist", err)
         raise TvStreamError("playlist", "Playlist TV Freebox indisponible") from err
     playlist = parse_playlist(playlist_text, host)
-    candidates = match_playlist_channels(playlist, channel_id)
+    candidates = [
+        item
+        for item in match_playlist_channels(playlist, channel_id)
+        if STREAM_PATH in item.source
+    ]
     if not candidates:
+        if match_playlist_channels(playlist, channel_id):
+            raise TvStreamError(
+                "tnt",
+                "Cette chaîne nécessite une antenne TNT branchée sur le Player.",
+            )
         _LOGGER.warning(
             "Lecture TV dans Home Assistant : aucune entrée playlist pour la chaîne demandée"
         )
@@ -390,15 +398,11 @@ async def async_start_tv_stream(hass: HomeAssistant, channel_id: str) -> dict[st
     await async_stop_tv_stream(hass)
     # La passerelle RTSP Freebox refuse souvent le TCP interleaved (461).
     # UDP est le transport qui ouvre réellement fbxtv_pub. TCP n'est tenté
-    # que si UDP n'a pas produit de HLS.
-    tried_tnt = False
-    tried_iptv = False
+    # que si UDP n'a pas produit de HLS. fbxdvb n'est pas ouvert : sans
+    # antenne TNT branchée sur le Player, ce flux ne peut pas aboutir.
     for candidate in candidates:
-        tnt = TNT_STREAM_PATH in candidate.source
-        tried_tnt = tried_tnt or tnt
-        tried_iptv = tried_iptv or not tnt
-        transports = ("udp",) if tnt else ("udp", "tcp")
-        timeout = _TNT_HLS_READY_TIMEOUT if tnt else _HLS_READY_TIMEOUT
+        transports = ("udp", "tcp")
+        timeout = _HLS_READY_TIMEOUT
         for transport in transports:
             stream = None
             try:
@@ -431,17 +435,10 @@ async def async_start_tv_stream(hass: HomeAssistant, channel_id: str) -> dict[st
                 stop = getattr(stream, "stop", None)
                 if callable(stop):
                     await stop()
-    if tried_iptv:
-        raise TvStreamError(
-            "hls",
-            "Home Assistant n'a pas pu convertir ce flux TV en HLS. Le codec audio ou les horodatages ne sont pas pris en charge.",
-        )
-    if tried_tnt:
-        raise TvStreamError(
-            "hls",
-            "Le tuner TNT du Player ne répond pas. Cette chaîne n'a pas de flux IPTV Freebox utilisable.",
-        )
-    raise TvStreamError("hls", "Flux HLS indisponible")
+    raise TvStreamError(
+        "hls",
+        "Home Assistant n'a pas pu convertir ce flux TV en HLS. Le codec audio ou les horodatages ne sont pas pris en charge.",
+    )
 
 
 def _message_id(msg: dict[str, object]) -> int:

@@ -337,6 +337,37 @@ async def test_hls_failure_returns_a_specific_french_message(hass, hass_ws_clien
     assert "Flux HLS indisponible" not in failed["error"]["message"]
 
 
+async def test_tnt_only_channel_asks_for_an_antenna_without_opening_fbxdvb(hass, hass_ws_client):
+    from pathlib import Path
+
+    from custom_components.freebox_homexa.tv_stream import async_register_tv_stream_websocket
+
+    playlist = (Path(__file__).resolve().parents[1] / "fixtures" / "freebox_playlist.m3u").read_text()
+    entry = MockConfigEntry(
+        domain="freebox_homexa",
+        data={"host": "mafreebox.freebox.fr"},
+        options={CONF_TV_HA_PLAYBACK: True},
+    )
+    entry.add_to_hass(hass)
+    async_register_tv_stream_websocket(hass)
+    with (
+        patch(
+            "custom_components.freebox_homexa.tv_stream.async_fetch_playlist",
+            new=AsyncMock(return_value=playlist),
+        ),
+        patch("homeassistant.components.stream.create_stream") as create_stream,
+    ):
+        client = await hass_ws_client(hass)
+        await client.send_json_auto_id(
+            {"type": "freebox_homexa/tv_stream_start", "channel_id": "TF1.fr"}
+        )
+        failed = await client.receive_json()
+    assert failed["success"] is False
+    assert "antenne TNT" in failed["error"]["message"]
+    assert "Flux HLS indisponible" not in failed["error"]["message"]
+    create_stream.assert_not_called()
+
+
 async def test_websocket_start_error_paths(hass, hass_ws_client):
     from custom_components.freebox_homexa.tv_stream import async_register_tv_stream_websocket
 

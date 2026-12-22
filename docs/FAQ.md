@@ -22,5 +22,5 @@ Par choix de confidentialité, l’option **Inclure le numéro dans les événem
 Ajoutez `not_from: [unavailable, unknown]` à votre déclencheur `state`. Voir [Automatisations](Automatisations.md).
 
 ### Où obtenir de l’aide ou suivre les évolutions ?
-- Guide et discussions en français : [Forum Domotique / Vitrine](https://xav59213.github.io/forumdomotique/sujets/4008-guide-utilisateur-freebox-homexa-de-linstallation-a-lutilisation-v28824/messages.html)
+- Guide et discussions en français : [Forum Domotique / Vitrine](https://xav59213.github.io/sujets/4008-guide-utilisateur-freebox-homexa-de-linstallation-a-lutilisation-v28824/messages.html)
 - Signalement de bugs : [Issues GitHub](https://github.com/XAV59213/freebox_homexa/issues)

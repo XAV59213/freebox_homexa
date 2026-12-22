@@ -19,7 +19,7 @@ Documentation de référence en français pour l’intégration personnalisée *
 
 - **Version documentée :** 28.8.120
 - **Home Assistant minimum :** 2026.8.0 (`hacs.json`)
-- **Guide sur la vitrine :** [Guide utilisateur Freebox Homexa — Forum Domotique](https://xav59213.github.io/forumdomotique/sujets/4008-guide-utilisateur-freebox-homexa-de-linstallation-a-lutilisation-v28824/messages.html)
+- **Guide sur la vitrine :** [Guide utilisateur Freebox Homexa — Forum Domotique](https://xav59213.github.io/sujets/4008-guide-utilisateur-freebox-homexa-de-linstallation-a-lutilisation-v28824/messages.html)
 - **Dépôt GitHub :** https://github.com/XAV59213/freebox_homexa
 
 *Projet indépendant, non affilié ni supporté par Free.*

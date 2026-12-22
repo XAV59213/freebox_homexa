@@ -15,6 +15,6 @@
 
 ## Full documentation (French)
 - [Installation](Installation.md) · [Configuration](Configuration.md) · [Entities & actions](Entites.md) · [Lovelace cards](Cartes-Lovelace.md) · [Automations](Automatisations.md) · [Compatibility](Compatibilite.md) · [FAQ](FAQ.md) · [Troubleshooting](Depannage.md)
-- Community showcase guide: [Forum Domotique](https://xav59213.github.io/forumdomotique/sujets/4008-guide-utilisateur-freebox-homexa-de-linstallation-a-lutilisation-v28824/messages.html)
+- Community showcase guide: [Forum Domotique](https://xav59213.github.io/sujets/4008-guide-utilisateur-freebox-homexa-de-linstallation-a-lutilisation-v28824/messages.html)
 
 *Independent project, not affiliated with or supported by Free.*

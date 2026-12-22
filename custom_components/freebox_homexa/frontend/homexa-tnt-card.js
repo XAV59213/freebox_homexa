@@ -55,7 +55,7 @@ function _tntSwitchRow(label, sw, padding) {
 
 
 
-const CARD_VERSION = "3.0.8-homexa.3";
+const CARD_VERSION = "3.0.8-homexa.4";
 
 // Numéros Freebox (LCN) — alignés sur FREEBOX_CHANNEL_NUMBERS Python.
 const FREEBOX_CHANNEL_NUMBERS = {
@@ -1105,10 +1105,59 @@ if (progDate) metaParts.push(progDate);
     }
 
     _tvPlayerUrl(path) {
+      if (!path) return path;
+      if (/^https?:\/\//i.test(path)) return path;
       if (this._hass && typeof this._hass.hassUrl === "function") {
-        return this._hass.hassUrl(path);
+        try {
+          var resolved = this._hass.hassUrl(path);
+          if (resolved) return resolved;
+        } catch (err) {}
+      }
+      if (typeof location !== "undefined" && location.origin && path.charAt(0) === "/") {
+        return location.origin + path;
       }
       return path;
+    }
+
+    _tvPlaybackError(err) {
+      if (!err) return "Lecture impossible";
+      if (typeof err === "string" && err) return err;
+      if (err.message) return String(err.message);
+      if (err.error && err.error.message) return String(err.error.message);
+      return "Lecture impossible";
+    }
+
+    _usesNativeHls(video) {
+      if (video && typeof video.canPlayType === "function" && video.canPlayType("application/vnd.apple.mpegurl")) {
+        return true;
+      }
+      var ua = (typeof navigator !== "undefined" && navigator.userAgent) || "";
+      if (/iPhone|iPad|iPod/i.test(ua)) return true;
+      if (typeof navigator !== "undefined" && navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) {
+        return true;
+      }
+      return false;
+    }
+
+    async _waitForHlsPlaylist(url) {
+      var deadline = Date.now() + 20000;
+      var lastError = "Playlist HLS indisponible";
+      while (Date.now() < deadline) {
+        try {
+          var response = await fetch(url, { credentials: "same-origin" });
+          if (response.ok) {
+            var text = await response.text();
+            if (text.indexOf("#EXTM3U") !== -1) return;
+            lastError = "Playlist HLS invalide";
+          } else {
+            lastError = "Playlist HLS HTTP " + response.status;
+          }
+        } catch (err) {
+          lastError = this._tvPlaybackError(err);
+        }
+        await new Promise(function (resolve) { setTimeout(resolve, 400); });
+      }
+      throw new Error(lastError);
     }
 
     _setTvPlayerStatus(text) {
@@ -1131,11 +1180,13 @@ if (progDate) metaParts.push(progDate);
           channel_id: channelId
         });
         var url = result && result.url;
-        if (!url) throw new Error("missing");
-        await this._attachTvPlayer(this._tvPlayerUrl(url));
+        if (!url) throw new Error("Réponse de lecture sans URL HLS");
+        var absolute = this._tvPlayerUrl(url);
+        await this._waitForHlsPlaylist(absolute);
+        await this._attachTvPlayer(absolute);
         this._setTvPlayerStatus("");
       } catch (err) {
-        this._setTvPlayerStatus("Lecture impossible. Vérifiez le réseau local Freebox et les chaînes protégées.");
+        this._setTvPlayerStatus(this._tvPlaybackError(err));
       }
     }
 
@@ -1155,7 +1206,7 @@ if (progDate) metaParts.push(progDate);
     async _attachTvPlayer(url) {
       var video = this._els.playerVideo;
       this._tvHlsAbort = false;
-      if (video.canPlayType("application/vnd.apple.mpegurl")) {
+      if (this._usesNativeHls(video)) {
         video.src = url;
         try { await video.play(); } catch (err) {}
         return;
@@ -2471,12 +2522,23 @@ if (progDate) metaParts.push(progDate);
     }
 
     connectedCallback() {
+      if (this._disconnectTimer) {
+        clearTimeout(this._disconnectTimer);
+        this._disconnectTimer = null;
+      }
       this._render();
       this._checkVersion();
     }
 
     disconnectedCallback() {
-      this._closeTvPlayer();
+      // Le panneau retire puis rattache la carte à chaque mise à jour hass.
+      // Un arrêt immédiat coupait le flux avant la première playlist HLS.
+      var self = this;
+      if (this._disconnectTimer) clearTimeout(this._disconnectTimer);
+      this._disconnectTimer = setTimeout(function () {
+        self._disconnectTimer = null;
+        if (!self.isConnected) self._closeTvPlayer();
+      }, 0);
     }
 
     async _checkVersion() {

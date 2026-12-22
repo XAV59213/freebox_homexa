@@ -211,6 +211,7 @@ assert.match(tv, /data-power="media_player\.player"/);
 assert.match(tv, /Accueil/);
 assert.doesNotMatch(tv, /mdi:remote"><\/ha-icon><\/button><button/);
 assert.match(source, /homexa-tnt-card/);
+assert.match(source, /removeChild/);
 assert.match(tv, /Journal/);
 assert.match(tv, /TF1/);
 assert.match(tv, /player-art-ph/);

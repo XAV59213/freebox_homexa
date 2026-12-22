@@ -52,6 +52,17 @@ assert.match(source, /Lire sur le Freebox Player/);
 assert.match(source, /Lire dans Home Assistant/);
 assert.match(source, /freebox_homexa\/tv_stream_start/);
 assert.match(source, /tv-player-overlay/);
+assert.match(source, /disconnectedCallback/);
+assert.match(source, /application\/vnd.apple.mpegurl/);
+assert.match(source, /_usesNativeHls/);
+assert.match(source, /_tvPlaybackError/);
+assert.doesNotMatch(source, /Lecture impossible\. Vérifiez le réseau local Freebox/);
+
+const player = Object.create(Card.prototype);
+assert.equal(player._tvPlaybackError({ message: "Playlist TV Freebox indisponible" }), "Playlist TV Freebox indisponible");
+assert.equal(player._tvPlaybackError({ error: { message: "Chaîne introuvable" } }), "Chaîne introuvable");
+assert.equal(player._usesNativeHls({ canPlayType: () => "maybe" }), true);
+assert.equal(player._tvPlayerUrl("/api/hls/token/master_playlist.m3u8").indexOf("/api/hls/") !== -1, true);
 
 const card = Object.create(Card.prototype);
 card._config = { media_player: "media_player.player" };

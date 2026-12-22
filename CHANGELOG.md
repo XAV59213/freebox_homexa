@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Lecture TV dans Home Assistant : le panneau ne coupe plus le flux quand il se redessine, le lecteur iOS utilise le HLS natif, et l'erreur réelle du backend est affichée. La playlist officielle est relue avec les entrées France 2 / TF1, y compris le flux TNT `fbxdvb` quand `fbxtv_pub` est absent.
+
 ## 28.8.122 — 2026-12-22
 
 - Carrousel TV (carte Homexa TNT et onglet TV du panneau) : choix par chaîne entre « Lire sur le Freebox Player » et « Lire dans Home Assistant ». La lecture dans HA est désactivée par défaut (`tv_ha_playback`). Home Assistant relaie le flux RTSP officiel Freebox en HLS via le composant stream, sans nouvelle entité. Réseau local uniquement ; les chaînes protégées peuvent rester indisponibles.

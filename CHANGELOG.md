@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 28.8.128 — 2026-12-22
 
 - Lecture TV dans le panneau : la source go2rtc passe par ffmpeg et l'entrée intégrée `rtsp/udp`, copie la vidéo H.264 et envoie l'audio en Opus. Sur la Freebox, la source RTSP native n'avait pas produit de média, et la source Opus ajoutée par Home Assistant recevait alors un 404 sur le serveur RTSP local. Le panneau n'affiche plus le détail brut de go2rtc ou de ffmpeg. L'ajout du flux est journalisé en debug avec l'hôte masqué, puis relu pour vérifier les producteurs.
 
